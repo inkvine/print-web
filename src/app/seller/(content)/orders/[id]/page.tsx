@@ -1,7 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -16,8 +28,11 @@ import { formatPrice } from "@/lib/format-price";
 import {
   SellerOrderDetail,
   OrderFulfillmentStatus,
+  OrderShipment,
+  ShippingDetails,
   readSellerOrderById,
 } from "@/lib/api/order";
+import { sellerOrderKeys } from "@/lib/api/query-keys";
 import { usePrivilege } from "@/lib/auth/context";
 import { canUpdateOrderStatus, getSellerPaymentBlockedMessage, getSellerPaymentStatusBadgeLabel, nextOrderStatuses } from "@/lib/order-status";
 import { useUpdateSellerOrderStatus } from "@/lib/hooks/use-update-seller-order-status";
@@ -80,6 +95,92 @@ function OrderLineItem({
   );
 }
 
+function ShipmentPanel({ shipment }: { shipment: OrderShipment }) {
+  return (
+    <section className="overflow-hidden border border-border/70 bg-card shadow-sm">
+      <div className="border-b border-border/60 px-4 py-3 sm:px-5">
+        <h2 className="font-display text-lg font-semibold">Shipping</h2>
+      </div>
+      <dl className="grid gap-3 px-4 py-4 text-sm sm:grid-cols-2 sm:px-5">
+        <div>
+          <dt className="text-muted-foreground">Carrier</dt>
+          <dd className="font-medium">{shipment.carrier}</dd>
+        </div>
+        <div>
+          <dt className="text-muted-foreground">Tracking number</dt>
+          <dd className="font-medium">{shipment.tracking_reference || "None given"}</dd>
+        </div>
+        {shipment.shipped_at ? (
+          <div>
+            <dt className="text-muted-foreground">Shipped</dt>
+            <dd>{formatDate(shipment.shipped_at)}</dd>
+          </div>
+        ) : null}
+        {shipment.delivered_at ? (
+          <div>
+            <dt className="text-muted-foreground">Delivered</dt>
+            <dd>{formatDate(shipment.delivered_at)}</dd>
+          </div>
+        ) : null}
+      </dl>
+    </section>
+  );
+}
+
+function ShipForm({
+  onShip,
+  onCancel,
+}: {
+  onShip: (shipping: ShippingDetails) => void;
+  onCancel: () => void;
+}) {
+  const [carrier, setCarrier] = useState("");
+  const [trackingReference, setTrackingReference] = useState("");
+
+  return (
+    <form
+      className="mt-4 flex flex-col gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onShip({
+          carrier: carrier.trim(),
+          tracking_reference: trackingReference.trim() || null,
+        });
+      }}
+    >
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="ship-carrier">Carrier</Label>
+        <Input
+          id="ship-carrier"
+          required
+          autoFocus
+          maxLength={64}
+          placeholder="e.g. GIG Logistics, own rider"
+          value={carrier}
+          onChange={(event) => setCarrier(event.target.value)}
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="ship-tracking">Tracking number (optional)</Label>
+        <Input
+          id="ship-tracking"
+          maxLength={64}
+          value={trackingReference}
+          onChange={(event) => setTrackingReference(event.target.value)}
+        />
+      </div>
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={!carrier.trim()}>
+          Mark as shipped
+        </Button>
+      </DialogFooter>
+    </form>
+  );
+}
+
 export default function OrderDetailPage() {
   const params = useParams<{ id: string }>();
   const orderId = params.id;
@@ -87,7 +188,7 @@ export default function OrderDetailPage() {
   const hasUpdateOrder = usePrivilege("UPDATE_ORDER");
 
   const query = useQuery<BaseResponse<SellerOrderDetail>>({
-    queryKey: ["seller-order", orderId],
+    queryKey: sellerOrderKeys.detail(orderId),
     queryFn: () => apiFetch(readSellerOrderById(orderId)),
     enabled: hasReadOrder && Boolean(orderId),
   });
@@ -105,6 +206,7 @@ export default function OrderDetailPage() {
     : [];
 
   const statusMutation = useUpdateSellerOrderStatus();
+  const [shipping, setShipping] = useState(false);
 
   if (!hasReadOrder) {
     return (
@@ -180,6 +282,10 @@ export default function OrderDetailPage() {
               value={currentStatus}
               onValueChange={(value) => {
                 if (value === currentStatus) return;
+                if (value === "SHIPPED") {
+                  setShipping(true);
+                  return;
+                }
                 statusMutation.mutate({
                   orderId,
                   status: value as OrderFulfillmentStatus,
@@ -208,6 +314,8 @@ export default function OrderDetailPage() {
         <FulfillmentAddressPanel address={order.fulfillment_address} />
       ) : null}
 
+      {order.shipment?.carrier ? <ShipmentPanel shipment={order.shipment} /> : null}
+
       <div className="space-y-3">
         <h2 className="text-lg font-medium">Your items</h2>
         <ul className="rounded-lg border px-4">
@@ -220,6 +328,30 @@ export default function OrderDetailPage() {
           ))}
         </ul>
       </div>
+
+      <Dialog open={shipping} onOpenChange={setShipping}>
+        {shipping ? (
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Ship this order</DialogTitle>
+              <DialogDescription>
+                Record who is delivering it and the tracking number, if there is one.
+              </DialogDescription>
+            </DialogHeader>
+            <ShipForm
+              onShip={(details) => {
+                setShipping(false);
+                statusMutation.mutate({
+                  orderId,
+                  status: "SHIPPED",
+                  shipping: details,
+                });
+              }}
+              onCancel={() => setShipping(false)}
+            />
+          </DialogContent>
+        ) : null}
+      </Dialog>
     </div>
   );
 }

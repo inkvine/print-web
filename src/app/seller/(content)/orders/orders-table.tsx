@@ -13,6 +13,7 @@ import {
   readSellerOrders,
 } from "@/lib/api/order";
 import { apiFetch } from "@/lib/api";
+import { sellerOrderKeys } from "@/lib/api/query-keys";
 import { usePrivilege } from "@/lib/auth/context";
 import { getSellerPaymentStatusBadgeLabel } from "@/lib/order-status";
 import { PaginatedResponse } from "@/lib/model";
@@ -29,7 +30,7 @@ export function OrdersTable() {
   const hasReadOrder = usePrivilege("READ_ORDER");
 
   const query = useQuery<PaginatedResponse<SellerOrderSummary>>({
-    queryKey: ["seller-orders", page],
+    queryKey: sellerOrderKeys.listPage(page),
     queryFn: () =>
       apiFetch(readSellerOrders({ page, size: 10 })),
     enabled: hasReadOrder,

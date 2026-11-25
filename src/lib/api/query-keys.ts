@@ -17,6 +17,13 @@ export const accessGrantKeys = {
     [...accessGrantKeys.all, "sellers", search] as const,
 };
 
+export const sellerOrderKeys = {
+  all: ["seller-orders"] as const,
+  allLists: ["seller-orders", "list"] as const,
+  listPage: (page: number) => [...sellerOrderKeys.allLists, page] as const,
+  detail: (id: string) => [...sellerOrderKeys.all, "detail", id] as const,
+};
+
 export const publicationKeys = {
   byWork: (workId: string) => ["publications", "work", workId] as const,
 };

@@ -74,8 +74,19 @@ export type SellerOrderSummary = {
   created_at: string;
 };
 
+/** How a delivery order is being delivered. Sellers deliver their own orders for now. */
+export type OrderShipment = {
+  fulfilled_by: "SELLER" | "PLATFORM";
+  carrier?: string | null;
+  tracking_reference?: string | null;
+  shipped_at?: string | null;
+  delivered_at?: string | null;
+  delivered_confirmed_by?: string | null;
+};
+
 export type SellerOrderDetail = SellerOrderSummary & {
   items: SellerOrderItem[];
+  shipment?: OrderShipment | null;
 };
 
 export type OrderFulfillmentStatus =
@@ -95,13 +106,20 @@ export function readSellerOrderById(id: string) {
   return buildRelativeUrl(`/seller-orders/${id}`);
 }
 
+/** Required when marking an order SHIPPED; the tracking reference is optional. */
+export type ShippingDetails = {
+  carrier: string;
+  tracking_reference?: string | null;
+};
+
 export function updateSellerOrderStatus(
   id: string,
   status: OrderFulfillmentStatus,
+  shipping?: ShippingDetails,
 ) {
   return {
     endpoint: `/seller-orders/${id}/status`,
     method: "PATCH" as const,
-    body: { status },
+    body: { status, ...shipping },
   };
 }
