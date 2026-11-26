@@ -93,7 +93,7 @@ export function Modal({
       </DialogHeader>
       {children ? <div className={cn("space-y-4", className)}>{children}</div> : null}
       {resolvedFooter ? (
-        <DialogFooter className="mt-4 gap-2 sm:gap-0">{resolvedFooter}</DialogFooter>
+        <DialogFooter className="mt-4">{resolvedFooter}</DialogFooter>
       ) : null}
     </>
   );

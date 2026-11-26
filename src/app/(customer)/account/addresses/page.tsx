@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,6 +18,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -217,7 +225,6 @@ function AddressForm({
   const {
     register,
     handleSubmit,
-    reset,
     setValue,
     watch,
     formState: { errors },
@@ -225,10 +232,6 @@ function AddressForm({
     resolver: zodResolver(userAddressFormSchema),
     defaultValues: editing ? toFormValues(editing) : emptyFormValues(),
   });
-
-  useEffect(() => {
-    reset(editing ? toFormValues(editing) : emptyFormValues());
-  }, [editing, reset]);
 
   const mutation = useMutation({
     mutationFn: async (values: UserAddressFormValues) => {
@@ -250,60 +253,59 @@ function AddressForm({
     },
   });
 
+  // Rendered inside a dialog that mounts it fresh each time it opens.
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{editing ? "Edit address" : "Add address"}</CardTitle>
-        <CardDescription>
+    <>
+      <DialogHeader>
+        <DialogTitle>{editing ? "Edit address" : "Add address"}</DialogTitle>
+        <DialogDescription>
           {editing
             ? "Update this saved delivery address."
             : "Save a delivery address for your orders."}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form
-          onSubmit={handleSubmit((values) => mutation.mutate(values))}
-          className="space-y-4"
-        >
-          <div className="space-y-2">
-            <Label htmlFor="label">Label (optional)</Label>
-            <Input id="label" {...register("label")} placeholder="Home, Office" />
-          </div>
+        </DialogDescription>
+      </DialogHeader>
+      <form
+        onSubmit={handleSubmit((values) => mutation.mutate(values))}
+        className="mt-4 space-y-4"
+      >
+        <div className="space-y-2">
+          <Label htmlFor="label">Label (optional)</Label>
+          <Input id="label" autoFocus {...register("label")} placeholder="Home, Office" />
+        </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="recipient_name">Recipient name</Label>
-            <Input
-              id="recipient_name"
-              {...register("recipient_name")}
-              placeholder="Full name"
-              className={errors.recipient_name ? "border-destructive" : ""}
-            />
-            {errors.recipient_name && (
-              <p className="text-sm text-destructive">{errors.recipient_name.message}</p>
-            )}
-          </div>
-
-          <AddressFields
-            register={register}
-            errors={errors}
-            stateValue={watch("state")}
-            onStateChange={(state) => setValue("state", state, { shouldValidate: true })}
-            lgaValue={watch("lga")}
-            onLgaChange={(lga) => setValue("lga", lga, { shouldValidate: lga !== "" })}
-            phoneHelpText="Delivery phone for couriers."
+        <div className="space-y-2">
+          <Label htmlFor="recipient_name">Recipient name</Label>
+          <Input
+            id="recipient_name"
+            {...register("recipient_name")}
+            placeholder="Full name"
+            className={errors.recipient_name ? "border-destructive" : ""}
           />
+          {errors.recipient_name && (
+            <p className="text-sm text-destructive">{errors.recipient_name.message}</p>
+          )}
+        </div>
 
-          <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="outline" onClick={onCancel}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={mutation.isPending}>
-              {mutation.isPending ? "Saving…" : editing ? "Save changes" : "Add address"}
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+        <AddressFields
+          register={register}
+          errors={errors}
+          stateValue={watch("state")}
+          onStateChange={(state) => setValue("state", state, { shouldValidate: true })}
+          lgaValue={watch("lga")}
+          onLgaChange={(lga) => setValue("lga", lga, { shouldValidate: lga !== "" })}
+          phoneHelpText="Delivery phone for couriers."
+        />
+
+        <DialogFooter className="pt-2">
+          <Button type="button" variant="outline" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={mutation.isPending}>
+            {mutation.isPending ? "Saving…" : editing ? "Save changes" : "Add address"}
+          </Button>
+        </DialogFooter>
+      </form>
+    </>
   );
 }
 
@@ -405,9 +407,7 @@ export default function AddressesPage() {
               Manage saved delivery addresses for your orders.
             </p>
           </div>
-          {!formOpen && (
-            <Button onClick={openCreate}>Add address</Button>
-          )}
+          <Button onClick={openCreate}>Add address</Button>
         </div>
 
         {error && (
@@ -418,7 +418,7 @@ export default function AddressesPage() {
           <AddressListSkeleton />
         ) : (
           <>
-            {!error && addresses.length === 0 && !formOpen && (
+            {!error && addresses.length === 0 && (
               <Card>
                 <CardHeader>
                   <CardTitle>No saved addresses yet</CardTitle>
@@ -449,7 +449,11 @@ export default function AddressesPage() {
           </>
         )}
 
-        {formOpen && <AddressForm editing={editing} onCancel={closeForm} />}
+        <Dialog open={formOpen} onOpenChange={(open) => !open && closeForm()}>
+          <DialogContent>
+            <AddressForm editing={editing} onCancel={closeForm} />
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

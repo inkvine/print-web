@@ -15,6 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
@@ -250,9 +251,7 @@ export function SellerLocationsList() {
             Physical addresses for your storefront. Designate one location for customer pickup at checkout.
           </p>
         </div>
-        {canManage && !formOpen && (
-          <Button onClick={openCreate}>Add location</Button>
-        )}
+        {canManage && <Button onClick={openCreate}>Add location</Button>}
       </div>
 
       {error && (
@@ -263,7 +262,7 @@ export function SellerLocationsList() {
         <LocationListSkeleton />
       ) : (
         <>
-          {!error && locations.length === 0 && !formOpen && (
+          {!error && locations.length === 0 && (
             <Card>
               <CardHeader>
                 <CardTitle>No store locations yet</CardTitle>
@@ -299,8 +298,12 @@ export function SellerLocationsList() {
         </>
       )}
 
-      {canManage && formOpen && (
-        <SellerLocationForm editing={editing} onCancel={closeForm} />
+      {canManage && (
+        <Dialog open={formOpen} onOpenChange={(open) => !open && closeForm()}>
+          <DialogContent>
+            <SellerLocationForm editing={editing} onCancel={closeForm} />
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );
