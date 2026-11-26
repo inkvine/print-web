@@ -42,6 +42,10 @@ export const NIGERIAN_STATES = [
 
 export type NigerianState = (typeof NIGERIAN_STATES)[number];
 
+export function isNigerianState(value: string): value is NigerianState {
+  return (NIGERIAN_STATES as readonly string[]).includes(value);
+}
+
 /** Nigerian local/international without +, or E.164 (+…) numbers. */
 export const PHONE_INPUT_PATTERN =
   /^(?:\+[1-9]\d{6,14}|234[789]\d{9}|0[789]\d{9})$/;
@@ -76,10 +80,11 @@ function phoneSchema() {
 }
 
 export const addressFieldsSchema = z.object({
-  line1: z.string().trim().min(1, "Address line 1 is required").max(128),
+  line1: z.string().trim().min(1, "Street address is required").max(128),
   line2: z.string().trim().max(128).optional().or(z.literal("")),
-  city: z.string().trim().min(1, "City is required").max(128),
+  city: z.string().trim().min(1, "Area or town is required").max(128),
   state: z.enum(NIGERIAN_STATES, { message: "Select a valid state" }),
+  lga: z.string().trim().min(1, "Select an LGA").max(32),
   postal_code: z.string().trim().max(8).optional().or(z.literal("")),
   phone_number: phoneSchema(),
 });
@@ -101,10 +106,11 @@ function optionalPhoneField() {
 }
 
 export const sellerAddressFieldsSchema = z.object({
-  line1: z.string().trim().min(1, "Address line 1 is required").max(128),
+  line1: z.string().trim().min(1, "Street address is required").max(128),
   line2: z.string().trim().max(128).optional().or(z.literal("")),
-  city: z.string().trim().min(1, "City is required").max(128),
+  city: z.string().trim().min(1, "Area or town is required").max(128),
   state: z.enum(NIGERIAN_STATES, { message: "Select a valid state" }),
+  lga: z.string().trim().min(1, "Select an LGA").max(32),
   postal_code: z.string().trim().max(8).optional().or(z.literal("")),
   phone_number: optionalPhoneField(),
 });

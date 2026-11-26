@@ -7,6 +7,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { MapPin, Phone, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { AddressFields } from "@/components/address/address-fields";
+import { LgaPicker } from "@/components/address/lga-picker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,11 +24,13 @@ import {
   createUserAddress,
   formatAddressLine,
   readUserAddresses,
+  updateUserAddress,
   type UserAddress,
   type UserAddressCreatePayload,
 } from "@/lib/api/address";
 import type { HttpMethod } from "@/lib/api";
 import { apiFetch, apiErrorToast } from "@/lib/api";
+import { readUserProfileCookie } from "@/lib/auth/profile-cookie";
 import { useApiQuery } from "@/lib/hooks/useApiQuery";
 import type { BaseResponse } from "@/lib/model";
 import {
@@ -46,15 +49,20 @@ type CheckoutAddressPickerProps = {
 
 type PickerMode = "summary" | "picker" | "form";
 
-function emptyFormValues(): UserAddressFormValues {
+// Most people order for themselves, so a new address starts from their account's name and phone.
+function newAddressValues(): UserAddressFormValues {
+  const profile = readUserProfileCookie();
   return {
     label: "",
-    recipient_name: "",
-    phone_number: "",
+    recipient_name: profile
+      ? [profile.firstName, profile.lastName].filter(Boolean).join(" ")
+      : "",
+    phone_number: profile?.phoneNumber ?? "",
     line1: "",
     line2: "",
     city: "",
     state: "Lagos",
+    lga: "",
     postal_code: "",
   };
 }
@@ -68,6 +76,7 @@ function toPayload(values: UserAddressFormValues): UserAddressCreatePayload {
     line2: values.line2 || null,
     city: values.city,
     state: values.state,
+    lga: values.lga,
     postal_code: values.postal_code || null,
     country_code: "NG",
     is_default: true,
@@ -96,6 +105,53 @@ function AddressDisplay({ address }: { address: UserAddress }) {
           <span>{address.phone_number}</span>
         </p>
       ) : null}
+    </div>
+  );
+}
+
+/** Addresses saved before LGAs were collected are asked for one at checkout. */
+function AddLgaPrompt({ address }: { address: UserAddress }) {
+  const queryClient = useQueryClient();
+  const [lga, setLga] = useState("");
+
+  const mutation = useMutation({
+    mutationFn: async (value: string) => {
+      const { endpoint, method, body } = updateUserAddress(address.id, { lga: value });
+      return apiFetch<BaseResponse<UserAddress>>(endpoint, {
+        method: method as HttpMethod,
+        body,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [readUserAddresses()] });
+      toast.success("LGA saved");
+    },
+    onError: (err: Error) => {
+      apiErrorToast(err, "Could not save the LGA");
+    },
+  });
+
+  return (
+    <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100">
+      <Label htmlFor="checkout-lga">
+        Which LGA in {address.state} is this address in?
+      </Label>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <LgaPicker
+          id="checkout-lga"
+          state={address.state}
+          lga={lga}
+          onChange={setLga}
+          className="w-[240px] bg-background"
+        />
+        <Button
+          type="button"
+          disabled={!lga || mutation.isPending}
+          onClick={() => mutation.mutate(lga)}
+        >
+          {mutation.isPending ? "Saving…" : "Save"}
+        </Button>
+      </div>
     </div>
   );
 }
@@ -162,7 +218,7 @@ function InlineAddressForm({
     formState: { errors },
   } = useForm<UserAddressFormValues>({
     resolver: zodResolver(userAddressFormSchema),
-    defaultValues: emptyFormValues(),
+    defaultValues: newAddressValues(),
   });
 
   const mutation = useMutation({
@@ -197,11 +253,6 @@ function InlineAddressForm({
           className="space-y-4"
         >
           <div className="space-y-2">
-            <Label htmlFor="checkout-label">Label (optional)</Label>
-            <Input id="checkout-label" {...register("label")} placeholder="Home, Office" />
-          </div>
-
-          <div className="space-y-2">
             <Label htmlFor="checkout-recipient_name">Recipient name</Label>
             <Input
               id="checkout-recipient_name"
@@ -218,11 +269,9 @@ function InlineAddressForm({
             register={register}
             errors={errors}
             stateValue={watch("state")}
-            onStateChange={(value) =>
-              setValue("state", value as UserAddressFormValues["state"], {
-                shouldValidate: true,
-              })
-            }
+            onStateChange={(state) => setValue("state", state, { shouldValidate: true })}
+            lgaValue={watch("lga")}
+            onLgaChange={(lga) => setValue("lga", lga, { shouldValidate: lga !== "" })}
             phoneHelpText="Delivery phone for couriers."
           />
 
@@ -343,6 +392,10 @@ export function CheckoutAddressPicker({
 
       {mode === "summary" && selectedAddress ? (
         <AddressDisplay address={selectedAddress} />
+      ) : null}
+
+      {mode === "summary" && selectedAddress && !selectedAddress.lga ? (
+        <AddLgaPrompt key={selectedAddress.id} address={selectedAddress} />
       ) : null}
 
       {mode === "picker" ? (

@@ -38,6 +38,7 @@ function emptyFormValues(): SellerLocationFormValues {
     line2: "",
     city: "",
     state: "Lagos",
+    lga: "",
     postal_code: "",
     pickup_enabled: false,
   };
@@ -51,6 +52,7 @@ function toFormValues(address: SellerAddress): SellerLocationFormValues {
     line2: address.line2 ?? "",
     city: address.city,
     state: address.state as SellerLocationFormValues["state"],
+    lga: address.lga ?? "",
     postal_code: address.postal_code ?? "",
     pickup_enabled: address.pickup_enabled,
   };
@@ -64,6 +66,7 @@ function toPayload(values: SellerLocationFormValues): SellerAddressCreatePayload
     line2: values.line2 || null,
     city: values.city,
     state: values.state,
+    lga: values.lga,
     postal_code: values.postal_code || null,
     country_code: "NG",
     pickup_enabled: values.pickup_enabled,
@@ -148,11 +151,9 @@ export function SellerLocationForm({
             register={register}
             errors={errors}
             stateValue={watch("state")}
-            onStateChange={(value) =>
-              setValue("state", value as SellerLocationFormValues["state"], {
-                shouldValidate: true,
-              })
-            }
+            onStateChange={(state) => setValue("state", state, { shouldValidate: true })}
+            lgaValue={watch("lga")}
+            onLgaChange={(lga) => setValue("lga", lga, { shouldValidate: lga !== "" })}
             phoneRequired={false}
             phoneHelpText="Contact phone for this location."
           />

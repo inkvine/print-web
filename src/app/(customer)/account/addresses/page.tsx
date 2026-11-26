@@ -56,6 +56,7 @@ function emptyFormValues(): UserAddressFormValues {
     line2: "",
     city: "",
     state: "Lagos",
+    lga: "",
     postal_code: "",
   };
 }
@@ -69,6 +70,7 @@ function toFormValues(address: UserAddress): UserAddressFormValues {
     line2: address.line2 ?? "",
     city: address.city,
     state: address.state as UserAddressFormValues["state"],
+    lga: address.lga ?? "",
     postal_code: address.postal_code ?? "",
   };
 }
@@ -82,6 +84,7 @@ function toPayload(values: UserAddressFormValues): UserAddressCreatePayload {
     line2: values.line2 || null,
     city: values.city,
     state: values.state,
+    lga: values.lga,
     postal_code: values.postal_code || null,
     country_code: "NG",
   };
@@ -284,11 +287,9 @@ function AddressForm({
             register={register}
             errors={errors}
             stateValue={watch("state")}
-            onStateChange={(value) =>
-              setValue("state", value as UserAddressFormValues["state"], {
-                shouldValidate: true,
-              })
-            }
+            onStateChange={(state) => setValue("state", state, { shouldValidate: true })}
+            lgaValue={watch("lga")}
+            onLgaChange={(lga) => setValue("lga", lga, { shouldValidate: lga !== "" })}
             phoneHelpText="Delivery phone for couriers."
           />
 

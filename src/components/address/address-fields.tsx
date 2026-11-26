@@ -1,15 +1,10 @@
 "use client";
 
+import { LgaPicker } from "@/components/address/lga-picker";
+import { StatePicker } from "@/components/address/state-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { NIGERIAN_STATES, type AddressFieldsValues } from "@/lib/address/nigeria";
+import type { AddressFieldsValues, NigerianState } from "@/lib/address/nigeria";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 
 type AddressFieldsProps = {
@@ -17,7 +12,9 @@ type AddressFieldsProps = {
   register: UseFormRegister<any>;
   errors: FieldErrors<AddressFieldsValues>;
   stateValue: string;
-  onStateChange: (value: string) => void;
+  onStateChange: (state: NigerianState) => void;
+  lgaValue: string;
+  onLgaChange: (lga: string) => void;
   showPhone?: boolean;
   phoneRequired?: boolean;
   phoneHelpText?: string;
@@ -28,6 +25,8 @@ export function AddressFields({
   errors,
   stateValue,
   onStateChange,
+  lgaValue,
+  onLgaChange,
   showPhone = true,
   phoneRequired = true,
   phoneHelpText,
@@ -35,11 +34,12 @@ export function AddressFields({
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="line1">Address line 1</Label>
+        <Label htmlFor="line1">Street address</Label>
         <Input
           id="line1"
           {...register("line1")}
-          placeholder="Street address"
+          autoComplete="address-line1"
+          placeholder="House number and street"
           className={errors.line1 ? "border-destructive" : ""}
         />
         {errors.line1 && (
@@ -48,51 +48,58 @@ export function AddressFields({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="line2">Address line 2 (optional)</Label>
+        <Label htmlFor="line2">Nearest landmark (optional)</Label>
         <Input
           id="line2"
           {...register("line2")}
-          placeholder="Apartment, suite, etc."
+          placeholder="e.g. Opposite First Bank"
         />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="city">Area or town</Label>
+        <Input
+          id="city"
+          {...register("city")}
+          placeholder="e.g. Lekki Phase 1"
+          className={errors.city ? "border-destructive" : ""}
+        />
+        {errors.city && (
+          <p className="text-sm text-destructive">{String(errors.city.message)}</p>
+        )}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="city">City</Label>
-          <Input
-            id="city"
-            {...register("city")}
-            placeholder="City"
-            className={errors.city ? "border-destructive" : ""}
-          />
-          {errors.city && (
-            <p className="text-sm text-destructive">{String(errors.city.message)}</p>
-          )}
-        </div>
-
-        <div className="space-y-2">
           <Label htmlFor="state">State</Label>
-          <Select value={stateValue} onValueChange={onStateChange}>
-            <SelectTrigger id="state" className={errors.state ? "border-destructive" : ""}>
-              <SelectValue placeholder="Select state" />
-            </SelectTrigger>
-            <SelectContent>
-              {NIGERIAN_STATES.map((item) => (
-                <SelectItem key={item} value={item}>
-                  {item}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <StatePicker
+            id="state"
+            state={stateValue}
+            onChange={(state) => {
+              // An LGA belongs to one state, so a new state needs a new LGA.
+              if (state !== stateValue) onLgaChange("");
+              onStateChange(state);
+            }}
+            invalid={Boolean(errors.state)}
+          />
           {errors.state && (
             <p className="text-sm text-destructive">{String(errors.state.message)}</p>
           )}
         </div>
-      </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="postal_code">Postal code (optional)</Label>
-        <Input id="postal_code" {...register("postal_code")} placeholder="Postal code" />
+        <div className="space-y-2">
+          <Label htmlFor="lga">LGA</Label>
+          <LgaPicker
+            id="lga"
+            state={stateValue}
+            lga={lgaValue}
+            onChange={onLgaChange}
+            invalid={Boolean(errors.lga)}
+          />
+          {errors.lga && (
+            <p className="text-sm text-destructive">{String(errors.lga.message)}</p>
+          )}
+        </div>
       </div>
 
       {showPhone && (

@@ -33,6 +33,7 @@ export type OrderFulfillmentAddress = {
   line1: string;
   line2?: string | null;
   city: string;
+  lga?: string | null;
   state: string;
   postal_code?: string | null;
   country_code: string;

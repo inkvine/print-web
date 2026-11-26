@@ -9,6 +9,8 @@ export type UserAddress = {
   line1: string;
   line2?: string | null;
   city: string;
+  /** Null on addresses saved before LGAs were collected. */
+  lga?: string | null;
   state: string;
   postal_code?: string | null;
   country_code: string;
@@ -22,6 +24,7 @@ export type UserAddressCreatePayload = {
   line1: string;
   line2?: string | null;
   city: string;
+  lga: string;
   state: string;
   postal_code?: string | null;
   country_code?: string;
@@ -62,6 +65,8 @@ export type SellerAddress = {
   line1: string;
   line2?: string | null;
   city: string;
+  /** Null on addresses saved before LGAs were collected. */
+  lga?: string | null;
   state: string;
   postal_code?: string | null;
   country_code: string;
@@ -75,6 +80,7 @@ export type SellerAddressCreatePayload = {
   line1: string;
   line2?: string | null;
   city: string;
+  lga: string;
   state: string;
   postal_code?: string | null;
   country_code?: string;
@@ -113,12 +119,18 @@ export function setPrimarySellerAddress(id: string) {
 }
 
 export function formatAddressLine(
-  address: Pick<UserAddress, "line1" | "line2" | "city" | "state" | "postal_code">,
+  address: Pick<UserAddress, "line1" | "line2" | "city" | "lga" | "state" | "postal_code">,
 ) {
+  // The LGA often shares the city's name (Ikeja, Ikeja); show it once.
+  const lga =
+    address.lga && address.lga.toLowerCase() !== address.city.trim().toLowerCase()
+      ? address.lga
+      : null;
   const parts = [
     address.line1,
     address.line2,
     address.city,
+    lga,
     address.state,
     address.postal_code,
   ].filter(Boolean);
