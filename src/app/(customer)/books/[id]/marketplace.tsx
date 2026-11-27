@@ -30,7 +30,7 @@ type Props = {
 };
 
 function OfferAddToCart({
-  variants,
+  variants: allVariants,
   onSelectedChange,
   offers,
 }: {
@@ -38,6 +38,14 @@ function OfferAddToCart({
   onSelectedChange?: (offer: PublicOffer | null) => void;
   offers: PublicOffer[]
 }) {
+  // Only the variants the offers differ by; the rest come back null.
+  const variants = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(allVariants).filter(([, values]) => values),
+      ) as VariantsConfig,
+    [allVariants],
+  );
   const [selectedVariants, setSelectedVariants] = useState<{[key: string]: string}>({});
   const [quantity, setQuantity] = useState(1);
 

@@ -32,10 +32,12 @@ export function formatOfferConfig(config: { [key: string]: string }): string {
 }
 
 export type VariantKey = "language" | "productForm" | "signed" | "condition" | "volumeNumber" | "edition";
+/** For each variant, offer ids by value. Null when there's nothing to choose:
+ *  every offer has the same value, or none has one. */
 export type VariantsConfig = {
   [K in VariantKey]?: {
     [key: string]: string[];
-  };
+  } | null;
 };
 
 export type SellerRef = {
