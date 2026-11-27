@@ -70,8 +70,8 @@ export function AdminPublisherForm({ publisher, onSuccess }: PublisherFormProps)
     mutationFn: async (data: PublisherFormValues) => {
       const request = createPublisher({
         name: data.name.trim(),
-        parent_id: parentId,
-        country_code: data.countryCode.trim() || null,
+        parentId: parentId,
+        countryCode: data.countryCode.trim() || null,
         status: data.status,
       });
       return apiFetch(request.endpoint, {
@@ -93,8 +93,8 @@ export function AdminPublisherForm({ publisher, onSuccess }: PublisherFormProps)
     mutationFn: async (data: PublisherFormValues) => {
       const request = updatePublisher(publisher!.id, {
         name: data.name.trim(),
-        parent_id: parentId,
-        country_code: data.countryCode.trim() || null,
+        parentId: parentId,
+        countryCode: data.countryCode.trim() || null,
         status: data.status,
       });
       return apiFetch(request.endpoint, {

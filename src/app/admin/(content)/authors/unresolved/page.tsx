@@ -40,12 +40,12 @@ export default function UnresolvedAuthorsPage() {
   const resolve = useMutation({
     mutationFn: async (payload: Parameters<typeof resolveAuthorName>[0]) => {
       const request = resolveAuthorName(payload);
-      return apiFetch<{ author_id: string; works_updated: number }>(request.endpoint, {
+      return apiFetch<{ authorId: string; worksUpdated: number }>(request.endpoint, {
         method: request.method,
         body: request.body,
       });
     },
-    onSuccess: (result, payload) => linked(payload.names[0], result.works_updated),
+    onSuccess: (result, payload) => linked(payload.names[0], result.worksUpdated),
     onError: (error: Error) => apiErrorToast(error, "Could not resolve that name"),
   });
 
@@ -81,7 +81,7 @@ export default function UnresolvedAuthorsPage() {
               key={row.name.toLowerCase()}
               row={row}
               busy={resolve.isPending}
-              onLink={(authorId) => resolve.mutate({ names: row.variants, author_id: authorId })}
+              onLink={(authorId) => resolve.mutate({ names: row.variants, authorId: authorId })}
               onCreate={() => setCreating(row)}
             />
           ))}

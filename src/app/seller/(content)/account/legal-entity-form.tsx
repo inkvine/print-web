@@ -41,13 +41,13 @@ import type { BaseResponse } from "@/lib/model";
 
 const schema = z
   .object({
-    entity_type: z.enum(["INDIVIDUAL", "COMPANY"]),
-    legal_name: z.string().min(1, "Legal name is required").max(128),
+    entityType: z.enum(["INDIVIDUAL", "COMPANY"]),
+    legalName: z.string().min(1, "Legal name is required").max(128),
     bvn: z.string().optional(),
-    cac_number: z.string().optional(),
+    cacNumber: z.string().optional(),
   })
   .superRefine((values, ctx) => {
-    if (values.entity_type === "INDIVIDUAL" && !/^\d{11}$/.test(values.bvn ?? "")) {
+    if (values.entityType === "INDIVIDUAL" && !/^\d{11}$/.test(values.bvn ?? "")) {
       ctx.addIssue({
         code: "custom",
         path: ["bvn"],
@@ -55,12 +55,12 @@ const schema = z
       });
     }
     if (
-      values.entity_type === "COMPANY" &&
-      (values.cac_number ?? "").replace(/\s+/g, "").length < 5
+      values.entityType === "COMPANY" &&
+      (values.cacNumber ?? "").replace(/\s+/g, "").length < 5
     ) {
       ctx.addIssue({
         code: "custom",
-        path: ["cac_number"],
+        path: ["cacNumber"],
         message: "CAC number is required",
       });
     }
@@ -97,32 +97,32 @@ export function LegalEntityForm() {
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      entity_type: "INDIVIDUAL",
-      legal_name: "",
+      entityType: "INDIVIDUAL",
+      legalName: "",
       bvn: "",
-      cac_number: "",
+      cacNumber: "",
     },
   });
 
   useEffect(() => {
     if (!legalEntity) return;
     reset({
-      entity_type: legalEntity.cac_number ? "COMPANY" : "INDIVIDUAL",
-      legal_name: legalEntity.legal_name ?? "",
+      entityType: legalEntity.cacNumber ? "COMPANY" : "INDIVIDUAL",
+      legalName: legalEntity.legalName ?? "",
       bvn: legalEntity.bvn ?? "",
-      cac_number: legalEntity.cac_number ?? "",
+      cacNumber: legalEntity.cacNumber ?? "",
     });
   }, [legalEntity, reset]);
 
-  const entityType = watch("entity_type");
+  const entityType = watch("entityType");
 
   const saveMutation = useMutation({
     mutationFn: async (values: FormValues) => {
       const payload = {
-        legal_name: values.legal_name,
-        ...(values.entity_type === "INDIVIDUAL"
+        legalName: values.legalName,
+        ...(values.entityType === "INDIVIDUAL"
           ? { bvn: values.bvn }
-          : { cac_number: values.cac_number }),
+          : { cacNumber: values.cacNumber }),
       };
       const request = legalEntity
         ? updateLegalEntity(legalEntity.id, payload)
@@ -186,7 +186,7 @@ export function LegalEntityForm() {
                   <Select
                     value={entityType}
                     onValueChange={(value) =>
-                      setValue("entity_type", value as FormValues["entity_type"], {
+                      setValue("entityType", value as FormValues["entityType"], {
                         shouldValidate: true,
                       })
                     }
@@ -205,13 +205,13 @@ export function LegalEntityForm() {
                   <Label htmlFor="legal-name">Legal name</Label>
                   <Input
                     id="legal-name"
-                    {...register("legal_name")}
+                    {...register("legalName")}
                     placeholder={
                       entityType === "COMPANY" ? "Name on CAC documents" : "Name as on BVN"
                     }
                   />
-                  {errors.legal_name ? (
-                    <p className="text-sm text-destructive">{errors.legal_name.message}</p>
+                  {errors.legalName ? (
+                    <p className="text-sm text-destructive">{errors.legalName.message}</p>
                   ) : null}
                 </div>
 
@@ -234,11 +234,11 @@ export function LegalEntityForm() {
                     <Label htmlFor="cac-number">CAC number</Label>
                     <Input
                       id="cac-number"
-                      {...register("cac_number")}
+                      {...register("cacNumber")}
                       placeholder="RC123456"
                     />
-                    {errors.cac_number ? (
-                      <p className="text-sm text-destructive">{errors.cac_number.message}</p>
+                    {errors.cacNumber ? (
+                      <p className="text-sm text-destructive">{errors.cacNumber.message}</p>
                     ) : null}
                   </div>
                 )}
@@ -252,7 +252,7 @@ export function LegalEntityForm() {
                 <div>
                   <dt className="font-medium">Type</dt>
                   <dd>
-                    {legalEntity?.cac_number
+                    {legalEntity?.cacNumber
                       ? "Registered company"
                       : legalEntity?.bvn
                         ? "Individual"
@@ -261,7 +261,7 @@ export function LegalEntityForm() {
                 </div>
                 <div>
                   <dt className="font-medium">Legal name</dt>
-                  <dd>{legalEntity?.legal_name ?? "Not provided"}</dd>
+                  <dd>{legalEntity?.legalName ?? "Not provided"}</dd>
                 </div>
               </dl>
             )}

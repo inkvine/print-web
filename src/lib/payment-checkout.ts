@@ -22,8 +22,8 @@ export function buildPaymentReturnUrl(orderId: string): string {
 
 export function buildStandardCheckoutPayload(redirectUrl: string) {
   return {
-    checkout_type: "STANDARD" as const,
-    redirect_url: redirectUrl,
+    checkoutType: "STANDARD" as const,
+    redirectUrl: redirectUrl,
   };
 }
 
@@ -34,8 +34,8 @@ export type PaymentCheckoutStart =
 export function startPaymentCheckout(
   response: PaymentInitiateResponse,
 ): PaymentCheckoutStart {
-  if (response.checkout_url) {
-    return { type: "redirect", url: response.checkout_url };
+  if (response.checkoutUrl) {
+    return { type: "redirect", url: response.checkoutUrl };
   }
   return { type: "pending", response };
 }

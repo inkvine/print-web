@@ -38,12 +38,12 @@ export type InventoryOfferCreatePayload = {
 };
 
 export type InventoryCreatePayload = {
-  publication_id?: string;
+  publicationId?: string;
   isbn?: string;
-  work_id?: string;
+  workId?: string;
   title?: string;
   language?: string;
-  product_form?: string;
+  productForm?: string;
   description?: string;
   /** New work only: a picked author links by id; a written name waits for staff to match it. */
   authors?: { id?: string; name?: string }[];

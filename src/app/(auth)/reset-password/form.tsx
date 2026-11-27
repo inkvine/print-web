@@ -17,7 +17,7 @@ interface ResetPasswordFormProps {
 
 type ResetPasswordFormValues = {
   password: string;
-  confirm_password: string;
+  confirmPassword: string;
 };
 
 export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
@@ -28,7 +28,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   const password = watch("password");
 
   const handleReset = async (data: ResetPasswordFormValues) => {
-    if (data.password !== data.confirm_password) {
+    if (data.password !== data.confirmPassword) {
       toast.error("Passwords do not match");
       return;
     }
@@ -37,7 +37,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
     try {
       const request = completePasswordReset({
         token: token,
-        new_password: data.password,
+        newPassword: data.password,
       });
       await apiFetch(request.endpoint, {
         method: request.method,
@@ -76,19 +76,19 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
           )}
         </div>
         <div className="grid gap-3">
-          <Label htmlFor="confirm_password">Confirm Password</Label>
+          <Label htmlFor="confirmPassword">Confirm Password</Label>
           <Input
-            id="confirm_password"
+            id="confirmPassword"
             type="password"
             placeholder="Confirm your new password"
-            {...register("confirm_password", {
+            {...register("confirmPassword", {
               required: "Please confirm your password",
               validate: (value) =>
                 value === password || "Passwords do not match",
             })}
           />
-          {errors.confirm_password && (
-            <p className="text-sm text-red-500">{errors.confirm_password.message as string}</p>
+          {errors.confirmPassword && (
+            <p className="text-sm text-red-500">{errors.confirmPassword.message as string}</p>
           )}
         </div>
         <Button type="submit" className="w-full" disabled={isSubmitting}>

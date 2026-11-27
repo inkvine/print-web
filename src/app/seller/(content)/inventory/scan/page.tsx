@@ -255,7 +255,7 @@ export default function ScanBatchPage() {
     try {
       const results = (await mutateAsync(importScanSession(stationId, { items: payload })))
         ?.data as ScanSessionImportResult[];
-      const failed = results.filter((row) => !row.inventory_id);
+      const failed = results.filter((row) => !row.inventoryId);
       const created = results.length - failed.length;
       setRowErrors(
         Object.fromEntries(failed.map((row) => [row.isbn, row.error || "Could not add"])),

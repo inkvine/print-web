@@ -24,7 +24,7 @@ export function readGenresListUrl(params?: ReadParams) {
 export function createGenre(payload: {
   name: string;
   description?: string | null;
-  parent_id?: string | null;
+  parentId?: string | null;
 }) {
   return {
     endpoint: "/genres",
@@ -38,7 +38,7 @@ export function updateGenre(
   payload: Partial<{
     name: string;
     description?: string | null;
-    parent_id?: string | null;
+    parentId?: string | null;
   }>,
 ) {
   return {

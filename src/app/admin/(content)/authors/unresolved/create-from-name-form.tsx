@@ -86,9 +86,9 @@ export function CreateFromNameForm({
         method: create.method,
         body: create.body,
       });
-      const link = resolveAuthorName({ names: row.variants, author_id: author.id });
+      const link = resolveAuthorName({ names: row.variants, authorId: author.id });
       try {
-        return await apiFetch<{ works_updated: number }>(link.endpoint, {
+        return await apiFetch<{ worksUpdated: number }>(link.endpoint, {
           method: link.method,
           body: link.body,
         });
@@ -100,7 +100,7 @@ export function CreateFromNameForm({
         );
       }
     },
-    onSuccess: (result) => onDone({ worksUpdated: result.works_updated }),
+    onSuccess: (result) => onDone({ worksUpdated: result.worksUpdated }),
     onError: (error) => apiErrorToast(error, "Could not create the author"),
   });
 

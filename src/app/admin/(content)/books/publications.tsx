@@ -108,7 +108,7 @@ export function AdminWorkPublications({ workId, workTitle }: Props) {
       setIsbnError(isbnError);
       return;
     }
-    const dateError = publishedDateError(draft.published_date);
+    const dateError = publishedDateError(draft.publishedDate);
     if (dateError) {
       toast.error(dateError);
       return;
@@ -123,7 +123,7 @@ export function AdminWorkPublications({ workId, workTitle }: Props) {
       if (isEditing) {
         const request = updatePublication(editingId, {
           ...publicationFieldsFromDraft(publicationDraft, workTitle),
-          is_verified: draft.is_verified,
+          isVerified: draft.isVerified,
         });
         await write.mutateAsync({
           endpoint: request.endpoint,

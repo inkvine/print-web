@@ -179,7 +179,7 @@ type InventoryFormValues = {
   title: string;
   description: string;
   language: string;
-  product_form: ProductFormValue;
+  productForm: ProductFormValue;
   /** Set by the button pressed: "Save as draft" or "Add inventory". */
   status: "DRAFT" | "ACTIVE";
   offer: {
@@ -208,7 +208,7 @@ const buildInventorySchema = ({
     title: z.string().trim(),
     description: z.string().trim(),
     language: z.string().trim(),
-    product_form: z.enum(["PAPERBACK", "HARDCOVER", "EBOOK", "AUDIOBOOK", "OTHER"]),
+    productForm: z.enum(["PAPERBACK", "HARDCOVER", "EBOOK", "AUDIOBOOK", "OTHER"]),
     status: z.enum(["DRAFT", "ACTIVE"]),
     offer: z.object({
       price: z.string().trim(),
@@ -322,7 +322,7 @@ export function InventoryOnboardForm({
       title: "",
       description: "",
       language: "",
-      product_form: "OTHER",
+      productForm: "OTHER",
       status: "ACTIVE",
       offer: {
         price: "",
@@ -395,7 +395,7 @@ export function InventoryOnboardForm({
         setPublication(result);
         setValue("language", result.language ?? "");
         setValue(
-          "product_form",
+          "productForm",
           (result.productForm ?? "OTHER") as ProductFormValue,
         );
         setValue("isbn", result.isbn13 ?? value);
@@ -418,14 +418,14 @@ export function InventoryOnboardForm({
     const parsedStock = Number(values.offer.stock);
 
     const payload: InventoryCreatePayload = {
-      ...(publication ? { publication_id: publication.id } : values.isbn.trim() ? { isbn: values.isbn.trim() } : {}),
+      ...(publication ? { publicationId: publication.id } : values.isbn.trim() ? { isbn: values.isbn.trim() } : {}),
       ...(publication
         ? {}
         : {
             title: values.title.trim() || undefined,
             description: values.description.trim() || undefined,
             language: values.language.trim() || undefined,
-            product_form: values.product_form,
+            productForm: values.productForm,
             authors: newBookAuthors.map((author) =>
               author.id ? { id: author.id } : { name: author.name },
             ),
@@ -466,7 +466,7 @@ export function InventoryOnboardForm({
       title: "",
       description: "",
       language: "",
-      product_form: "OTHER",
+      productForm: "OTHER",
       status: "ACTIVE",
       offer: {
         price: "",
@@ -692,7 +692,7 @@ export function InventoryOnboardForm({
                   <select
                     id="new-book-form"
                     className="border-input bg-background h-10 w-full rounded-md border px-3 text-sm"
-                    {...register("product_form")}
+                    {...register("productForm")}
                   >
                     {PRODUCT_FORMS.map((form) => (
                       <option key={form.value} value={form.value}>

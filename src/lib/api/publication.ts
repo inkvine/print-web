@@ -16,7 +16,7 @@ export function formatProductForm(value: string) {
 
 export type Publication = {
   id: string;
-  work_id: string;
+  workId: string;
   work?: {
     id: string;
     title: string;
@@ -52,27 +52,27 @@ export type Publication = {
 };
 
 export type PublicationCreatePayload = {
-  work_id: string;
+  workId: string;
   isbn13?: string | null;
   title?: string | null;
   images?: string[] | null;
   language?: string | null;
-  product_form?: ProductForm | string | null;
-  volume_number?: number | null;
+  productForm?: ProductForm | string | null;
+  volumeNumber?: number | null;
   edition?: string | null;
-  edition_number?: number | null;
-  published_date?: string | null;
-  country_of_publication?: string | null;
-  publishing_status?: "ACTIVE" | "OUT_OF_PRINT" | "FORTHCOMING" | null;
-  publisher_id?: string | null;
-  imprint_name?: string | null;
-  series_id?: string | null;
-  series_number?: string | null;
-  height_mm?: number | null;
-  width_mm?: number | null;
-  thickness_mm?: number | null;
-  page_count?: number | null;
-  weight_g?: number | null;
+  editionNumber?: number | null;
+  publishedDate?: string | null;
+  countryOfPublication?: string | null;
+  publishingStatus?: "ACTIVE" | "OUT_OF_PRINT" | "FORTHCOMING" | null;
+  publisherId?: string | null;
+  imprintName?: string | null;
+  seriesId?: string | null;
+  seriesNumber?: string | null;
+  heightMm?: number | null;
+  widthMm?: number | null;
+  thicknessMm?: number | null;
+  pageCount?: number | null;
+  weightG?: number | null;
 };
 
 export type PublicationUpdatePayload = {
@@ -80,23 +80,23 @@ export type PublicationUpdatePayload = {
   title?: string | null;
   images?: string[] | null;
   language?: string | null;
-  product_form?: ProductForm | string | null;
-  volume_number?: number | null;
+  productForm?: ProductForm | string | null;
+  volumeNumber?: number | null;
   edition?: string | null;
-  edition_number?: number | null;
-  published_date?: string | null;
-  country_of_publication?: string | null;
-  publishing_status?: "ACTIVE" | "OUT_OF_PRINT" | "FORTHCOMING" | null;
-  publisher_id?: string | null;
-  imprint_name?: string | null;
-  series_id?: string | null;
-  series_number?: string | null;
-  height_mm?: number | null;
-  width_mm?: number | null;
-  thickness_mm?: number | null;
-  page_count?: number | null;
-  weight_g?: number | null;
-  is_verified?: boolean;
+  editionNumber?: number | null;
+  publishedDate?: string | null;
+  countryOfPublication?: string | null;
+  publishingStatus?: "ACTIVE" | "OUT_OF_PRINT" | "FORTHCOMING" | null;
+  publisherId?: string | null;
+  imprintName?: string | null;
+  seriesId?: string | null;
+  seriesNumber?: string | null;
+  heightMm?: number | null;
+  widthMm?: number | null;
+  thicknessMm?: number | null;
+  pageCount?: number | null;
+  weightG?: number | null;
+  isVerified?: boolean;
 };
 
 export function readPublicationByIsbn(isbn: string) {

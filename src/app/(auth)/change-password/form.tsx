@@ -31,8 +31,8 @@ export function ChangePasswordForm({
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          current_password: data.current_password,
-          new_password: data.new_password,
+          currentPassword: data.currentPassword,
+          newPassword: data.newPassword,
         }),
       });
 
@@ -62,24 +62,24 @@ export function ChangePasswordForm({
     <form onSubmit={handleSubmit(handleChange)}>
       <div className="grid gap-6">
         <div className="grid gap-3">
-          <Label htmlFor="current_password">Current Password</Label>
+          <Label htmlFor="currentPassword">Current Password</Label>
           <Input
-            id="current_password"
+            id="currentPassword"
             type="password"
             placeholder="Current password"
-            {...register("current_password", { required: "Current password is required" })}
+            {...register("currentPassword", { required: "Current password is required" })}
           />
-          {errors.current_password && (
-            <p className="text-sm text-red-500">{errors.current_password.message as string}</p>
+          {errors.currentPassword && (
+            <p className="text-sm text-red-500">{errors.currentPassword.message as string}</p>
           )}
         </div>
         <div className="grid gap-3">
-          <Label htmlFor="new_password">New Password</Label>
+          <Label htmlFor="newPassword">New Password</Label>
           <Input
-            id="new_password"
+            id="newPassword"
             type="password"
             placeholder="New password"
-            {...register("new_password", { 
+            {...register("newPassword", { 
               required: "New password is required",
               minLength: {
                 value: 8,
@@ -87,8 +87,8 @@ export function ChangePasswordForm({
               }
             })}
           />
-          {errors.new_password && (
-            <p className="text-sm text-red-500">{errors.new_password.message as string}</p>
+          {errors.newPassword && (
+            <p className="text-sm text-red-500">{errors.newPassword.message as string}</p>
           )}
         </div>
         <Button type="submit" className="w-full" disabled={isSubmitting}>

@@ -16,8 +16,8 @@ export type Publisher = {
 
 export type PublisherWritePayload = {
   name: string;
-  parent_id?: string | null;
-  country_code?: string | null;
+  parentId?: string | null;
+  countryCode?: string | null;
   status?: string;
 };
 

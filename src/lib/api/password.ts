@@ -17,12 +17,12 @@ export interface PasswordResetValidateResponse {
 
 export interface PasswordResetCompleteRequest {
   token: string;
-  new_password: string;
+  newPassword: string;
 }
 
 export interface PasswordChangeRequest {
-  current_password: string;
-  new_password: string;
+  currentPassword: string;
+  newPassword: string;
 }
 
 export function requestPasswordReset(payload: PasswordResetRequest) {

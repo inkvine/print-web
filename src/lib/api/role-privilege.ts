@@ -2,11 +2,11 @@ import { generateUrl } from ".";
 
 export type RolePrivilege = {
   id: string;
-  role_id: string;
-  privilege_code: string;
+  roleId: string;
+  privilegeCode: string;
   status: string;
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export function readRolePrivilegesByRole(roleId: string) {
@@ -17,7 +17,7 @@ export function readRolesByPrivilege(privilegeCode: string) {
   return generateUrl(`/privileges/${privilegeCode}/roles`);
 }
 
-export function createRolePrivilege(roleId: string, payload: { privilege_codes: string[] }) {
+export function createRolePrivilege(roleId: string, payload: { privilegeCodes: string[] }) {
   return {
     endpoint: `/roles/${roleId}/privileges`,
     method: "POST" as const,

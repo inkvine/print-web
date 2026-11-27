@@ -2,14 +2,14 @@ import { generateUrl } from "@/lib/api";
 
 export type ScanStation = {
   id: string;
-  seller_id: string;
+  sellerId: string;
   label: string;
-  claimed_by_user_id: string | null;
-  active_session_id: string | null;
+  claimedByUserId: string | null;
+  activeSessionId: string | null;
   status: string;
-  created_at: string;
-  updated_at: string;
-  webhook_url?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  webhookUrl?: string | null;
   token?: string;
 };
 
@@ -20,7 +20,7 @@ export type ScanSessionItem = {
 
 export type ScanSession = {
   id: string;
-  station_id: string;
+  stationId: string;
   /** First-scan order; quantity counts repeat scans of the same ISBN. */
   items: ScanSessionItem[];
   /** Total copies scanned. */
@@ -29,14 +29,14 @@ export type ScanSession = {
 
 export type ScanSessionResolveItem = {
   isbn: string;
-  publication_id: string | null;
+  publicationId: string | null;
   title: string | null;
   found: boolean;
 };
 
 export type ScanSessionImportResult = {
   isbn: string;
-  inventory_id: string | null;
+  inventoryId: string | null;
   status: string | null;
   error: string | null;
 };
@@ -46,9 +46,9 @@ export type ScanRejectedReason = "no_barcode" | "invalid_isbn" | "not_listening"
 export type ScanEvent = {
   type: "scan" | "session_item" | "session_item_removed" | "scan_rejected" | "claim_lost";
   isbn?: string;
-  station_id: string;
-  seller_id?: string;
-  session_id?: string;
+  stationId: string;
+  sellerId?: string;
+  sessionId?: string;
   added?: boolean;
   quantity?: number;
   count?: number;

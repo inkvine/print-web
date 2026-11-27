@@ -22,8 +22,8 @@ export function RegisterForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          first_name: data.first_name,
-          last_name: data.last_name,
+          firstName: data.firstName,
+          lastName: data.lastName,
           email: data.email,
           password: data.password,
         }),
@@ -52,21 +52,21 @@ export function RegisterForm() {
       <div className="grid gap-6">
         <div className="grid gap-6">
           <div className="grid gap-3">
-            <Label htmlFor="first_name">First Name</Label>
+            <Label htmlFor="firstName">First Name</Label>
             <Input
-              id="first_name"
+              id="firstName"
               type="text"
               placeholder="Nkem"
-              {...register("first_name", { required: true })}
+              {...register("firstName", { required: true })}
             />
           </div>
           <div className="grid gap-3">
-            <Label htmlFor="last_name">Last Name</Label>
+            <Label htmlFor="lastName">Last Name</Label>
             <Input
-              id="last_name"
+              id="lastName"
               type="text"
               placeholder="Owoh"
-              {...register("last_name", { required: true })}
+              {...register("lastName", { required: true })}
             />
           </div>
           <div className="grid gap-3">

@@ -54,7 +54,7 @@ const send = (request: Request) =>
   apiFetch(request.endpoint, { method: request.method, body: request.body });
 
 function fullName(member: SellerMember) {
-  return `${member.first_name} ${member.last_name}`.trim() || member.email;
+  return `${member.firstName} ${member.lastName}`.trim() || member.email;
 }
 
 function shortDate(value: string) {
@@ -68,7 +68,7 @@ function useAssignableRoles() {
     queryFn: () => apiFetch(readRoles({ page: 1, size: 100 })),
   });
   return (roles.data?.data ?? []).filter(
-    (role) => !(role.seller_id === null && role.code === "OWNER"),
+    (role) => !(role.sellerId === null && role.code === "OWNER"),
   );
 }
 
@@ -160,11 +160,11 @@ export default function TeamPage() {
                     <TableCell className="font-medium">{fullName(member)}</TableCell>
                     <TableCell>{member.email}</TableCell>
                     <TableCell>
-                      {member.is_owner || !canChangeRole ? (
-                        member.role_name
+                      {member.isOwner || !canChangeRole ? (
+                        member.roleName
                       ) : (
                         <Select
-                          value={member.role_id}
+                          value={member.roleId}
                           onValueChange={(roleId) =>
                             action.mutate({
                               request: changeMemberRole(member.id, roleId),
@@ -185,9 +185,9 @@ export default function TeamPage() {
                         </Select>
                       )}
                     </TableCell>
-                    <TableCell>{shortDate(member.created_at)}</TableCell>
+                    <TableCell>{shortDate(member.createdAt)}</TableCell>
                     <TableCell>
-                      {canRemove && !member.is_owner ? (
+                      {canRemove && !member.isOwner ? (
                         <Button size="sm" variant="ghost" onClick={() => remove(member)}>
                           Remove
                         </Button>
@@ -219,9 +219,9 @@ export default function TeamPage() {
                 {pending.map((invite) => (
                   <TableRow key={invite.id}>
                     <TableCell className="font-medium">{invite.email}</TableCell>
-                    <TableCell>{invite.role_name}</TableCell>
-                    <TableCell>{invite.invited_by_name}</TableCell>
-                    <TableCell>{shortDate(invite.expires_at)}</TableCell>
+                    <TableCell>{invite.roleName}</TableCell>
+                    <TableCell>{invite.invitedByName}</TableCell>
+                    <TableCell>{shortDate(invite.expiresAt)}</TableCell>
                     <TableCell className="whitespace-nowrap">
                       {canInvite ? (
                         <Button
@@ -290,7 +290,7 @@ function InviteForm({
   const [roleId, setRoleId] = useState("");
 
   const invite = useMutation({
-    mutationFn: () => send(createInvite({ email: email.trim(), role_id: roleId })),
+    mutationFn: () => send(createInvite({ email: email.trim(), roleId: roleId })),
     onSuccess: () => onSent(email.trim()),
     onError: (error) => apiErrorToast(error, "Could not send the invitation"),
   });

@@ -2,19 +2,19 @@ export type LegalEntityStatus = "UNVERIFIED" | "PENDING" | "VERIFIED" | "REJECTE
 
 export type LegalEntity = {
   id: string;
-  user_id: string;
-  legal_name?: string | null;
+  userId: string;
+  legalName?: string | null;
   bvn?: string | null;
-  cac_number?: string | null;
+  cacNumber?: string | null;
   status: LegalEntityStatus;
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type LegalEntityPayload = {
-  legal_name: string;
+  legalName: string;
   bvn?: string;
-  cac_number?: string;
+  cacNumber?: string;
 };
 
 export function readCurrentLegalEntity() {

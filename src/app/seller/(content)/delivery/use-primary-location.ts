@@ -15,5 +15,5 @@ export function usePrimaryLocation(): SellerAddress | null {
       apiFetch<PaginatedResponse<SellerAddress>>(readSellerAddresses({ page: 1, size: 10 })),
     enabled: canRead,
   });
-  return locations.data?.data?.find((location) => location.is_primary) ?? null;
+  return locations.data?.data?.find((location) => location.isPrimary) ?? null;
 }

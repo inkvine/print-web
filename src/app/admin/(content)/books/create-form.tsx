@@ -146,7 +146,7 @@ export function AdminCreateBookForm({ onSuccess, onCancel }: Props) {
       setIsbnError(error);
       return;
     }
-    const dateError = publishedDateError(publication.published_date);
+    const dateError = publishedDateError(publication.publishedDate);
     if (dateError) {
       toast.error(dateError);
       return;
@@ -202,7 +202,7 @@ export function AdminCreateBookForm({ onSuccess, onCancel }: Props) {
           },
           {
             label: "Product form",
-            value: formatProductForm(publication.product_form),
+            value: formatProductForm(publication.productForm),
           },
           {
             label: "Language",
@@ -210,7 +210,7 @@ export function AdminCreateBookForm({ onSuccess, onCancel }: Props) {
           },
           {
             label: "Published",
-            value: publication.published_date.trim() || "—",
+            value: publication.publishedDate.trim() || "—",
           },
         ]}
         actions={

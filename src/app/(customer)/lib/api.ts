@@ -31,7 +31,7 @@ export function formatOfferConfig(config: { [key: string]: string }): string {
   return values.join(" · ");
 }
 
-export type VariantKey = "language" | "product_form" | "signed" | "condition" | "volume_number" | "edition";
+export type VariantKey = "language" | "productForm" | "signed" | "condition" | "volumeNumber" | "edition";
 export type VariantsConfig = {
   [K in VariantKey]?: {
     [key: string]: string[];
@@ -204,18 +204,18 @@ export type DisputeStatus = "OPEN" | "RESOLVED_REFUND" | "RESOLVED_RELEASE";
 
 export type OrderDispute = {
   id: string;
-  order_id: string;
-  seller_order_id: string;
+  orderId: string;
+  sellerOrderId: string;
   reason: string;
-  dispute_status: DisputeStatus;
-  resolved_at?: string | null;
-  created_at: string;
-  updated_at: string;
+  disputeStatus: DisputeStatus;
+  resolvedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type OrderDisputeCreatePayload = {
   reason: string;
-  item_ids: string[];
+  itemIds: string[];
 };
 
 export type OrderQuotePayload = {
@@ -305,18 +305,18 @@ export async function openOrderDispute(
 
 
 export type PaymentInitiatePayload = {
-  checkout_type?: "STANDARD";
-  redirect_url: string;
+  checkoutType?: "STANDARD";
+  redirectUrl: string;
 };
 
 export type PaymentInitiateResponse = {
-  payment_id: string;
+  paymentId: string;
   reference: string;
   amount: number;
   currency: string;
-  checkout_type: string;
-  provider_charge_id?: string | null;
-  checkout_url?: string | null;
+  checkoutType: string;
+  providerChargeId?: string | null;
+  checkoutUrl?: string | null;
 };
 
 export async function initiateOrderPayment(

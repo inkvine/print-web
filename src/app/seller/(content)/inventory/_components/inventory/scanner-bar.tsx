@@ -41,8 +41,8 @@ export type ScanMode = "off" | "single" | "batch";
 
 export function scanModeFor(station: ScanStation | null, userId: string | undefined): ScanMode {
   if (!station) return "off";
-  if (station.active_session_id) return "batch";
-  if (userId && station.claimed_by_user_id === userId) return "single";
+  if (station.activeSessionId) return "batch";
+  if (userId && station.claimedByUserId === userId) return "single";
   return "off";
 }
 
@@ -64,7 +64,7 @@ export function ScannerBar({ onScan }: Props) {
 
   const mode = scanModeFor(station, session?.id);
   const heldByTeammate =
-    mode === "off" && Boolean(station?.claimed_by_user_id) && station?.claimed_by_user_id !== session?.id;
+    mode === "off" && Boolean(station?.claimedByUserId) && station?.claimedByUserId !== session?.id;
 
   async function invalidateStations() {
     await queryClient.invalidateQueries({ queryKey: scanStationKeys.all });
@@ -144,7 +144,7 @@ export function ScannerBar({ onScan }: Props) {
         await mutateAsync(claimScanStation(station.id));
       } else if (next === "batch") {
         await mutateAsync(startScanSession(station.id));
-      } else if (station.claimed_by_user_id === session?.id) {
+      } else if (station.claimedByUserId === session?.id) {
         await mutateAsync(releaseScanStationClaim(station.id));
       }
       await invalidateStations();

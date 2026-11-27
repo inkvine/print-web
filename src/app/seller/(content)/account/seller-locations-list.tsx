@@ -75,8 +75,8 @@ function LocationCard({
       <CardHeader>
         <div className="flex flex-wrap items-center gap-2">
           <CardTitle className="text-lg">{address.label}</CardTitle>
-          {address.is_primary && <Badge variant="secondary">Primary</Badge>}
-          {address.pickup_enabled && <Badge variant="outline">Pickup location</Badge>}
+          {address.isPrimary && <Badge variant="secondary">Primary</Badge>}
+          {address.pickupEnabled && <Badge variant="outline">Pickup location</Badge>}
         </div>
         {canManage && (
           <CardAction>
@@ -118,13 +118,13 @@ function LocationCard({
           <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>{formatAddressLine(address)}</span>
         </p>
-        {address.phone_number ? (
+        {address.phoneNumber ? (
           <p className="flex gap-2 text-sm text-muted-foreground">
             <Phone className="size-4 shrink-0" aria-hidden />
-            <span>{address.phone_number}</span>
+            <span>{address.phoneNumber}</span>
           </p>
         ) : null}
-        {canManage && !address.is_primary ? (
+        {canManage && !address.isPrimary ? (
           <Button
             variant="outline"
             size="sm"
@@ -171,7 +171,7 @@ export function SellerLocationsList() {
           ...current,
           data: current.data.map((location) => ({
             ...location,
-            is_primary: location.id === id,
+            isPrimary: location.id === id,
           })),
         };
       });

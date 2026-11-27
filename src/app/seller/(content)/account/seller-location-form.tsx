@@ -31,43 +31,43 @@ import {
 function emptyFormValues(): SellerLocationFormValues {
   return {
     label: "",
-    phone_number: "",
+    phoneNumber: "",
     line1: "",
     line2: "",
     city: "",
     state: "Lagos",
     lga: "",
-    postal_code: "",
-    pickup_enabled: false,
+    postalCode: "",
+    pickupEnabled: false,
   };
 }
 
 function toFormValues(address: SellerAddress): SellerLocationFormValues {
   return {
     label: address.label,
-    phone_number: address.phone_number ?? "",
+    phoneNumber: address.phoneNumber ?? "",
     line1: address.line1,
     line2: address.line2 ?? "",
     city: address.city,
     state: address.state as SellerLocationFormValues["state"],
     lga: address.lga ?? "",
-    postal_code: address.postal_code ?? "",
-    pickup_enabled: address.pickup_enabled,
+    postalCode: address.postalCode ?? "",
+    pickupEnabled: address.pickupEnabled,
   };
 }
 
 function toPayload(values: SellerLocationFormValues): SellerAddressCreatePayload {
   return {
     label: values.label,
-    phone_number: values.phone_number || null,
+    phoneNumber: values.phoneNumber || null,
     line1: values.line1,
     line2: values.line2 || null,
     city: values.city,
     state: values.state,
     lga: values.lga,
-    postal_code: values.postal_code || null,
-    country_code: "NG",
-    pickup_enabled: values.pickup_enabled,
+    postalCode: values.postalCode || null,
+    countryCode: "NG",
+    pickupEnabled: values.pickupEnabled,
   };
 }
 
@@ -156,7 +156,7 @@ export function SellerLocationForm({
           <input
             type="checkbox"
             className="mt-1"
-            {...register("pickup_enabled")}
+            {...register("pickupEnabled")}
           />
           <span className="space-y-1">
             <span className="block text-sm font-medium">

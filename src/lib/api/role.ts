@@ -4,13 +4,13 @@ import { ReadParams, buildQueryParams } from "./types";
 export type Role = {
   id: string;
   /** Null for system roles (e.g. Owner), which every store sees but can't change. */
-  seller_id: string | null;
+  sellerId: string | null;
   name: string;
   code: string;
   description?: string | null;
   status: string;
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export function readRoles(params?: ReadParams) {
@@ -23,7 +23,7 @@ export function createRole(payload: {
   code?: string;
   description?: string | null;
   status?: string;
-  privilege_codes?: string[];
+  privilegeCodes?: string[];
 }) {
   return {
     endpoint: "/roles",

@@ -58,43 +58,43 @@ import { PaginatedResponse } from "@/lib/model";
 function emptyFormValues(): UserAddressFormValues {
   return {
     label: "",
-    recipient_name: "",
-    phone_number: "",
+    recipientName: "",
+    phoneNumber: "",
     line1: "",
     line2: "",
     city: "",
     state: "Lagos",
     lga: "",
-    postal_code: "",
+    postalCode: "",
   };
 }
 
 function toFormValues(address: UserAddress): UserAddressFormValues {
   return {
     label: address.label ?? "",
-    recipient_name: address.recipient_name,
-    phone_number: address.phone_number ?? "",
+    recipientName: address.recipientName,
+    phoneNumber: address.phoneNumber ?? "",
     line1: address.line1,
     line2: address.line2 ?? "",
     city: address.city,
     state: address.state as UserAddressFormValues["state"],
     lga: address.lga ?? "",
-    postal_code: address.postal_code ?? "",
+    postalCode: address.postalCode ?? "",
   };
 }
 
 function toPayload(values: UserAddressFormValues): UserAddressCreatePayload {
   return {
     label: values.label || null,
-    recipient_name: values.recipient_name,
-    phone_number: values.phone_number,
+    recipientName: values.recipientName,
+    phoneNumber: values.phoneNumber,
     line1: values.line1,
     line2: values.line2 || null,
     city: values.city,
     state: values.state,
     lga: values.lga,
-    postal_code: values.postal_code || null,
-    country_code: "NG",
+    postalCode: values.postalCode || null,
+    countryCode: "NG",
   };
 }
 
@@ -145,12 +145,12 @@ function AddressCard({
       <CardHeader>
         <div className="flex flex-wrap items-center gap-2">
           <CardTitle className="text-lg">
-            {address.label || address.recipient_name}
+            {address.label || address.recipientName}
           </CardTitle>
-          {address.is_default && <Badge variant="secondary">Default</Badge>}
+          {address.isDefault && <Badge variant="secondary">Default</Badge>}
         </div>
         {address.label ? (
-          <CardDescription>{address.recipient_name}</CardDescription>
+          <CardDescription>{address.recipientName}</CardDescription>
         ) : null}
         <CardAction>
           <div className="flex items-center gap-0.5">
@@ -190,13 +190,13 @@ function AddressCard({
           <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>{formatAddressLine(address)}</span>
         </p>
-        {address.phone_number ? (
+        {address.phoneNumber ? (
           <p className="flex gap-2 text-sm text-muted-foreground">
             <Phone className="size-4 shrink-0" aria-hidden />
-            <span>{address.phone_number}</span>
+            <span>{address.phoneNumber}</span>
           </p>
         ) : null}
-        {!address.is_default ? (
+        {!address.isDefault ? (
           <Button
             variant="outline"
             size="sm"
@@ -274,15 +274,15 @@ function AddressForm({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="recipient_name">Recipient name</Label>
+          <Label htmlFor="recipientName">Recipient name</Label>
           <Input
-            id="recipient_name"
-            {...register("recipient_name")}
+            id="recipientName"
+            {...register("recipientName")}
             placeholder="Full name"
-            className={errors.recipient_name ? "border-destructive" : ""}
+            className={errors.recipientName ? "border-destructive" : ""}
           />
-          {errors.recipient_name && (
-            <p className="text-sm text-destructive">{errors.recipient_name.message}</p>
+          {errors.recipientName && (
+            <p className="text-sm text-destructive">{errors.recipientName.message}</p>
           )}
         </div>
 
@@ -337,7 +337,7 @@ export default function AddressesPage() {
           ...current,
           data: current.data.map((address) => ({
             ...address,
-            is_default: address.id === id,
+            isDefault: address.id === id,
           })),
         };
       });

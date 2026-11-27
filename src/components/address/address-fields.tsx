@@ -104,23 +104,23 @@ export function AddressFields({
 
       {showPhone && (
         <div className="space-y-2">
-          <Label htmlFor="phone_number">
+          <Label htmlFor="phoneNumber">
             Phone{phoneRequired ? "" : " (optional)"}
           </Label>
           <Input
-            id="phone_number"
+            id="phoneNumber"
             type="tel"
             inputMode="tel"
             autoComplete="tel"
-            {...register("phone_number")}
+            {...register("phoneNumber")}
             placeholder="08012345678 or +14155552671"
-            className={errors.phone_number ? "border-destructive" : ""}
+            className={errors.phoneNumber ? "border-destructive" : ""}
           />
           {phoneHelpText && (
             <p className="text-sm text-muted-foreground">{phoneHelpText}</p>
           )}
-          {errors.phone_number && (
-            <p className="text-sm text-destructive">{String(errors.phone_number.message)}</p>
+          {errors.phoneNumber && (
+            <p className="text-sm text-destructive">{String(errors.phoneNumber.message)}</p>
           )}
         </div>
       )}

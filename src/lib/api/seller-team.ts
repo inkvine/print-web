@@ -2,42 +2,42 @@
 
 export type SellerMember = {
   id: string;
-  user_id: string;
-  first_name: string;
-  last_name: string;
+  userId: string;
+  firstName: string;
+  lastName: string;
   email: string;
-  role_id: string;
-  role_name: string;
-  is_owner: boolean;
+  roleId: string;
+  roleName: string;
+  isOwner: boolean;
   status: string;
-  created_at: string;
+  createdAt: string;
 };
 
 export type SellerInvite = {
   id: string;
   email: string;
-  role_id: string;
-  role_name: string;
-  invited_by_name: string;
-  expires_at: string;
-  created_at: string;
+  roleId: string;
+  roleName: string;
+  invitedByName: string;
+  expiresAt: string;
+  createdAt: string;
 };
 
 /** What an invite link shows before anyone signs in. */
 export type SellerInviteLookup = {
-  seller_id: string;
-  seller_name: string;
-  role_name: string;
+  sellerId: string;
+  sellerName: string;
+  roleName: string;
   email: string;
-  invited_by_name: string;
-  expires_at: string;
-  has_account: boolean;
+  invitedByName: string;
+  expiresAt: string;
+  hasAccount: boolean;
 };
 
 export const readMembers = () => "/seller-users";
 
 export function changeMemberRole(id: string, roleId: string) {
-  return { endpoint: `/seller-users/${id}`, method: "PATCH" as const, body: { role_id: roleId } };
+  return { endpoint: `/seller-users/${id}`, method: "PATCH" as const, body: { roleId: roleId } };
 }
 
 export function removeMember(id: string) {
@@ -46,7 +46,7 @@ export function removeMember(id: string) {
 
 export const readInvites = () => "/seller-invites";
 
-export function createInvite(payload: { email: string; role_id: string }) {
+export function createInvite(payload: { email: string; roleId: string }) {
   return { endpoint: "/seller-invites", method: "POST" as const, body: payload };
 }
 
@@ -74,8 +74,8 @@ export function declineInvite(token: string) {
 
 export function registerFromInvite(payload: {
   token: string;
-  first_name: string;
-  last_name: string;
+  firstName: string;
+  lastName: string;
   password: string;
 }) {
   return { endpoint: "/seller-invites/register", method: "POST" as const, body: payload };

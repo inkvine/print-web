@@ -2,7 +2,7 @@ import { apiFetch, generateUrl } from "@/lib/api";
 import type { BaseResponse } from "@/lib/model";
 
 export type BookUploadUrl = {
-  upload_url: string;
+  uploadUrl: string;
   url: string;
 };
 
@@ -58,9 +58,9 @@ export async function uploadBookCoverToStaging(file: File): Promise<string> {
 /** Upload to a temporary key; the record it's saved on moves it out of staging. */
 export async function uploadImageToStaging(uploadUrlPath: string, file: File): Promise<string> {
   const fileType = fileTypeFromImage(file);
-  const { upload_url, url } = await readStagingUploadUrl(uploadUrlPath, fileType);
+  const { uploadUrl, url } = await readStagingUploadUrl(uploadUrlPath, fileType);
 
-  const uploadRes = await fetch(upload_url, {
+  const uploadRes = await fetch(uploadUrl, {
     method: "PUT",
     body: file,
     headers: { "Content-Type": contentTypeForFileType(fileType) },

@@ -66,7 +66,7 @@ export function OrderOpenDisputeButton({ orderId, items }: Props) {
     try {
       await openOrderDispute(orderId, {
         reason: trimmed,
-        item_ids: selectedIds,
+        itemIds: selectedIds,
       });
       toast.success("Dispute opened");
       setOpen(false);

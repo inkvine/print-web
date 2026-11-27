@@ -65,7 +65,7 @@ export function AdminSeriesForm({ series, onSuccess }: SeriesFormProps) {
       const request = createSeries({
         title: data.title.trim(),
         issn: data.issn.trim() || null,
-        publisher_id: publisherId,
+        publisherId: publisherId,
         status: data.status,
       });
       return apiFetch(request.endpoint, {
@@ -88,7 +88,7 @@ export function AdminSeriesForm({ series, onSuccess }: SeriesFormProps) {
       const request = updateSeries(series!.id, {
         title: data.title.trim(),
         issn: data.issn.trim() || null,
-        publisher_id: publisherId,
+        publisherId: publisherId,
         status: data.status,
       });
       return apiFetch(request.endpoint, {

@@ -65,7 +65,7 @@ export function AdminGenreForm({ genre, onSuccess }: GenreFormProps) {
       const request = await createGenre({
         name: data.name,
         description: data.description || null,
-        parent_id: parentId,
+        parentId: parentId,
       });
       return apiFetch(request.endpoint, {
         method: request.method,
@@ -87,7 +87,7 @@ export function AdminGenreForm({ genre, onSuccess }: GenreFormProps) {
       const request = await updateGenre(genre!.id, {
         name: data.name,
         description: data.description || null,
-        parent_id: parentId,
+        parentId: parentId,
       });
       return apiFetch(request.endpoint, {
         method: request.method,

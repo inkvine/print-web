@@ -65,7 +65,7 @@ export default function AdminPrivilegeSetsPage() {
       cell: ({ row }) => <StatusBadge status={row.original.status} />,
     },
     {
-      accessorKey: "created_at",
+      accessorKey: "createdAt",
       header: "Created",
       cell: ({ row }) => (
         <span className="text-muted-foreground text-xs">

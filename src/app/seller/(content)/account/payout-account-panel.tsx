@@ -95,15 +95,15 @@ export function PayoutAccountPanel() {
         throw new Error("Select a bank");
       }
       const { endpoint, method, body } = resolveBankAccount({
-        bank_code: bankCode,
-        account_number: digits,
+        bankCode: bankCode,
+        accountNumber: digits,
       });
       return apiFetch(endpoint, { method: method as HttpMethod, body }) as Promise<
-        BaseResponse<{ bank_code: string; account_number: string; account_name: string }>
+        BaseResponse<{ bankCode: string; accountNumber: string; accountName: string }>
       >;
     },
     onSuccess: (response) => {
-      setResolvedName(response.data.account_name);
+      setResolvedName(response.data.accountName);
       toast.success("Account verified");
     },
     onError: (err: Error) => {
@@ -119,9 +119,9 @@ export function PayoutAccountPanel() {
         throw new Error("Verify the account before saving");
       }
       const { endpoint, method, body } = createPayoutAccount({
-        bank_code: bankCode,
-        account_number: digits,
-        account_name: resolvedName,
+        bankCode: bankCode,
+        accountNumber: digits,
+        accountName: resolvedName,
       });
       return apiFetch(endpoint, { method: method as HttpMethod, body });
     },
@@ -170,15 +170,15 @@ export function PayoutAccountPanel() {
         ) : currentAccount ? (
           <div className="rounded-lg border bg-muted/30 p-4 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="font-medium">{currentAccount.account_name}</p>
+              <p className="font-medium">{currentAccount.accountName}</p>
               <Badge variant={currentAccountStatus?.variant ?? "outline"}>
                 {currentAccountStatus?.label ?? currentAccount.status}
               </Badge>
             </div>
             <p className="text-sm text-muted-foreground">
-              {bankNameByCode.get(currentAccount.bank_code) ?? `Bank ${currentAccount.bank_code}`}
+              {bankNameByCode.get(currentAccount.bankCode) ?? `Bank ${currentAccount.bankCode}`}
               {" · "}
-              {maskAccountNumber(currentAccount.account_number)}
+              {maskAccountNumber(currentAccount.accountNumber)}
             </p>
             {currentAccount.status !== "ACTIVE" ? (
               <p className="text-sm text-amber-700 dark:text-amber-400">

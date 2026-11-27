@@ -90,15 +90,15 @@ export function CheckoutPickupLocationDisplay({
           <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
             {formatAddressLine(location)}
-            {location.country_code && location.country_code !== "NG"
-              ? `, ${location.country_code}`
+            {location.countryCode && location.countryCode !== "NG"
+              ? `, ${location.countryCode}`
               : ""}
           </span>
         </p>
-        {location.phone_number ? (
+        {location.phoneNumber ? (
           <p className="flex items-center gap-2 text-muted-foreground">
             <Phone className="size-4 shrink-0" aria-hidden />
-            <span>{location.phone_number}</span>
+            <span>{location.phoneNumber}</span>
           </p>
         ) : null}
       </CardContent>

@@ -21,25 +21,25 @@ export type PublicationDraft = {
   isbn13: string;
   title: string;
   language: string;
-  product_form: ProductForm;
+  productForm: ProductForm;
   edition: string;
-  edition_number: string;
-  published_date: string;
-  country_of_publication: string;
-  publishing_status: "" | PublishingStatus;
-  publisher_id: string;
-  publisher_name: string;
-  imprint_name: string;
-  series_id: string;
-  series_title: string;
-  series_number: string;
-  volume_number: string;
-  page_count: string;
-  weight_g: string;
-  height_mm: string;
-  width_mm: string;
-  thickness_mm: string;
-  is_verified: boolean;
+  editionNumber: string;
+  publishedDate: string;
+  countryOfPublication: string;
+  publishingStatus: "" | PublishingStatus;
+  publisherId: string;
+  publisherName: string;
+  imprintName: string;
+  seriesId: string;
+  seriesTitle: string;
+  seriesNumber: string;
+  volumeNumber: string;
+  pageCount: string;
+  weightG: string;
+  heightMm: string;
+  widthMm: string;
+  thicknessMm: string;
+  isVerified: boolean;
 };
 
 export const EMPTY_PUBLICATION_DRAFT: PublicationDraft = {
@@ -47,25 +47,25 @@ export const EMPTY_PUBLICATION_DRAFT: PublicationDraft = {
   isbn13: "",
   title: "",
   language: "",
-  product_form: "PAPERBACK",
+  productForm: "PAPERBACK",
   edition: "",
-  edition_number: "",
-  published_date: "",
-  country_of_publication: "",
-  publishing_status: "",
-  publisher_id: "",
-  publisher_name: "",
-  imprint_name: "",
-  series_id: "",
-  series_title: "",
-  series_number: "",
-  volume_number: "",
-  page_count: "",
-  weight_g: "",
-  height_mm: "",
-  width_mm: "",
-  thickness_mm: "",
-  is_verified: true,
+  editionNumber: "",
+  publishedDate: "",
+  countryOfPublication: "",
+  publishingStatus: "",
+  publisherId: "",
+  publisherName: "",
+  imprintName: "",
+  seriesId: "",
+  seriesTitle: "",
+  seriesNumber: "",
+  volumeNumber: "",
+  pageCount: "",
+  weightG: "",
+  heightMm: "",
+  widthMm: "",
+  thicknessMm: "",
+  isVerified: true,
 };
 
 export function optionalInt(value: string): number | undefined {
@@ -111,33 +111,33 @@ export function draftFromPublication(publication: Publication): PublicationDraft
     isbn13: publication.isbn13 ?? "",
     title: publication.title ?? "",
     language: publication.language ?? "",
-    product_form:
+    productForm:
       form === "HARDCOVER" || form === "EBOOK" || form === "AUDIOBOOK" || form === "OTHER"
         ? form
         : "PAPERBACK",
     edition: publication.editionStatement ?? "",
-    edition_number: numberText(publication.editionNumber),
-    published_date: publication.publishedDate ?? "",
-    country_of_publication: publication.countryOfPublication ?? "",
-    publishing_status:
+    editionNumber: numberText(publication.editionNumber),
+    publishedDate: publication.publishedDate ?? "",
+    countryOfPublication: publication.countryOfPublication ?? "",
+    publishingStatus:
       publishingStatus === "ACTIVE" ||
       publishingStatus === "OUT_OF_PRINT" ||
       publishingStatus === "FORTHCOMING"
         ? publishingStatus
         : "",
-    publisher_id: publication.publisher?.id ?? "",
-    publisher_name: publication.publisher?.name ?? "",
-    imprint_name: publication.imprintName ?? "",
-    series_id: publication.series?.id ?? "",
-    series_title: publication.series?.title ?? "",
-    series_number: publication.seriesNumber ?? "",
-    volume_number: numberText(publication.volumeNumber),
-    page_count: numberText(publication.pageCount),
-    weight_g: numberText(publication.weightG),
-    height_mm: numberText(publication.heightMm),
-    width_mm: numberText(publication.widthMm),
-    thickness_mm: numberText(publication.thicknessMm),
-    is_verified: publication.isVerified,
+    publisherId: publication.publisher?.id ?? "",
+    publisherName: publication.publisher?.name ?? "",
+    imprintName: publication.imprintName ?? "",
+    seriesId: publication.series?.id ?? "",
+    seriesTitle: publication.series?.title ?? "",
+    seriesNumber: publication.seriesNumber ?? "",
+    volumeNumber: numberText(publication.volumeNumber),
+    pageCount: numberText(publication.pageCount),
+    weightG: numberText(publication.weightG),
+    heightMm: numberText(publication.heightMm),
+    widthMm: numberText(publication.widthMm),
+    thicknessMm: numberText(publication.thicknessMm),
+    isVerified: publication.isVerified,
   };
 }
 
@@ -145,30 +145,30 @@ export function publicationFieldsFromDraft(
   draft: PublicationDraft,
   workTitle: string,
   workId?: string,
-): Omit<PublicationUpdatePayload, "is_verified"> | PublicationCreatePayload {
+): Omit<PublicationUpdatePayload, "isVerified"> | PublicationCreatePayload {
   const isbn = draft.isbn13.trim();
   const title = draft.title.trim();
   return {
-    ...(workId ? { work_id: workId } : {}),
+    ...(workId ? { workId: workId } : {}),
     images: draft.images,
     isbn13: isbn || null,
     title: !title || title === workTitle.trim() ? null : title,
     language: draft.language.trim() || null,
-    product_form: draft.product_form,
+    productForm: draft.productForm,
     edition: draft.edition.trim() || null,
-    edition_number: optionalInt(draft.edition_number) ?? null,
-    published_date: draft.published_date.trim() || null,
-    country_of_publication: draft.country_of_publication.trim() || null,
-    publishing_status: draft.publishing_status || null,
-    publisher_id: draft.publisher_id || null,
-    imprint_name: draft.imprint_name.trim() || null,
-    series_id: draft.series_id || null,
-    series_number: draft.series_number.trim() || null,
-    volume_number: optionalInt(draft.volume_number) ?? null,
-    page_count: optionalInt(draft.page_count) ?? null,
-    weight_g: optionalInt(draft.weight_g) ?? null,
-    height_mm: optionalInt(draft.height_mm) ?? null,
-    width_mm: optionalInt(draft.width_mm) ?? null,
-    thickness_mm: optionalInt(draft.thickness_mm) ?? null,
+    editionNumber: optionalInt(draft.editionNumber) ?? null,
+    publishedDate: draft.publishedDate.trim() || null,
+    countryOfPublication: draft.countryOfPublication.trim() || null,
+    publishingStatus: draft.publishingStatus || null,
+    publisherId: draft.publisherId || null,
+    imprintName: draft.imprintName.trim() || null,
+    seriesId: draft.seriesId || null,
+    seriesNumber: draft.seriesNumber.trim() || null,
+    volumeNumber: optionalInt(draft.volumeNumber) ?? null,
+    pageCount: optionalInt(draft.pageCount) ?? null,
+    weightG: optionalInt(draft.weightG) ?? null,
+    heightMm: optionalInt(draft.heightMm) ?? null,
+    widthMm: optionalInt(draft.widthMm) ?? null,
+    thicknessMm: optionalInt(draft.thicknessMm) ?? null,
   };
 }

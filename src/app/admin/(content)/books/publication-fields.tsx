@@ -53,11 +53,11 @@ export function PublicationFields({
     () =>
       mergeAutocompleteOptions(
         (seriesData?.data ?? []).map((row) => ({ value: row.id, label: row.title })),
-        draft.series_id && draft.series_title
-          ? [{ value: draft.series_id, label: draft.series_title }]
+        draft.seriesId && draft.seriesTitle
+          ? [{ value: draft.seriesId, label: draft.seriesTitle }]
           : [],
       ),
-    [draft.series_id, draft.series_title, seriesData?.data],
+    [draft.seriesId, draft.seriesTitle, seriesData?.data],
   );
 
   function set<K extends keyof PublicationDraft>(key: K, value: PublicationDraft[K]) {
@@ -100,8 +100,8 @@ export function PublicationFields({
           <select
             id={`${idPrefix}-form`}
             className="border-input bg-background h-10 w-full rounded-md border px-3 text-sm"
-            value={draft.product_form}
-            onChange={(event) => set("product_form", event.target.value as ProductForm)}
+            value={draft.productForm}
+            onChange={(event) => set("productForm", event.target.value as ProductForm)}
           >
             {PRODUCT_FORMS.map((form) => (
               <option key={form.value} value={form.value}>
@@ -123,9 +123,9 @@ export function PublicationFields({
           <Label htmlFor={`${idPrefix}-published`}>Published</Label>
           <Input
             id={`${idPrefix}-published`}
-            value={draft.published_date}
+            value={draft.publishedDate}
             onChange={(event) => {
-              set("published_date", event.target.value);
+              set("publishedDate", event.target.value);
               if (dateError) setDateError(null);
             }}
             onBlur={(event) => setDateError(publishedDateError(event.target.value))}
@@ -180,16 +180,16 @@ export function PublicationFields({
             <Input
               id={`${idPrefix}-edition-number`}
               inputMode="numeric"
-              value={draft.edition_number}
-              onChange={(event) => set("edition_number", event.target.value)}
+              value={draft.editionNumber}
+              onChange={(event) => set("editionNumber", event.target.value)}
             />
           </div>
           <div className="space-y-2">
             <Label htmlFor={`${idPrefix}-country`}>Country of publication</Label>
             <Input
               id={`${idPrefix}-country`}
-              value={draft.country_of_publication}
-              onChange={(event) => set("country_of_publication", event.target.value)}
+              value={draft.countryOfPublication}
+              onChange={(event) => set("countryOfPublication", event.target.value)}
               placeholder="NG"
             />
           </div>
@@ -198,9 +198,9 @@ export function PublicationFields({
             <select
               id={`${idPrefix}-status`}
               className="border-input bg-background h-10 w-full rounded-md border px-3 text-sm"
-              value={draft.publishing_status}
+              value={draft.publishingStatus}
               onChange={(event) =>
-                set("publishing_status", event.target.value as "" | PublishingStatus)
+                set("publishingStatus", event.target.value as "" | PublishingStatus)
               }
             >
               <option value="">Unknown</option>
@@ -214,14 +214,14 @@ export function PublicationFields({
             label="Series"
             placeholder="Search series..."
             options={seriesOptions}
-            value={draft.series_id || null}
+            value={draft.seriesId || null}
             onValueChange={(value) => {
               const selected = seriesOptions.find((option) => option.value === value);
               onChange({
                 ...draft,
-                series_id: value ?? "",
-                series_title: selected?.label ?? "",
-                series_number: value ? draft.series_number : "",
+                seriesId: value ?? "",
+                seriesTitle: selected?.label ?? "",
+                seriesNumber: value ? draft.seriesNumber : "",
               });
             }}
             showClear
@@ -231,9 +231,9 @@ export function PublicationFields({
             <Label htmlFor={`${idPrefix}-series-number`}>Series number</Label>
             <Input
               id={`${idPrefix}-series-number`}
-              value={draft.series_number}
-              onChange={(event) => set("series_number", event.target.value)}
-              disabled={!draft.series_id}
+              value={draft.seriesNumber}
+              onChange={(event) => set("seriesNumber", event.target.value)}
+              disabled={!draft.seriesId}
             />
           </div>
           <div className="space-y-2">
@@ -241,8 +241,8 @@ export function PublicationFields({
             <Input
               id={`${idPrefix}-volume`}
               inputMode="numeric"
-              value={draft.volume_number}
-              onChange={(event) => set("volume_number", event.target.value)}
+              value={draft.volumeNumber}
+              onChange={(event) => set("volumeNumber", event.target.value)}
             />
           </div>
           <div className="space-y-2">
@@ -250,8 +250,8 @@ export function PublicationFields({
             <Input
               id={`${idPrefix}-pages`}
               inputMode="numeric"
-              value={draft.page_count}
-              onChange={(event) => set("page_count", event.target.value)}
+              value={draft.pageCount}
+              onChange={(event) => set("pageCount", event.target.value)}
             />
           </div>
           <div className="space-y-2">
@@ -259,8 +259,8 @@ export function PublicationFields({
             <Input
               id={`${idPrefix}-weight`}
               inputMode="numeric"
-              value={draft.weight_g}
-              onChange={(event) => set("weight_g", event.target.value)}
+              value={draft.weightG}
+              onChange={(event) => set("weightG", event.target.value)}
             />
           </div>
           <div className="space-y-2">
@@ -268,8 +268,8 @@ export function PublicationFields({
             <Input
               id={`${idPrefix}-height`}
               inputMode="numeric"
-              value={draft.height_mm}
-              onChange={(event) => set("height_mm", event.target.value)}
+              value={draft.heightMm}
+              onChange={(event) => set("heightMm", event.target.value)}
             />
           </div>
           <div className="space-y-2">
@@ -277,8 +277,8 @@ export function PublicationFields({
             <Input
               id={`${idPrefix}-width`}
               inputMode="numeric"
-              value={draft.width_mm}
-              onChange={(event) => set("width_mm", event.target.value)}
+              value={draft.widthMm}
+              onChange={(event) => set("widthMm", event.target.value)}
             />
           </div>
           <div className="space-y-2">
@@ -286,16 +286,16 @@ export function PublicationFields({
             <Input
               id={`${idPrefix}-thickness`}
               inputMode="numeric"
-              value={draft.thickness_mm}
-              onChange={(event) => set("thickness_mm", event.target.value)}
+              value={draft.thicknessMm}
+              onChange={(event) => set("thicknessMm", event.target.value)}
             />
           </div>
           {showVerified ? (
             <label className="flex items-center gap-2 text-sm sm:col-span-2">
               <input
                 type="checkbox"
-                checked={draft.is_verified}
-                onChange={(event) => set("is_verified", event.target.checked)}
+                checked={draft.isVerified}
+                onChange={(event) => set("isVerified", event.target.checked)}
               />
               Verified
             </label>

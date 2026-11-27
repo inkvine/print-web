@@ -38,7 +38,7 @@ export function ScannerManageDialog({ open, onOpenChange, stations, onAdd }: Pro
     try {
       const rotated = (await mutateAsync(rotateScanStationToken(station.id)))
         ?.data as ScanStation;
-      setRevealed({ stationId: station.id, url: rotated.webhook_url ?? "" });
+      setRevealed({ stationId: station.id, url: rotated.webhookUrl ?? "" });
       toast.success("New URL issued — paste it into the scanner; the old one stops working");
       await invalidateStations();
     } catch {

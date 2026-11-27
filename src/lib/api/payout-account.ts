@@ -8,33 +8,33 @@ export type Bank = {
 
 export type PayoutAccount = {
   id: string;
-  legal_entity_id: string;
-  bank_code: string;
-  account_number: string;
-  account_name: string;
+  legalEntityId: string;
+  bankCode: string;
+  accountNumber: string;
+  accountName: string;
   /** Flutterwave payout subaccount reference (PSA…). Escrow wallet. */
-  provider_payout_subaccount_id?: string | null;
-  provider_barter_id?: string | null;
+  providerPayoutSubaccountId?: string | null;
+  providerBarterId?: string | null;
   status: "PENDING" | "ACTIVE" | "FAILED" | "INACTIVE";
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type BankAccountResolvePayload = {
-  bank_code: string;
-  account_number: string;
+  bankCode: string;
+  accountNumber: string;
 };
 
 export type BankAccountResolveResult = {
-  bank_code: string;
-  account_number: string;
-  account_name: string;
+  bankCode: string;
+  accountNumber: string;
+  accountName: string;
 };
 
 export type PayoutAccountCreatePayload = {
-  bank_code: string;
-  account_number: string;
-  account_name: string;
+  bankCode: string;
+  accountNumber: string;
+  accountName: string;
 };
 
 export function readBanks(country = "NG") {

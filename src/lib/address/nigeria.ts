@@ -85,8 +85,8 @@ export const addressFieldsSchema = z.object({
   city: z.string().trim().min(1, "Area or town is required").max(128),
   state: z.enum(NIGERIAN_STATES, { message: "Select a valid state" }),
   lga: z.string().trim().min(1, "Select an LGA").max(32),
-  postal_code: z.string().trim().max(8).optional().or(z.literal("")),
-  phone_number: phoneSchema(),
+  postalCode: z.string().trim().max(8).optional().or(z.literal("")),
+  phoneNumber: phoneSchema(),
 });
 
 export type AddressFieldsValues = z.infer<typeof addressFieldsSchema>;
@@ -111,22 +111,22 @@ export const sellerAddressFieldsSchema = z.object({
   city: z.string().trim().min(1, "Area or town is required").max(128),
   state: z.enum(NIGERIAN_STATES, { message: "Select a valid state" }),
   lga: z.string().trim().min(1, "Select an LGA").max(32),
-  postal_code: z.string().trim().max(8).optional().or(z.literal("")),
-  phone_number: optionalPhoneField(),
+  postalCode: z.string().trim().max(8).optional().or(z.literal("")),
+  phoneNumber: optionalPhoneField(),
 });
 
 export type SellerAddressFieldsValues = z.infer<typeof sellerAddressFieldsSchema>;
 
 export const userAddressFormSchema = addressFieldsSchema.extend({
   label: z.string().trim().max(32).optional().or(z.literal("")),
-  recipient_name: z.string().trim().min(1, "Recipient name is required").max(64),
+  recipientName: z.string().trim().min(1, "Recipient name is required").max(64),
 });
 
 export type UserAddressFormValues = z.infer<typeof userAddressFormSchema>;
 
 export const sellerLocationFormSchema = sellerAddressFieldsSchema.extend({
   label: z.string().trim().min(1, "Location name is required").max(32),
-  pickup_enabled: z.boolean(),
+  pickupEnabled: z.boolean(),
 });
 
 export type SellerLocationFormValues = z.output<typeof sellerLocationFormSchema>;

@@ -90,7 +90,7 @@ export default function RolesPage() {
                 <TableCell>{r.name}</TableCell>
                 <TableCell className="text-muted-foreground">{r.description}</TableCell>
                 <TableCell className="space-x-2">
-                  {r.seller_id ? (
+                  {r.sellerId ? (
                     <>
                       <Button size="sm" variant="outline" onClick={() => startEdit(r)}>Edit</Button>
                       <Button size="sm" variant="destructive" onClick={() => onDelete(r.id)}>Delete</Button>

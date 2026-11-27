@@ -91,7 +91,7 @@ export default function AdminAuthorsPage() {
       cell: ({ row }) => <StatusBadge status={row.original.status} />,
     },
     {
-      accessorKey: "created_at",
+      accessorKey: "createdAt",
       header: "Created",
       cell: ({ row }) => (
         <span>{new Date(row.original.createdAt).toLocaleDateString()}</span>

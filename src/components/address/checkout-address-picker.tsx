@@ -55,32 +55,32 @@ function newAddressValues(): UserAddressFormValues {
   const profile = readUserProfileCookie();
   return {
     label: "",
-    recipient_name: profile
+    recipientName: profile
       ? [profile.firstName, profile.lastName].filter(Boolean).join(" ")
       : "",
-    phone_number: profile?.phoneNumber ?? "",
+    phoneNumber: profile?.phoneNumber ?? "",
     line1: "",
     line2: "",
     city: "",
     state: "Lagos",
     lga: "",
-    postal_code: "",
+    postalCode: "",
   };
 }
 
 function toPayload(values: UserAddressFormValues): UserAddressCreatePayload {
   return {
     label: values.label || null,
-    recipient_name: values.recipient_name,
-    phone_number: values.phone_number,
+    recipientName: values.recipientName,
+    phoneNumber: values.phoneNumber,
     line1: values.line1,
     line2: values.line2 || null,
     city: values.city,
     state: values.state,
     lga: values.lga,
-    postal_code: values.postal_code || null,
-    country_code: "NG",
-    is_default: true,
+    postalCode: values.postalCode || null,
+    countryCode: "NG",
+    isDefault: true,
   };
 }
 
@@ -89,21 +89,21 @@ function AddressDisplay({ address }: { address: UserAddress }) {
     <div className="rounded-lg border border-border/70 bg-card p-4">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">
-          {address.label || address.recipient_name}
+          {address.label || address.recipientName}
         </span>
-        {address.is_default ? <Badge variant="secondary">Default</Badge> : null}
+        {address.isDefault ? <Badge variant="secondary">Default</Badge> : null}
       </div>
       {address.label ? (
-        <p className="mt-1 text-sm text-muted-foreground">{address.recipient_name}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{address.recipientName}</p>
       ) : null}
       <p className="mt-2 flex gap-2 text-sm text-muted-foreground">
         <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />
         <span>{formatAddressLine(address)}</span>
       </p>
-      {address.phone_number ? (
+      {address.phoneNumber ? (
         <p className="mt-1 flex gap-2 text-sm text-muted-foreground">
           <Phone className="size-4 shrink-0" aria-hidden />
-          <span>{address.phone_number}</span>
+          <span>{address.phoneNumber}</span>
         </p>
       ) : null}
     </div>
@@ -179,21 +179,21 @@ function AddressOption({
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">
-          {address.label || address.recipient_name}
+          {address.label || address.recipientName}
         </span>
-        {address.is_default ? <Badge variant="secondary">Default</Badge> : null}
+        {address.isDefault ? <Badge variant="secondary">Default</Badge> : null}
       </div>
       {address.label ? (
-        <p className="mt-1 text-sm text-muted-foreground">{address.recipient_name}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{address.recipientName}</p>
       ) : null}
       <p className="mt-2 flex gap-2 text-sm text-muted-foreground">
         <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />
         <span>{formatAddressLine(address)}</span>
       </p>
-      {address.phone_number ? (
+      {address.phoneNumber ? (
         <p className="mt-1 flex gap-2 text-sm text-muted-foreground">
           <Phone className="size-4 shrink-0" aria-hidden />
-          <span>{address.phone_number}</span>
+          <span>{address.phoneNumber}</span>
         </p>
       ) : null}
     </button>
@@ -255,15 +255,15 @@ function InlineAddressForm({
           className="space-y-4"
         >
           <div className="space-y-2">
-            <Label htmlFor="checkout-recipient_name">Recipient name</Label>
+            <Label htmlFor="checkout-recipientName">Recipient name</Label>
             <Input
-              id="checkout-recipient_name"
-              {...register("recipient_name")}
+              id="checkout-recipientName"
+              {...register("recipientName")}
               placeholder="Full name"
-              className={errors.recipient_name ? "border-destructive" : ""}
+              className={errors.recipientName ? "border-destructive" : ""}
             />
-            {errors.recipient_name ? (
-              <p className="text-sm text-destructive">{errors.recipient_name.message}</p>
+            {errors.recipientName ? (
+              <p className="text-sm text-destructive">{errors.recipientName.message}</p>
             ) : null}
           </div>
 
@@ -312,7 +312,7 @@ export function CheckoutAddressPicker({
   useEffect(() => {
     if (addresses.length === 0 || selectedId) return;
     const defaultAddress =
-      addresses.find((address) => address.is_default) ?? addresses[0];
+      addresses.find((address) => address.isDefault) ?? addresses[0];
     onSelectedIdChange(defaultAddress.id);
   }, [addresses, onSelectedIdChange, selectedId]);
 

@@ -23,20 +23,20 @@ export function OrderDisputesPanel({ disputes, sellerOrders }: Props) {
       </div>
       <ul className="divide-y divide-border/60">
         {disputes.map((dispute) => {
-          const sellerName = sellerNameById.get(dispute.seller_order_id);
+          const sellerName = sellerNameById.get(dispute.sellerOrderId);
           return (
             <li key={dispute.id} className="space-y-2 px-4 py-4 sm:px-5">
               <div className="flex flex-wrap items-center gap-2">
-                <StatusBadge status={dispute.dispute_status} />
+                <StatusBadge status={dispute.disputeStatus} />
                 {sellerName ? (
                   <span className="text-sm font-medium">{sellerName}</span>
                 ) : null}
                 <span className="text-xs text-muted-foreground">
-                  Opened {formatOrderPlacedDate(dispute.created_at)}
+                  Opened {formatOrderPlacedDate(dispute.createdAt)}
                 </span>
-                {dispute.resolved_at ? (
+                {dispute.resolvedAt ? (
                   <span className="text-xs text-muted-foreground">
-                    · Resolved {formatOrderPlacedDate(dispute.resolved_at)}
+                    · Resolved {formatOrderPlacedDate(dispute.resolvedAt)}
                   </span>
                 ) : null}
               </div>

@@ -17,7 +17,7 @@ export type Series = {
 export type SeriesWritePayload = {
   title: string;
   issn?: string | null;
-  publisher_id?: string | null;
+  publisherId?: string | null;
   status?: string;
 };
 

@@ -76,16 +76,16 @@ function InviteContent() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader className="text-center">
-        <CardTitle className="text-xl">Join {invite.seller_name}</CardTitle>
+        <CardTitle className="text-xl">Join {invite.sellerName}</CardTitle>
         <CardDescription>
-          {invite.invited_by_name} invited <strong>{invite.email}</strong> to join as{" "}
-          {invite.role_name}.
+          {invite.invitedByName} invited <strong>{invite.email}</strong> to join as{" "}
+          {invite.roleName}.
         </CardDescription>
       </CardHeader>
       <CardContent>
         {session ? (
           <SignedIn invite={invite} token={token} />
-        ) : invite.has_account ? (
+        ) : invite.hasAccount ? (
           <Button asChild className="w-full">
             <Link href={`/login?invite=${encodeURIComponent(token)}`}>
               Sign in as {invite.email} to accept
@@ -114,8 +114,8 @@ function SignedIn({ invite, token }: { invite: SellerInviteLookup; token: string
     },
     // Joined: move this seller session into the new store.
     onSuccess: async () => {
-      toast.success(`Welcome to ${invite.seller_name}`);
-      await switchStore(invite.seller_id);
+      toast.success(`Welcome to ${invite.sellerName}`);
+      await switchStore(invite.sellerId);
     },
     onError: (error) => apiErrorToast(error, "Could not accept the invitation"),
   });
@@ -140,7 +140,7 @@ function SignedIn({ invite, token }: { invite: SellerInviteLookup; token: string
   }
   return (
     <Button className="w-full" disabled={accept.isPending} onClick={() => accept.mutate()}>
-      {accept.isPending ? "Joining…" : `Join ${invite.seller_name}`}
+      {accept.isPending ? "Joining…" : `Join ${invite.sellerName}`}
     </Button>
   );
 }
@@ -154,19 +154,19 @@ function Register({ invite, token }: { invite: SellerInviteLookup; token: string
     mutationFn: async () => {
       const request = registerFromInvite({
         token,
-        first_name: firstName.trim(),
-        last_name: lastName.trim(),
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
         password,
       });
       await apiFetch(request.endpoint, { method: request.method, body: request.body });
       // The account exists and is on the team; sign in to that store.
       await apiFetch("/api/auth/login", {
         method: "POST",
-        body: { email: invite.email, password, sellerId: invite.seller_id },
+        body: { email: invite.email, password, sellerId: invite.sellerId },
       });
     },
     onSuccess: () => {
-      toast.success(`Welcome to ${invite.seller_name}`);
+      toast.success(`Welcome to ${invite.sellerName}`);
       window.location.assign(HOME_PATH.seller);
     },
     onError: (error) => apiErrorToast(error, "Could not create your account"),
@@ -184,18 +184,18 @@ function Register({ invite, token }: { invite: SellerInviteLookup; token: string
         Create your account for {invite.email} to join.
       </p>
       <div className="grid gap-2">
-        <Label htmlFor="first_name">First name</Label>
+        <Label htmlFor="firstName">First name</Label>
         <Input
-          id="first_name"
+          id="firstName"
           required
           value={firstName}
           onChange={(event) => setFirstName(event.target.value)}
         />
       </div>
       <div className="grid gap-2">
-        <Label htmlFor="last_name">Last name</Label>
+        <Label htmlFor="lastName">Last name</Label>
         <Input
-          id="last_name"
+          id="lastName"
           required
           value={lastName}
           onChange={(event) => setLastName(event.target.value)}

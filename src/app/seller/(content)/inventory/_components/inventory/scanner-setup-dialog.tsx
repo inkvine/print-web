@@ -147,19 +147,19 @@ export function ScannerSetupDialog({ open, onOpenChange, onReady }: Props) {
         </form>
       ) : null}
 
-      {step === "connect" && station?.webhook_url ? (
+      {step === "connect" && station?.webhookUrl ? (
         <div className="space-y-4">
           <p className="text-sm">
             In your scanner app, find the setting that sends scans to a URL (often called
             &ldquo;webhook&rdquo; or &ldquo;HTTP POST&rdquo;) and paste this in:
           </p>
           <div className="flex gap-2">
-            <Input readOnly value={station.webhook_url} className="font-mono text-xs" />
+            <Input readOnly value={station.webhookUrl} className="font-mono text-xs" />
             <Button
               type="button"
               variant="outline"
               size="icon"
-              onClick={() => copyScannerUrl(station.webhook_url!)}
+              onClick={() => copyScannerUrl(station.webhookUrl!)}
               aria-label="Copy scanner URL"
             >
               <Copy className="size-4" />

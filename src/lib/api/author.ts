@@ -95,7 +95,7 @@ export function readUnresolvedAuthorNames(limit = 50) {
 }
 
 /** Link every book spelt one of `names` to an author. */
-export function resolveAuthorName(payload: { names: string[]; author_id: string }) {
+export function resolveAuthorName(payload: { names: string[]; authorId: string }) {
   return {
     endpoint: "/authors/unresolved/resolve",
     method: "POST" as const,

@@ -48,11 +48,11 @@ function publicationDetails(publication: PublicationLookup) {
 }
 
 type WorkOfferValues = {
-  publication_id: string;
+  publicationId: string;
   title: string;
   language: string;
   isbn: string;
-  product_form: ProductForm;
+  productForm: ProductForm;
   offer: InventoryOfferValues;
 };
 
@@ -75,10 +75,10 @@ export function InventoryWorkOfferForm({
   const publications = publicationsQuery.data ?? [];
   const form = useForm<WorkOfferValues>({
     defaultValues: {
-      publication_id: "",
+      publicationId: "",
       title: workTitle,
       language: "",
-      product_form: "PAPERBACK",
+      productForm: "PAPERBACK",
       isbn: "",
       offer: {
         price: "",
@@ -89,12 +89,12 @@ export function InventoryWorkOfferForm({
       },
     },
   });
-  const selectedPublicationId = form.watch("publication_id");
+  const selectedPublicationId = form.watch("publicationId");
   const didPrefillPublication = useRef(false);
 
   useEffect(() => {
     if (didPrefillPublication.current || publications.length !== 1) return;
-    form.setValue("publication_id", publications[0].id);
+    form.setValue("publicationId", publications[0].id);
     didPrefillPublication.current = true;
   }, [form, publications]);
 
@@ -131,15 +131,15 @@ export function InventoryWorkOfferForm({
     try {
       await mutateAsync(
         createInventory({
-          ...(values.publication_id
-            ? { publication_id: values.publication_id }
+          ...(values.publicationId
+            ? { publicationId: values.publicationId }
             : {
-                work_id: workId,
+                workId: workId,
                 ...(publicationTitle && publicationTitle !== workTitle.trim()
                   ? { title: publicationTitle }
                   : {}),
                 language: values.language.trim() || undefined,
-                product_form: values.product_form,
+                productForm: values.productForm,
                 isbn: values.isbn.trim() || undefined,
               }),
           offer: {
@@ -200,7 +200,7 @@ export function InventoryWorkOfferForm({
                         type="radio"
                         value={publication.id}
                         className="mt-0.5"
-                        {...form.register("publication_id")}
+                        {...form.register("publicationId")}
                       />
                       {cover ? (
                         <img
@@ -236,7 +236,7 @@ export function InventoryWorkOfferForm({
                     type="radio"
                     value=""
                     className="mt-0.5"
-                    {...form.register("publication_id")}
+                    {...form.register("publicationId")}
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium">Another format</span>
@@ -303,7 +303,7 @@ export function InventoryWorkOfferForm({
               <select
                 id="work-offer-form"
                 className="border-input bg-background h-10 w-full rounded-md border px-3 text-sm"
-                {...form.register("product_form")}
+                {...form.register("productForm")}
               >
                 {PRODUCT_FORMS.map((form) => (
                   <option key={form.value} value={form.value}>

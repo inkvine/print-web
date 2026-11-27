@@ -3,7 +3,7 @@ import type { BaseResponse } from "@/lib/model";
 import { contentTypeForFileType, fileTypeFromImage } from "./book-image";
 
 type ProfileImageUploadUrl = {
-  upload_url: string;
+  uploadUrl: string;
   url: string;
 };
 
@@ -13,7 +13,7 @@ async function uploadToProfileAsset(file: File, endpoint: string): Promise<strin
     generateUrl(endpoint, { file_type: fileType }),
     { method: "POST" },
   );
-  const upload = await fetch(response.data.upload_url, {
+  const upload = await fetch(response.data.uploadUrl, {
     method: "PUT",
     body: file,
     headers: {
