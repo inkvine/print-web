@@ -13,7 +13,7 @@ export function OrderDisputesPanel({ disputes, sellerOrders }: Props) {
   }
 
   const sellerNameById = new Map(
-    (sellerOrders ?? []).map((child) => [child.id, child.seller_name]),
+    (sellerOrders ?? []).map((child) => [child.id, child.sellerName]),
   );
 
   return (

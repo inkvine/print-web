@@ -80,8 +80,8 @@ function CheckoutSummary({
   errorMessage: string | null;
   cartTotal: number;
 }) {
-  const unavailable = (quote?.sellers ?? []).filter((seller) => seller.unavailable_reason);
-  const delivering = (quote?.sellers ?? []).filter((seller) => !seller.unavailable_reason);
+  const unavailable = (quote?.sellers ?? []).filter((seller) => seller.unavailableReason);
+  const delivering = (quote?.sellers ?? []).filter((seller) => !seller.unavailableReason);
   const pending = isLoading ? "Calculating…" : "—";
 
   return (
@@ -89,19 +89,19 @@ function CheckoutSummary({
       <dl className="space-y-2">
         <SummaryRow
           label="Items"
-          value={formatPrice(quote ? Number(quote.items_amount) : cartTotal)}
+          value={formatPrice(quote ? Number(quote.itemsAmount) : cartTotal)}
         />
         {fulfillmentType === "PICKUP" ? (
           <SummaryRow label="Pickup" value="Free" />
         ) : quote ? (
           delivering.map((seller) => (
             <SummaryRow
-              key={seller.seller_id}
+              key={seller.sellerId}
               label={
-                quote.sellers.length > 1 ? `Delivery from ${seller.seller_name}` : "Delivery"
+                quote.sellers.length > 1 ? `Delivery from ${seller.sellerName}` : "Delivery"
               }
-              hint={describeDeliveryWindow(seller.estimated_days_min, seller.estimated_days_max)}
-              value={formatPrice(Number(seller.delivery_fee_amount))}
+              hint={describeDeliveryWindow(seller.estimatedDaysMin, seller.estimatedDaysMax)}
+              value={formatPrice(Number(seller.deliveryFeeAmount))}
             />
           ))
         ) : (
@@ -109,7 +109,7 @@ function CheckoutSummary({
         )}
         <SummaryRow
           label="Total"
-          value={quote && unavailable.length === 0 ? formatPrice(Number(quote.total_amount)) : pending}
+          value={quote && unavailable.length === 0 ? formatPrice(Number(quote.totalAmount)) : pending}
           emphasis
         />
       </dl>
@@ -117,7 +117,7 @@ function CheckoutSummary({
       {unavailable.length > 0 ? (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100">
           {unavailable.map((seller) => (
-            <p key={seller.seller_id}>{seller.unavailable_reason}.</p>
+            <p key={seller.sellerId}>{seller.unavailableReason}.</p>
           ))}
           <p className="mt-1">Remove their items from your cart or choose another address.</p>
         </div>
@@ -161,14 +161,14 @@ export default function CheckoutPage() {
   const quoteInput = useMemo<OrderQuotePayload | null>(() => {
     if (!ready || lines.length === 0 || !hasDestination) return null;
     return {
-      fulfillment_type: fulfillmentType,
+      fulfillmentType,
       ...(fulfillmentType === "DELIVERY"
-        ? { shipping_address_id: shippingAddressId! }
-        : { pickup_location_id: pickupLocationId! }),
+        ? { shippingAddressId: shippingAddressId! }
+        : { pickupLocationId: pickupLocationId! }),
       items: lines.map((line) => ({
-        seller_inventory_id: line.sellerInventoryId,
+        sellerInventoryId: line.sellerInventoryId,
         quantity: line.quantity,
-        unit_price: line.unitPrice,
+        unitPrice: line.unitPrice,
       })),
     };
   }, [fulfillmentType, hasDestination, lines, pickupLocationId, ready, shippingAddressId]);
@@ -188,7 +188,7 @@ export default function CheckoutPage() {
         : "Could not work out delivery. Try again."
       : null;
   const canPlaceOrder =
-    quote !== undefined && quote.sellers.every((seller) => !seller.unavailable_reason);
+    quote !== undefined && quote.sellers.every((seller) => !seller.unavailableReason);
 
   return (
     <div className="storefront-grain min-h-[70vh]">
@@ -314,7 +314,7 @@ export default function CheckoutPage() {
                       const created = await createOrder({
                         ...quoteInput,
                         reference: makeReference(),
-                        total_amount: Number(quote.total_amount),
+                        totalAmount: Number(quote.totalAmount),
                       });
                       orderId = created.data.id;
                       clearCart();

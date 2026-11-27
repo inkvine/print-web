@@ -3,40 +3,40 @@ import { ReadParams, buildQueryParams } from "./types";
 
 export type SellerOrderItem = {
   id: string;
-  order_id: string;
-  seller_order_id: string;
-  seller_inventory_id: string;
+  orderId: string;
+  sellerOrderId: string;
+  sellerInventoryId: string;
   quantity: number;
-  unit_price: number;
+  unitPrice: number;
   currency: string;
-  discount_applied?: number | null;
+  discountApplied?: number | null;
   status: string;
-  created_at: string;
-  updated_at: string;
-  book_title: string;
+  createdAt: string;
+  updatedAt: string;
+  bookTitle: string;
   image?: string | null;
-  author_names: string[];
+  authorNames: string[];
 };
 
 export type OrderSummaryItemPreview = {
   id: string;
-  book_title: string;
+  bookTitle: string;
   image?: string | null;
   quantity: number;
 };
 
 export type OrderFulfillmentAddress = {
-  fulfillment_type: string;
-  recipient_name: string;
-  address_label?: string | null;
-  phone_number?: string | null;
+  fulfillmentType: string;
+  recipientName: string;
+  addressLabel?: string | null;
+  phoneNumber?: string | null;
   line1: string;
   line2?: string | null;
   city: string;
   lga?: string | null;
   state: string;
-  postal_code?: string | null;
-  country_code: string;
+  postalCode?: string | null;
+  countryCode: string;
 };
 
 export type OrderSummary = {
@@ -44,51 +44,51 @@ export type OrderSummary = {
   reference: string;
   currency: string;
   status: string;
-  payment_status: string;
-  total_amount: number;
-  item_count: number;
-  preview_items: OrderSummaryItemPreview[];
-  seller_orders?: Array<{
+  paymentStatus: string;
+  totalAmount: number;
+  itemCount: number;
+  previewItems: OrderSummaryItemPreview[];
+  sellerOrders?: Array<{
     id: string;
-    order_id: string;
-    seller_id: string;
-    seller_name: string;
+    orderId: string;
+    sellerId: string;
+    sellerName: string;
     status: string;
   }>;
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type SellerOrderSummary = {
   id: string;
-  order_id: string;
+  orderId: string;
   reference: string;
   currency: string;
   status: string;
-  payment_status: string;
+  paymentStatus: string;
   /** Items plus delivery. */
-  total_amount: number;
-  delivery_fee_amount?: number;
-  item_count: number;
-  preview_items: OrderSummaryItemPreview[];
-  seller_id: string;
-  seller_name: string;
-  fulfillment_address?: OrderFulfillmentAddress | null;
-  created_at: string;
+  totalAmount: number;
+  deliveryFeeAmount?: number;
+  itemCount: number;
+  previewItems: OrderSummaryItemPreview[];
+  sellerId: string;
+  sellerName: string;
+  fulfillmentAddress?: OrderFulfillmentAddress | null;
+  createdAt: string;
 };
 
 /** How a delivery order is being delivered. Sellers deliver their own orders for now. */
 export type OrderShipment = {
-  fulfilled_by: "SELLER" | "PLATFORM";
+  fulfilledBy: "SELLER" | "PLATFORM";
   /** The zone and delivery window the customer was quoted; empty on orders from before zones. */
-  delivery_zone_name?: string | null;
-  estimated_days_min?: number | null;
-  estimated_days_max?: number | null;
+  deliveryZoneName?: string | null;
+  estimatedDaysMin?: number | null;
+  estimatedDaysMax?: number | null;
   carrier?: string | null;
-  tracking_reference?: string | null;
-  shipped_at?: string | null;
-  delivered_at?: string | null;
-  delivered_confirmed_by?: string | null;
+  trackingReference?: string | null;
+  shippedAt?: string | null;
+  deliveredAt?: string | null;
+  deliveredConfirmedBy?: string | null;
 };
 
 export type SellerOrderDetail = SellerOrderSummary & {
@@ -116,7 +116,7 @@ export function readSellerOrderById(id: string) {
 /** Required when marking an order SHIPPED; the tracking reference is optional. */
 export type ShippingDetails = {
   carrier: string;
-  tracking_reference?: string | null;
+  trackingReference?: string | null;
 };
 
 export function updateSellerOrderStatus(

@@ -10,17 +10,17 @@ export type DeliveryZone = {
   id: string;
   name: string;
   /** A flat fee per order. */
-  fee_amount: number;
-  min_days: number | null;
-  max_days: number | null;
+  feeAmount: number;
+  minDays: number | null;
+  maxDays: number | null;
   areas: DeliveryZoneArea[];
 };
 
 export type DeliveryZonePayload = {
   name: string;
-  fee_amount: number;
-  min_days: number | null;
-  max_days: number | null;
+  feeAmount: number;
+  minDays: number | null;
+  maxDays: number | null;
   areas: DeliveryZoneArea[];
 };
 

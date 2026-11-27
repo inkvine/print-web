@@ -27,9 +27,9 @@ type Tier = {
 function zone(name: string, fee: number, area: DeliveryZonePayload["areas"][number]) {
   return {
     name,
-    fee_amount: fee,
-    min_days: null,
-    max_days: null,
+    feeAmount: fee,
+    minDays: null,
+    maxDays: null,
     areas: [area],
   };
 }

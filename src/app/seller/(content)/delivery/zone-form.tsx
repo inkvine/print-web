@@ -49,9 +49,9 @@ export function ZoneForm({
   const router = useRouter();
   const queryClient = useQueryClient();
   const [name, setName] = useState(editing?.name ?? "");
-  const [fee, setFee] = useState(editing ? String(Number(editing.fee_amount)) : "");
-  const [minDays, setMinDays] = useState(editing?.min_days?.toString() ?? "");
-  const [maxDays, setMaxDays] = useState(editing?.max_days?.toString() ?? "");
+  const [fee, setFee] = useState(editing ? String(Number(editing.feeAmount)) : "");
+  const [minDays, setMinDays] = useState(editing?.minDays?.toString() ?? "");
+  const [maxDays, setMaxDays] = useState(editing?.maxDays?.toString() ?? "");
   const [places, setPlaces] = useState<ZonePlaces>(() => placesFromAreas(editing?.areas ?? []));
   // Already loaded on the Delivery page; marks places another zone has before Save would refuse them.
   const zones = useQuery({
@@ -94,9 +94,9 @@ export function ZoneForm({
         if (!canSave) return;
         mutation.mutate({
           name: name.trim(),
-          fee_amount: feeAmount,
-          min_days: optionalNumber(minDays),
-          max_days: optionalNumber(maxDays),
+          feeAmount: feeAmount,
+          minDays: optionalNumber(minDays),
+          maxDays: optionalNumber(maxDays),
           areas,
         });
       }}

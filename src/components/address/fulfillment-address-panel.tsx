@@ -12,9 +12,9 @@ export function FulfillmentAddressPanel({
 }: FulfillmentAddressPanelProps) {
   const resolvedTitle =
     title ??
-    (address.fulfillment_type === "PICKUP" ? "Pick up at" : "Ship to");
-  const label = address.address_label?.trim();
-  const headline = label || address.recipient_name;
+    (address.fulfillmentType === "PICKUP" ? "Pick up at" : "Ship to");
+  const label = address.addressLabel?.trim();
+  const headline = label || address.recipientName;
 
   return (
     <section className="overflow-hidden border border-border/70 bg-card shadow-sm">
@@ -23,17 +23,17 @@ export function FulfillmentAddressPanel({
       </div>
       <div className="space-y-1 px-4 py-4 text-sm sm:px-5">
         <p className="font-medium">{headline}</p>
-        {label && address.recipient_name ? (
-          <p className="text-muted-foreground">{address.recipient_name}</p>
+        {label && address.recipientName ? (
+          <p className="text-muted-foreground">{address.recipientName}</p>
         ) : null}
         <p className="text-muted-foreground">
           {formatAddressLine(address)}
-          {address.country_code && address.country_code !== "NG"
-            ? `, ${address.country_code}`
+          {address.countryCode && address.countryCode !== "NG"
+            ? `, ${address.countryCode}`
             : ""}
         </p>
-        {address.phone_number ? (
-          <p className="text-muted-foreground">{address.phone_number}</p>
+        {address.phoneNumber ? (
+          <p className="text-muted-foreground">{address.phoneNumber}</p>
         ) : null}
       </div>
     </section>

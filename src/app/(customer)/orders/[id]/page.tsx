@@ -26,11 +26,11 @@ import { StatusBadge } from "@/components/status-badge";
 import { getCustomerPaymentStatusCopy } from "@/lib/customer-order-display";
 
 function lineTotal(item: OrderItem): number {
-  return Number(item.unit_price) * item.quantity;
+  return Number(item.unitPrice) * item.quantity;
 }
 
 function disputableItems(order: OrderDetail): OrderItem[] {
-  return order.items.filter((item) => item.can_open_dispute);
+  return order.items.filter((item) => item.canOpenDispute);
 }
 
 function OrderLineItem({
@@ -57,20 +57,20 @@ function OrderLineItem({
       </div>
       <div className="min-w-0 flex-1">
         <p className="font-medium leading-snug">
-          {item.book_title}
+          {item.bookTitle}
         </p>
-        {item.author_names.length > 0 ? (
+        {item.authorNames.length > 0 ? (
           <p className="mt-1 text-sm text-muted-foreground">
-            {item.author_names.join(", ")}
+            {item.authorNames.join(", ")}
           </p>
         ) : null}
-        {item.seller_name ? (
+        {item.sellerName ? (
           <p className="mt-1 text-xs text-muted-foreground">
-            Sold by {item.seller_name}
+            Sold by {item.sellerName}
           </p>
         ) : null}
         <p className="mt-1 text-sm text-muted-foreground">
-          {formatPrice(Number(item.unit_price), currency)} ×{" "}
+          {formatPrice(Number(item.unitPrice), currency)} ×{" "}
           {item.quantity}
         </p>
       </div>
@@ -86,14 +86,14 @@ function OrderSummaryPanel({ order }: { order: OrderDetail }) {
     (sum, item) => sum + lineTotal(item),
     0,
   );
-  const deliveryFee = (order.seller_orders ?? []).reduce(
-    (sum, sellerOrder) => sum + Number(sellerOrder.delivery_fee_amount ?? 0),
+  const deliveryFee = (order.sellerOrders ?? []).reduce(
+    (sum, sellerOrder) => sum + Number(sellerOrder.deliveryFeeAmount ?? 0),
     0,
   );
   const statusCopy = getCustomerOrderStatusCopy(order.status);
   const paymentCopy =
-    order.payment_status !== "NONE" && order.payment_status !== "PAID"
-      ? getCustomerPaymentStatusCopy(order.payment_status)
+    order.paymentStatus !== "NONE" && order.paymentStatus !== "PAID"
+      ? getCustomerPaymentStatusCopy(order.paymentStatus)
       : null;
 
   return (
@@ -104,7 +104,7 @@ function OrderSummaryPanel({ order }: { order: OrderDetail }) {
             Order placed
           </p>
           <p className="mt-0.5 text-sm font-medium">
-            {formatOrderPlacedDate(order.created_at)}
+            {formatOrderPlacedDate(order.createdAt)}
           </p>
         </div>
         <div className="sm:text-right">
@@ -142,7 +142,7 @@ function OrderSummaryPanel({ order }: { order: OrderDetail }) {
               {formatPrice(itemsSubtotal, order.currency)}
             </dd>
           </div>
-          {order.fulfillment_address?.fulfillment_type === "DELIVERY" ? (
+          {order.fulfillmentAddress?.fulfillmentType === "DELIVERY" ? (
             <div className="flex justify-between gap-4 sm:flex-col sm:items-end">
               <dt className="text-muted-foreground">Delivery</dt>
               <dd className="font-medium">
@@ -153,7 +153,7 @@ function OrderSummaryPanel({ order }: { order: OrderDetail }) {
           <div className="flex justify-between gap-4 border-t border-border/60 pt-2 sm:flex-col sm:items-end">
             <dt className="font-medium">Order total</dt>
             <dd className="font-display text-lg font-semibold">
-              {formatPrice(Number(order.total_amount), order.currency)}
+              {formatPrice(Number(order.totalAmount), order.currency)}
             </dd>
           </div>
         </dl>
@@ -210,19 +210,19 @@ export default async function OrderConfirmationPage({
           <Suspense fallback={null}>
             <OrderPaymentPanel
               orderId={order.id}
-              paymentStatus={order.payment_status ?? "NONE"}
-              totalAmount={Number(order.total_amount)}
+              paymentStatus={order.paymentStatus ?? "NONE"}
+              totalAmount={Number(order.totalAmount)}
               currency={order.currency}
             />
           </Suspense>
 
-          {order.fulfillment_address ? (
-            <FulfillmentAddressPanel address={order.fulfillment_address} />
+          {order.fulfillmentAddress ? (
+            <FulfillmentAddressPanel address={order.fulfillmentAddress} />
           ) : null}
 
           <OrderDisputesPanel
             disputes={disputes}
-            sellerOrders={order.seller_orders}
+            sellerOrders={order.sellerOrders}
           />
 
           {order.items.length > 0 ? (
@@ -251,15 +251,15 @@ export default async function OrderConfirmationPage({
                 orderId={order.id}
                 items={disputableItems(order).map((item) => ({
                   id: item.id,
-                  bookTitle: item.book_title,
+                  bookTitle: item.bookTitle,
                   bookCover: item.image,
-                  authorNames: item.author_names,
+                  authorNames: item.authorNames,
                 }))}
               />
               <OrderCancelButton
                 orderId={order.id}
                 status={order.status}
-                paymentStatus={order.payment_status}
+                paymentStatus={order.paymentStatus}
               />
             </div>
           </div>

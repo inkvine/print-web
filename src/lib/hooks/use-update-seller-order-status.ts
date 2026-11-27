@@ -103,17 +103,17 @@ function nextShipment(
   shipping?: ShippingDetails,
 ): SellerOrderDetail["shipment"] {
   const now = new Date().toISOString();
-  const base = current ?? { fulfilled_by: "SELLER" as const };
+  const base = current ?? { fulfilledBy: "SELLER" as const };
   if (status === "SHIPPED" && shipping) {
     return {
       ...base,
       carrier: shipping.carrier,
-      tracking_reference: shipping.tracking_reference ?? null,
-      shipped_at: now,
+      trackingReference: shipping.trackingReference ?? null,
+      shippedAt: now,
     };
   }
   if (status === "DELIVERED") {
-    return { ...base, delivered_at: now, delivered_confirmed_by: "SELLER" };
+    return { ...base, deliveredAt: now, deliveredConfirmedBy: "SELLER" };
   }
   return current;
 }

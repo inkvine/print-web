@@ -58,7 +58,7 @@ export async function fetchOrderPaymentStatus(
   orderId: string,
 ): Promise<OrderPaymentStatus> {
   const res = await apiFetch<BaseResponse<OrderDetail>>(readOrderById(orderId));
-  return res.data.payment_status;
+  return res.data.paymentStatus;
 }
 
 export type PollOrderPaymentOptions = {

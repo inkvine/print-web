@@ -46,7 +46,7 @@ function ZoneCard({
   canManage: boolean;
   onDelete: () => void;
 }) {
-  const deliveryWindow = describeDeliveryWindow(zone.min_days, zone.max_days);
+  const deliveryWindow = describeDeliveryWindow(zone.minDays, zone.maxDays);
   const hidden = zone.areas.length - AREAS_SHOWN;
 
   return (
@@ -54,7 +54,7 @@ function ZoneCard({
       <CardHeader>
         <CardTitle className="text-lg">{zone.name}</CardTitle>
         <CardDescription>
-          {formatPrice(Number(zone.fee_amount))}
+          {formatPrice(Number(zone.feeAmount))}
           {deliveryWindow ? ` · ${deliveryWindow}` : ""}
         </CardDescription>
         {canManage ? (

@@ -59,10 +59,10 @@ export function OrdersTable() {
       cell: ({ row }) => <StatusBadge status={row.original.status} />,
     },
     {
-      accessorKey: "payment_status",
+      accessorKey: "paymentStatus",
       header: "Payment",
       cell: ({ row }) => {
-        const paymentStatus = row.original.payment_status ?? "NONE";
+        const paymentStatus = row.original.paymentStatus ?? "NONE";
         return (
           <StatusBadge
             status={paymentStatus}
@@ -74,20 +74,20 @@ export function OrdersTable() {
     {
       id: "items",
       header: "Items",
-      cell: ({ row }) => row.original.item_count.toLocaleString(),
+      cell: ({ row }) => row.original.itemCount.toLocaleString(),
     },
     {
       id: "total",
       header: "Your total",
       cell: ({ row }) =>
-        formatPrice(row.original.total_amount, row.original.currency),
+        formatPrice(row.original.totalAmount, row.original.currency),
     },
     {
-      accessorKey: "created_at",
+      accessorKey: "createdAt",
       header: "Placed",
       cell: ({ row }) => (
         <span className="text-muted-foreground">
-          {formatDate(row.original.created_at)}
+          {formatDate(row.original.createdAt)}
         </span>
       ),
     },

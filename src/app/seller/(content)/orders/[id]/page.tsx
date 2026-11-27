@@ -52,7 +52,7 @@ function statusLabel(status: string): string {
 }
 
 function lineTotal(item: SellerOrderDetail["items"][number]): number {
-  return Number(item.unit_price) * item.quantity;
+  return Number(item.unitPrice) * item.quantity;
 }
 
 function OrderLineItem({
@@ -78,14 +78,14 @@ function OrderLineItem({
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="font-medium leading-snug">{item.book_title}</p>
-        {item.author_names.length > 0 ? (
+        <p className="font-medium leading-snug">{item.bookTitle}</p>
+        {item.authorNames.length > 0 ? (
           <p className="mt-1 text-sm text-muted-foreground">
-            {item.author_names.join(", ")}
+            {item.authorNames.join(", ")}
           </p>
         ) : null}
         <p className="mt-2 text-sm text-muted-foreground">
-          {formatPrice(Number(item.unit_price), currency)} ×{" "}
+          {formatPrice(Number(item.unitPrice), currency)} ×{" "}
           {item.quantity}
         </p>
       </div>
@@ -106,8 +106,8 @@ function ShipmentPanel({
   currency: string;
 }) {
   const deliveryTime = describeDeliveryWindow(
-    shipment.estimated_days_min,
-    shipment.estimated_days_max,
+    shipment.estimatedDaysMin,
+    shipment.estimatedDaysMax,
   );
   return (
     <section className="overflow-hidden border border-border/70 bg-card shadow-sm">
@@ -119,7 +119,7 @@ function ShipmentPanel({
           <dt className="text-muted-foreground">Delivery fee</dt>
           <dd className="font-medium">
             {formatPrice(deliveryFee, currency)}
-            {shipment.delivery_zone_name ? ` (${shipment.delivery_zone_name})` : ""}
+            {shipment.deliveryZoneName ? ` (${shipment.deliveryZoneName})` : ""}
           </dd>
         </div>
         {deliveryTime ? (
@@ -136,20 +136,20 @@ function ShipmentPanel({
             </div>
             <div>
               <dt className="text-muted-foreground">Tracking number</dt>
-              <dd className="font-medium">{shipment.tracking_reference || "None given"}</dd>
+              <dd className="font-medium">{shipment.trackingReference || "None given"}</dd>
             </div>
           </>
         ) : null}
-        {shipment.shipped_at ? (
+        {shipment.shippedAt ? (
           <div>
             <dt className="text-muted-foreground">Shipped</dt>
-            <dd>{formatDate(shipment.shipped_at)}</dd>
+            <dd>{formatDate(shipment.shippedAt)}</dd>
           </div>
         ) : null}
-        {shipment.delivered_at ? (
+        {shipment.deliveredAt ? (
           <div>
             <dt className="text-muted-foreground">Delivered</dt>
-            <dd>{formatDate(shipment.delivered_at)}</dd>
+            <dd>{formatDate(shipment.deliveredAt)}</dd>
           </div>
         ) : null}
       </dl>
@@ -174,7 +174,7 @@ function ShipForm({
         event.preventDefault();
         onShip({
           carrier: carrier.trim(),
-          tracking_reference: trackingReference.trim() || null,
+          trackingReference: trackingReference.trim() || null,
         });
       }}
     >
@@ -225,8 +225,8 @@ export default function OrderDetailPage() {
 
   const order = query.data?.data;
   const currentStatus = order?.status.trim().toUpperCase() ?? "";
-  const fulfillmentType = order?.fulfillment_address?.fulfillment_type ?? "DELIVERY";
-  const paymentStatus = order?.payment_status ?? "NONE";
+  const fulfillmentType = order?.fulfillmentAddress?.fulfillmentType ?? "DELIVERY";
+  const paymentStatus = order?.paymentStatus ?? "NONE";
   const paymentBlockedMessage = getSellerPaymentBlockedMessage(paymentStatus);
   const canUpdateStatus = order
     ? canUpdateOrderStatus(order.status, fulfillmentType, paymentStatus)
@@ -264,7 +264,7 @@ export default function OrderDetailPage() {
             {order.reference}
           </h1>
           <p className="text-muted-foreground text-sm">
-            Placed {formatDate(order.created_at)}
+            Placed {formatDate(order.createdAt)}
           </p>
         </div>
         <StatusBadge status={order.status} />
@@ -274,19 +274,19 @@ export default function OrderDetailPage() {
         <div className="rounded-lg border p-4">
           <p className="text-muted-foreground text-sm">Your total</p>
           <p className="text-xl font-semibold">
-            {formatPrice(Number(order.total_amount), order.currency)}
+            {formatPrice(Number(order.totalAmount), order.currency)}
           </p>
-          {Number(order.delivery_fee_amount ?? 0) > 0 ? (
+          {Number(order.deliveryFeeAmount ?? 0) > 0 ? (
             <p className="text-muted-foreground text-xs">
               Includes{" "}
-              {formatPrice(Number(order.delivery_fee_amount), order.currency)}{" "}
+              {formatPrice(Number(order.deliveryFeeAmount), order.currency)}{" "}
               delivery
             </p>
           ) : null}
         </div>
         <div className="rounded-lg border p-4">
           <p className="text-muted-foreground text-sm">Line items</p>
-          <p className="text-xl font-semibold">{order.item_count}</p>
+          <p className="text-xl font-semibold">{order.itemCount}</p>
         </div>
         <div className="rounded-lg border p-4">
           <p className="text-muted-foreground text-sm">Currency</p>
@@ -347,14 +347,14 @@ export default function OrderDetailPage() {
         </div>
       ) : null}
 
-      {order.fulfillment_address ? (
-        <FulfillmentAddressPanel address={order.fulfillment_address} />
+      {order.fulfillmentAddress ? (
+        <FulfillmentAddressPanel address={order.fulfillmentAddress} />
       ) : null}
 
       {order.shipment ? (
         <ShipmentPanel
           shipment={order.shipment}
-          deliveryFee={Number(order.delivery_fee_amount ?? 0)}
+          deliveryFee={Number(order.deliveryFeeAmount ?? 0)}
           currency={order.currency}
         />
       ) : null}

@@ -36,7 +36,7 @@ function OrderItemPreview({ item }: { item: OrderSummaryItemPreview }) {
         )}
       </div>
       <div className="min-w-0 flex-1 pt-0.5">
-        <p className="line-clamp-2 font-medium leading-snug">{item.book_title}</p>
+        <p className="line-clamp-2 font-medium leading-snug">{item.bookTitle}</p>
         <p className="mt-1 text-sm text-muted-foreground">
           Qty {item.quantity}
         </p>
@@ -47,13 +47,13 @@ function OrderItemPreview({ item }: { item: OrderSummaryItemPreview }) {
 
 function OrderCard({ order }: { order: OrderSummary }) {
   const statusCopy = getCustomerOrderStatusCopy(order.status);
-  const paymentPending = order.payment_status === "PENDING";
+  const paymentPending = order.paymentStatus === "PENDING";
   const paymentCopy = paymentPending
-    ? getCustomerPaymentStatusCopy(order.payment_status!)
+    ? getCustomerPaymentStatusCopy(order.paymentStatus!)
     : null;
   const hiddenItemCount = Math.max(
     0,
-    order.item_count - order.preview_items.length,
+    order.itemCount - order.previewItems.length,
   );
 
   return (
@@ -64,7 +64,7 @@ function OrderCard({ order }: { order: OrderSummary }) {
             Order placed
           </p>
           <p className="mt-0.5 text-sm font-medium">
-            {formatOrderPlacedDate(order.created_at)}
+            {formatOrderPlacedDate(order.createdAt)}
           </p>
         </div>
         <div>
@@ -72,7 +72,7 @@ function OrderCard({ order }: { order: OrderSummary }) {
             Total
           </p>
           <p className="mt-0.5 text-sm font-medium">
-            {formatPrice(order.total_amount, order.currency)}
+            {formatPrice(order.totalAmount, order.currency)}
           </p>
         </div>
         <div className="sm:text-right">
@@ -104,16 +104,16 @@ function OrderCard({ order }: { order: OrderSummary }) {
           ) : null}
         </div>
 
-        {order.preview_items.length > 0 ? (
+        {order.previewItems.length > 0 ? (
           <ul className="mt-5 divide-y divide-border/50">
-            {order.preview_items.map((item) => (
+            {order.previewItems.map((item) => (
               <OrderItemPreview key={item.id} item={item} />
             ))}
           </ul>
-        ) : order.item_count > 0 ? (
+        ) : order.itemCount > 0 ? (
           <p className="mt-4 text-sm text-muted-foreground">
-            {order.item_count}{" "}
-            {order.item_count === 1 ? "item" : "items"} in this order
+            {order.itemCount}{" "}
+            {order.itemCount === 1 ? "item" : "items"} in this order
           </p>
         ) : null}
 

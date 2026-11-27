@@ -133,34 +133,34 @@ export function readSellerOffers(work_id: string, seller_id: string) {
 
 export type OrderItem = {
   id: string;
-  order_id: string;
-  seller_order_id: string;
-  seller_inventory_id: string;
+  orderId: string;
+  sellerOrderId: string;
+  sellerInventoryId: string;
   quantity: number;
-  unit_price: number;
+  unitPrice: number;
   currency: string;
-  discount_applied?: number | null;
+  discountApplied?: number | null;
   status: string;
-  created_at: string;
-  updated_at: string;
-  book_title: string;
+  createdAt: string;
+  updatedAt: string;
+  bookTitle: string;
   image: string | null;
-  seller_name: string;
-  author_names: string[];
-  can_open_dispute?: boolean;
+  sellerName: string;
+  authorNames: string[];
+  canOpenDispute?: boolean;
 };
 
 export type OrderFulfillmentAddress = {
-  fulfillment_type: string;
-  recipient_name: string;
-  address_label?: string | null;
-  phone_number?: string | null;
+  fulfillmentType: string;
+  recipientName: string;
+  addressLabel?: string | null;
+  phoneNumber?: string | null;
   line1: string;
   line2?: string | null;
   city: string;
   state: string;
-  postal_code?: string | null;
-  country_code: string;
+  postalCode?: string | null;
+  countryCode: string;
 };
 
 export type OrderPaymentStatus =
@@ -172,28 +172,28 @@ export type OrderPaymentStatus =
 
 export type SellerOrder = {
   id: string;
-  order_id: string;
-  seller_id: string;
-  seller_name: string;
+  orderId: string;
+  sellerId: string;
+  sellerName: string;
   /** Items plus delivery. */
-  total_amount: number;
-  delivery_fee_amount?: number;
+  totalAmount: number;
+  deliveryFeeAmount?: number;
   status: string;
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type Order = {
   id: string;
-  user_id: string;
+  userId: string;
   reference: string;
   currency: string;
-  total_amount: number;
+  totalAmount: number;
   status: string;
-  payment_status: OrderPaymentStatus;
-  fulfillment_address?: OrderFulfillmentAddress | null;
-  seller_orders?: SellerOrder[];
-  created_at: string;
+  paymentStatus: OrderPaymentStatus;
+  fulfillmentAddress?: OrderFulfillmentAddress | null;
+  sellerOrders?: SellerOrder[];
+  createdAt: string;
 };
 
 export type OrderDetail = Order & {
@@ -219,43 +219,43 @@ export type OrderDisputeCreatePayload = {
 };
 
 export type OrderQuotePayload = {
-  fulfillment_type?: "DELIVERY" | "PICKUP";
-  shipping_address_id?: string;
-  pickup_location_id?: string;
+  fulfillmentType?: "DELIVERY" | "PICKUP";
+  shippingAddressId?: string;
+  pickupLocationId?: string;
   items: OrderItemCreatePayload[];
 };
 
 export type OrderCreatePayload = OrderQuotePayload & {
   reference: string;
   /** Items plus delivery, as quoted; the API refuses the order if it no longer matches. */
-  total_amount: number;
+  totalAmount: number;
 };
 
 export type SellerQuote = {
-  seller_id: string;
-  seller_name: string;
-  items_amount: number;
-  delivery_fee_amount: number;
-  delivery_zone_name?: string | null;
-  estimated_days_min?: number | null;
-  estimated_days_max?: number | null;
+  sellerId: string;
+  sellerName: string;
+  itemsAmount: number;
+  deliveryFeeAmount: number;
+  deliveryZoneName?: string | null;
+  estimatedDaysMin?: number | null;
+  estimatedDaysMax?: number | null;
   /** Why this seller can't deliver there; the order can't be placed while any seller has one. */
-  unavailable_reason?: string | null;
+  unavailableReason?: string | null;
 };
 
 export type OrderQuote = {
   currency: string;
-  items_amount: number;
-  delivery_fee_amount: number;
-  total_amount: number;
+  itemsAmount: number;
+  deliveryFeeAmount: number;
+  totalAmount: number;
   sellers: SellerQuote[];
 };
 
 export type OrderItemCreatePayload = {
-  seller_inventory_id: string;
+  sellerInventoryId: string;
   quantity: number;
-  unit_price: number;
-  discount_applied?: number | null;
+  unitPrice: number;
+  discountApplied?: number | null;
 };
 
 export function readOrderById(id: string) {
