@@ -15,8 +15,8 @@ import {
   CreateBookFormSchema,
   schema as createBookFormSchema,
 } from "@/components/books/create-book-form-schema";
-import { CatalogFormShell } from "@/components/admin/catalog-form-shell";
-import { FormSection } from "@/components/admin/form-section";
+import { FormShell } from "@/components/form/form-shell";
+import { FormSection } from "@/components/form/form-section";
 import { useImageUpload } from "@/lib/hooks/useImageUpload";
 import { createBook, type Book } from "@/lib/api/book";
 import { previewWorkTitle } from "@/lib/api/work-title";
@@ -165,7 +165,7 @@ export function AdminCreateBookForm({ onSuccess, onCancel }: Props) {
 
   return (
     <form onSubmit={onSubmit}>
-      <CatalogFormShell
+      <FormShell
         summaryLeading={
           imageUpload.previews[0] ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -283,7 +283,7 @@ export function AdminCreateBookForm({ onSuccess, onCancel }: Props) {
             idPrefix="create-publication"
           />
         </FormSection>
-      </CatalogFormShell>
+      </FormShell>
     </form>
   );
 }

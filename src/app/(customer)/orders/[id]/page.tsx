@@ -86,6 +86,10 @@ function OrderSummaryPanel({ order }: { order: OrderDetail }) {
     (sum, item) => sum + lineTotal(item),
     0,
   );
+  const deliveryFee = (order.seller_orders ?? []).reduce(
+    (sum, sellerOrder) => sum + Number(sellerOrder.delivery_fee_amount ?? 0),
+    0,
+  );
   const statusCopy = getCustomerOrderStatusCopy(order.status);
   const paymentCopy =
     order.payment_status !== "NONE" && order.payment_status !== "PAID"
@@ -138,6 +142,14 @@ function OrderSummaryPanel({ order }: { order: OrderDetail }) {
               {formatPrice(itemsSubtotal, order.currency)}
             </dd>
           </div>
+          {order.fulfillment_address?.fulfillment_type === "DELIVERY" ? (
+            <div className="flex justify-between gap-4 sm:flex-col sm:items-end">
+              <dt className="text-muted-foreground">Delivery</dt>
+              <dd className="font-medium">
+                {deliveryFee > 0 ? formatPrice(deliveryFee, order.currency) : "Free"}
+              </dd>
+            </div>
+          ) : null}
           <div className="flex justify-between gap-4 border-t border-border/60 pt-2 sm:flex-col sm:items-end">
             <dt className="font-medium">Order total</dt>
             <dd className="font-display text-lg font-semibold">

@@ -175,7 +175,9 @@ export type SellerOrder = {
   order_id: string;
   seller_id: string;
   seller_name: string;
+  /** Items plus delivery. */
   total_amount: number;
+  delivery_fee_amount?: number;
   status: string;
   created_at: string;
   updated_at: string;
@@ -216,13 +218,37 @@ export type OrderDisputeCreatePayload = {
   item_ids: string[];
 };
 
-export type OrderCreatePayload = {
-  reference: string;
-  total_amount: number;
+export type OrderQuotePayload = {
   fulfillment_type?: "DELIVERY" | "PICKUP";
   shipping_address_id?: string;
   pickup_location_id?: string;
   items: OrderItemCreatePayload[];
+};
+
+export type OrderCreatePayload = OrderQuotePayload & {
+  reference: string;
+  /** Items plus delivery, as quoted; the API refuses the order if it no longer matches. */
+  total_amount: number;
+};
+
+export type SellerQuote = {
+  seller_id: string;
+  seller_name: string;
+  items_amount: number;
+  delivery_fee_amount: number;
+  delivery_zone_name?: string | null;
+  estimated_days_min?: number | null;
+  estimated_days_max?: number | null;
+  /** Why this seller can't deliver there; the order can't be placed while any seller has one. */
+  unavailable_reason?: string | null;
+};
+
+export type OrderQuote = {
+  currency: string;
+  items_amount: number;
+  delivery_fee_amount: number;
+  total_amount: number;
+  sellers: SellerQuote[];
 };
 
 export type OrderItemCreatePayload = {
@@ -238,6 +264,13 @@ export function readOrderById(id: string) {
 
 export function readCustomerOrders(params?: { page?: number; size?: number; search?: string }) {
   return buildRelativeUrl("/orders", buildQueryParams(params));
+}
+
+export async function quoteOrder(payload: OrderQuotePayload) {
+  return apiFetch<BaseResponse<OrderQuote>>("/orders/quote", {
+    method: "POST",
+    body: payload,
+  });
 }
 
 export async function createOrder(payload: OrderCreatePayload) {

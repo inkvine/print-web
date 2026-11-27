@@ -66,7 +66,9 @@ export type SellerOrderSummary = {
   currency: string;
   status: string;
   payment_status: string;
+  /** Items plus delivery. */
   total_amount: number;
+  delivery_fee_amount?: number;
   item_count: number;
   preview_items: OrderSummaryItemPreview[];
   seller_id: string;
@@ -78,6 +80,10 @@ export type SellerOrderSummary = {
 /** How a delivery order is being delivered. Sellers deliver their own orders for now. */
 export type OrderShipment = {
   fulfilled_by: "SELLER" | "PLATFORM";
+  /** The zone and delivery window the customer was quoted; empty on orders from before zones. */
+  delivery_zone_name?: string | null;
+  estimated_days_min?: number | null;
+  estimated_days_max?: number | null;
   carrier?: string | null;
   tracking_reference?: string | null;
   shipped_at?: string | null;

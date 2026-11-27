@@ -25,6 +25,7 @@ import { FulfillmentAddressPanel } from "@/components/address/fulfillment-addres
 import { StatusBadge } from "@/components/status-badge";
 import { apiFetch } from "@/lib/api";
 import { formatPrice } from "@/lib/format-price";
+import { describeDeliveryWindow } from "@/lib/api/delivery-zone";
 import {
   SellerOrderDetail,
   OrderFulfillmentStatus,
@@ -95,21 +96,50 @@ function OrderLineItem({
   );
 }
 
-function ShipmentPanel({ shipment }: { shipment: OrderShipment }) {
+function ShipmentPanel({
+  shipment,
+  deliveryFee,
+  currency,
+}: {
+  shipment: OrderShipment;
+  deliveryFee: number;
+  currency: string;
+}) {
+  const deliveryTime = describeDeliveryWindow(
+    shipment.estimated_days_min,
+    shipment.estimated_days_max,
+  );
   return (
     <section className="overflow-hidden border border-border/70 bg-card shadow-sm">
       <div className="border-b border-border/60 px-4 py-3 sm:px-5">
-        <h2 className="font-display text-lg font-semibold">Shipping</h2>
+        <h2 className="font-display text-lg font-semibold">Delivery</h2>
       </div>
       <dl className="grid gap-3 px-4 py-4 text-sm sm:grid-cols-2 sm:px-5">
         <div>
-          <dt className="text-muted-foreground">Carrier</dt>
-          <dd className="font-medium">{shipment.carrier}</dd>
+          <dt className="text-muted-foreground">Delivery fee</dt>
+          <dd className="font-medium">
+            {formatPrice(deliveryFee, currency)}
+            {shipment.delivery_zone_name ? ` (${shipment.delivery_zone_name})` : ""}
+          </dd>
         </div>
-        <div>
-          <dt className="text-muted-foreground">Tracking number</dt>
-          <dd className="font-medium">{shipment.tracking_reference || "None given"}</dd>
-        </div>
+        {deliveryTime ? (
+          <div>
+            <dt className="text-muted-foreground">Delivery time</dt>
+            <dd className="font-medium">{deliveryTime}</dd>
+          </div>
+        ) : null}
+        {shipment.carrier ? (
+          <>
+            <div>
+              <dt className="text-muted-foreground">Carrier</dt>
+              <dd className="font-medium">{shipment.carrier}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Tracking number</dt>
+              <dd className="font-medium">{shipment.tracking_reference || "None given"}</dd>
+            </div>
+          </>
+        ) : null}
         {shipment.shipped_at ? (
           <div>
             <dt className="text-muted-foreground">Shipped</dt>
@@ -244,8 +274,15 @@ export default function OrderDetailPage() {
         <div className="rounded-lg border p-4">
           <p className="text-muted-foreground text-sm">Your total</p>
           <p className="text-xl font-semibold">
-            {formatPrice(order.total_amount, order.currency)}
+            {formatPrice(Number(order.total_amount), order.currency)}
           </p>
+          {Number(order.delivery_fee_amount ?? 0) > 0 ? (
+            <p className="text-muted-foreground text-xs">
+              Includes{" "}
+              {formatPrice(Number(order.delivery_fee_amount), order.currency)}{" "}
+              delivery
+            </p>
+          ) : null}
         </div>
         <div className="rounded-lg border p-4">
           <p className="text-muted-foreground text-sm">Line items</p>
@@ -314,7 +351,13 @@ export default function OrderDetailPage() {
         <FulfillmentAddressPanel address={order.fulfillment_address} />
       ) : null}
 
-      {order.shipment?.carrier ? <ShipmentPanel shipment={order.shipment} /> : null}
+      {order.shipment ? (
+        <ShipmentPanel
+          shipment={order.shipment}
+          deliveryFee={Number(order.delivery_fee_amount ?? 0)}
+          currency={order.currency}
+        />
+      ) : null}
 
       <div className="space-y-3">
         <h2 className="text-lg font-medium">Your items</h2>

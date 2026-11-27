@@ -30,6 +30,7 @@ import {
 } from "@/lib/api/address";
 import type { HttpMethod } from "@/lib/api";
 import { apiFetch, apiErrorToast } from "@/lib/api";
+import { checkoutKeys } from "@/lib/api/query-keys";
 import { readUserProfileCookie } from "@/lib/auth/profile-cookie";
 import { useApiQuery } from "@/lib/hooks/useApiQuery";
 import type { BaseResponse } from "@/lib/model";
@@ -124,6 +125,7 @@ function AddLgaPrompt({ address }: { address: UserAddress }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [readUserAddresses()] });
+      queryClient.invalidateQueries({ queryKey: checkoutKeys.allQuotes });
       toast.success("LGA saved");
     },
     onError: (err: Error) => {

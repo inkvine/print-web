@@ -15,6 +15,7 @@ import {
   IconListDetails,
   IconShieldLock,
   IconTags,
+  IconTruckDelivery,
   IconUsers,
 } from "@tabler/icons-react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
@@ -43,6 +44,7 @@ const NAV_ICONS: Record<string, Icon> = {
   listDetails: IconListDetails,
   shieldLock: IconShieldLock,
   tags: IconTags,
+  truck: IconTruckDelivery,
   users: IconUsers,
 };
 

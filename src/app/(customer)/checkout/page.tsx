@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CheckoutAddressPicker } from "@/components/address/checkout-address-picker";
 import {
@@ -11,8 +12,17 @@ import {
 } from "@/components/address/checkout-pickup-location-display";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api";
+import { describeDeliveryWindow } from "@/lib/api/delivery-zone";
+import { checkoutKeys } from "@/lib/api/query-keys";
 import { paymentErrorMessage } from "@/lib/payment-errors";
-import { createOrder, formatPrice, initiateOrderPayment } from "@customer/api";
+import {
+  createOrder,
+  formatPrice,
+  initiateOrderPayment,
+  quoteOrder,
+  type OrderQuote,
+  type OrderQuotePayload,
+} from "@customer/api";
 import { clearCart, uniqueSellerIds, useCart } from "@customer/cart";
 import {
   applyPaymentCheckoutStart,
@@ -27,6 +37,95 @@ function makeReference() {
 }
 
 type FulfillmentType = "DELIVERY" | "PICKUP";
+
+function SummaryRow({
+  label,
+  hint,
+  value,
+  emphasis = false,
+}: {
+  label: string;
+  hint?: string | null;
+  value: string;
+  emphasis?: boolean;
+}) {
+  return (
+    <div
+      className={
+        emphasis
+          ? "flex justify-between gap-4 border-t border-border/70 pt-3 text-lg font-semibold"
+          : "flex justify-between gap-4 text-sm"
+      }
+    >
+      <dt>
+        {label}
+        {hint ? <span className="ml-2 text-muted-foreground">{hint}</span> : null}
+      </dt>
+      <dd className={emphasis ? "font-display" : "font-medium"}>{value}</dd>
+    </div>
+  );
+}
+
+/** Items, each seller's delivery fee and the total the order will be placed at. */
+function CheckoutSummary({
+  quote,
+  fulfillmentType,
+  isLoading,
+  errorMessage,
+  cartTotal,
+}: {
+  quote: OrderQuote | undefined;
+  fulfillmentType: FulfillmentType;
+  isLoading: boolean;
+  errorMessage: string | null;
+  cartTotal: number;
+}) {
+  const unavailable = (quote?.sellers ?? []).filter((seller) => seller.unavailable_reason);
+  const delivering = (quote?.sellers ?? []).filter((seller) => !seller.unavailable_reason);
+  const pending = isLoading ? "Calculating…" : "—";
+
+  return (
+    <div className="space-y-4">
+      <dl className="space-y-2">
+        <SummaryRow
+          label="Items"
+          value={formatPrice(quote ? Number(quote.items_amount) : cartTotal)}
+        />
+        {fulfillmentType === "PICKUP" ? (
+          <SummaryRow label="Pickup" value="Free" />
+        ) : quote ? (
+          delivering.map((seller) => (
+            <SummaryRow
+              key={seller.seller_id}
+              label={
+                quote.sellers.length > 1 ? `Delivery from ${seller.seller_name}` : "Delivery"
+              }
+              hint={describeDeliveryWindow(seller.estimated_days_min, seller.estimated_days_max)}
+              value={formatPrice(Number(seller.delivery_fee_amount))}
+            />
+          ))
+        ) : (
+          <SummaryRow label="Delivery" value={pending} />
+        )}
+        <SummaryRow
+          label="Total"
+          value={quote && unavailable.length === 0 ? formatPrice(Number(quote.total_amount)) : pending}
+          emphasis
+        />
+      </dl>
+
+      {unavailable.length > 0 ? (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100">
+          {unavailable.map((seller) => (
+            <p key={seller.seller_id}>{seller.unavailable_reason}.</p>
+          ))}
+          <p className="mt-1">Remove their items from your cart or choose another address.</p>
+        </div>
+      ) : null}
+      {errorMessage ? <p className="text-sm text-destructive">{errorMessage}</p> : null}
+    </div>
+  );
+}
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -52,12 +151,44 @@ export default function CheckoutPage() {
     setPickupLocationId(id);
   }, []);
 
-  const canPlaceOrder = useMemo(() => {
+  const hasDestination = useMemo(() => {
     if (fulfillmentType === "DELIVERY") {
       return Boolean(shippingAddressId);
     }
     return Boolean(singleSellerId && pickupLocationId);
   }, [fulfillmentType, pickupLocationId, shippingAddressId, singleSellerId]);
+
+  const quoteInput = useMemo<OrderQuotePayload | null>(() => {
+    if (!ready || lines.length === 0 || !hasDestination) return null;
+    return {
+      fulfillment_type: fulfillmentType,
+      ...(fulfillmentType === "DELIVERY"
+        ? { shipping_address_id: shippingAddressId! }
+        : { pickup_location_id: pickupLocationId! }),
+      items: lines.map((line) => ({
+        seller_inventory_id: line.sellerInventoryId,
+        quantity: line.quantity,
+        unit_price: line.unitPrice,
+      })),
+    };
+  }, [fulfillmentType, hasDestination, lines, pickupLocationId, ready, shippingAddressId]);
+
+  const quoteQuery = useQuery({
+    queryKey: checkoutKeys.quote(quoteInput),
+    queryFn: () => quoteOrder(quoteInput!),
+    enabled: quoteInput !== null,
+    // A refused quote (no LGA, out of stock) won't pass on a retry.
+    retry: false,
+  });
+  const quote = quoteInput ? quoteQuery.data?.data : undefined;
+  const quoteError =
+    quoteInput && quoteQuery.error
+      ? quoteQuery.error instanceof ApiError
+        ? quoteQuery.error.message
+        : "Could not work out delivery. Try again."
+      : null;
+  const canPlaceOrder =
+    quote !== undefined && quote.sellers.every((seller) => !seller.unavailable_reason);
 
   return (
     <div className="storefront-grain min-h-[70vh]">
@@ -163,30 +294,27 @@ export default function CheckoutPage() {
                 ))}
               </ul>
 
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-lg font-semibold">
-                  Total <span className="font-display">{formatPrice(total)}</span>
-                </p>
+              <CheckoutSummary
+                quote={quote}
+                fulfillmentType={fulfillmentType}
+                isLoading={quoteInput !== null && quoteQuery.isFetching}
+                errorMessage={quoteError}
+                cartTotal={total}
+              />
+
+              <div className="flex justify-end">
                 <Button
                   type="button"
                   disabled={submitting || !canPlaceOrder}
                   onClick={async () => {
-                    if (lines.length === 0 || !canPlaceOrder) return;
+                    if (lines.length === 0 || !canPlaceOrder || !quote || !quoteInput) return;
                     setSubmitting(true);
                     let orderId: string | null = null;
                     try {
                       const created = await createOrder({
+                        ...quoteInput,
                         reference: makeReference(),
-                        total_amount: Number(total.toFixed(2)),
-                        fulfillment_type: fulfillmentType,
-                        ...(fulfillmentType === "DELIVERY"
-                          ? { shipping_address_id: shippingAddressId! }
-                          : { pickup_location_id: pickupLocationId! }),
-                        items: lines.map((line) => ({
-                          seller_inventory_id: line.sellerInventoryId,
-                          quantity: line.quantity,
-                          unit_price: line.unitPrice,
-                        })),
+                        total_amount: Number(quote.total_amount),
                       });
                       orderId = created.data.id;
                       clearCart();

@@ -24,6 +24,15 @@ export const sellerOrderKeys = {
   detail: (id: string) => [...sellerOrderKeys.all, "detail", id] as const,
 };
 
+export const deliveryZoneKeys = {
+  all: ["delivery-zones"] as const,
+};
+
+export const checkoutKeys = {
+  allQuotes: ["checkout-quote"] as const,
+  quote: (input: unknown) => [...checkoutKeys.allQuotes, input] as const,
+};
+
 export const publicationKeys = {
   byWork: (workId: string) => ["publications", "work", workId] as const,
 };

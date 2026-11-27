@@ -1,26 +1,27 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export type CatalogSummaryRow = {
+export type FormSummaryRow = {
   label: string;
   value: ReactNode;
 };
 
-type CatalogFormShellProps = {
+type FormShellProps = {
   children: ReactNode;
-  summaryRows: CatalogSummaryRow[];
+  summaryRows: FormSummaryRow[];
   summaryLeading?: ReactNode;
   actions: ReactNode;
   className?: string;
 };
 
-export function CatalogFormShell({
+/** A long create or edit form beside a sticky summary of what will be saved, with its actions. */
+export function FormShell({
   children,
   summaryRows,
   summaryLeading,
   actions,
   className,
-}: CatalogFormShellProps) {
+}: FormShellProps) {
   return (
     <div
       className={cn(

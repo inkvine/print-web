@@ -17,8 +17,8 @@ import { createAuthor, updateAuthor, Author, AuthorNameInput } from "@/lib/api/a
 import { apiFetch, apiErrorToast } from "@/lib/api";
 import { toast } from "sonner";
  import { Button } from "@/components/ui/button";
-import { CatalogFormShell } from "@/components/admin/catalog-form-shell";
-import { FormSection } from "@/components/admin/form-section";
+import { FormShell } from "@/components/form/form-shell";
+import { FormSection } from "@/components/form/form-section";
 import { StatusBadge } from "@/components/status-badge";
 import { ProfileImageUpload } from "@/components/profile-image-upload";
 import { uploadAuthorPortrait } from "@/lib/api/profile-image";
@@ -223,7 +223,7 @@ export function AdminAuthorForm({ author, onSuccess }: AuthorFormProps) {
       id="admin-author-form"
       onSubmit={handleSubmit(onSubmit)}
     >
-      <CatalogFormShell
+      <FormShell
         summaryRows={[
           {
             label: "Display name",
@@ -388,7 +388,7 @@ export function AdminAuthorForm({ author, onSuccess }: AuthorFormProps) {
             </div>
           </div>
         </FormSection>
-      </CatalogFormShell>
+      </FormShell>
     </form>
   );
 }

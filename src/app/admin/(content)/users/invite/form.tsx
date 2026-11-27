@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { FormSection } from "@/components/admin/form-section";
+import { FormSection } from "@/components/form/form-section";
 import {
   type CreateInviteResponse,
   createPlatformInvite,
