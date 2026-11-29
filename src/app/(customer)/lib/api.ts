@@ -2,6 +2,7 @@ import { apiFetch } from "@/lib/api";
 import { buildRelativeUrl } from "@/lib/api/core";
 export { formatPrice } from "@/lib/format-price";
 import { ReadParams, buildQueryParams } from "@/lib/api/types";
+import type { OrderShipment } from "@/lib/api/order";
 import type { WorkTitle } from "@/lib/api/work-title";
 import type { BaseResponse } from "@/lib/model";
 
@@ -149,7 +150,8 @@ export type OrderItem = {
   image: string | null;
   sellerName: string;
   authorNames: string[];
-  canOpenDispute?: boolean;
+  /** What a dispute can be opened for on this item now; empty if nothing. */
+  disputeReasons: DisputeReason[];
 };
 
 export type OrderFulfillmentAddress = {
@@ -181,6 +183,15 @@ export type SellerOrder = {
   totalAmount: number;
   deliveryFeeAmount?: number;
   status: string;
+  /** Delivered by then, as the seller promised. Not shipped by then, it can be cancelled; shipped
+   *  but not arrived, it can be reported missing. */
+  fulfillBy?: string | null;
+  /** Set once it's late: still not shipped (or ready) by then, it's cancelled and refunded. */
+  autoCancelAt?: string | null;
+  shipment?: OrderShipment | null;
+  /** Paid for and not yet delivered or collected (whatever the seller recorded), or marked
+   *  delivered by the seller and not yet confirmed. */
+  canConfirmDelivery?: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -204,11 +215,20 @@ export type OrderDetail = Order & {
 
 export type DisputeStatus = "OPEN" | "RESOLVED_REFUND" | "RESOLVED_RELEASE";
 
+export type DisputeReason =
+  | "NOT_RECEIVED"
+  | "DAMAGED"
+  | "WRONG_ITEM"
+  | "NOT_AS_DESCRIBED"
+  | "OTHER";
+
 export type OrderDispute = {
   id: string;
   orderId: string;
   sellerOrderId: string;
-  reason: string;
+  reason: DisputeReason;
+  /** The customer's own words; always there for OTHER. */
+  details?: string | null;
   disputeStatus: DisputeStatus;
   resolvedAt?: string | null;
   createdAt: string;
@@ -216,7 +236,9 @@ export type OrderDispute = {
 };
 
 export type OrderDisputeCreatePayload = {
-  reason: string;
+  reason: DisputeReason;
+  /** Required for OTHER. */
+  details?: string;
   itemIds: string[];
 };
 
@@ -279,6 +301,20 @@ export async function createOrder(payload: OrderCreatePayload) {
   return apiFetch<BaseResponse<OrderDetail>>("/orders", {
     method: "POST",
     body: payload,
+  });
+}
+
+export async function confirmDelivery(orderId: string, sellerOrderId: string) {
+  return apiFetch<void>(
+    `/orders/${orderId}/seller-orders/${sellerOrderId}/confirm-delivery`,
+    { method: "POST" },
+  );
+}
+
+/** Cancel one seller's part before it ships, say because it's late; the rest carries on. */
+export async function cancelSellerOrder(orderId: string, sellerOrderId: string) {
+  return apiFetch<void>(`/orders/${orderId}/seller-orders/${sellerOrderId}/cancel`, {
+    method: "POST",
   });
 }
 

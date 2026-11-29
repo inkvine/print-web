@@ -72,6 +72,30 @@ export function OrdersTable() {
       },
     },
     {
+      accessorKey: "fulfillBy",
+      header: "Ship by",
+      cell: ({ row }) => {
+        const { status, fulfillBy, autoCancelAt } = row.original;
+        // Only a deadline while there's still something to do before it.
+        if (!fulfillBy || (status !== "PLACED" && status !== "CONFIRMED")) {
+          return <span className="text-muted-foreground">—</span>;
+        }
+        const overdue = new Date(fulfillBy) <= new Date();
+        return (
+          <div className="flex flex-col">
+            <span className={overdue ? "font-medium text-destructive" : undefined}>
+              {formatDate(fulfillBy)}
+            </span>
+            {autoCancelAt ? (
+              <span className="text-xs text-muted-foreground">
+                Cancels {formatDate(autoCancelAt)}
+              </span>
+            ) : null}
+          </div>
+        );
+      },
+    },
+    {
       id: "items",
       header: "Items",
       cell: ({ row }) => row.original.itemCount.toLocaleString(),

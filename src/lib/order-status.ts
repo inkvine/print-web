@@ -102,5 +102,8 @@ export function getCustomerCancelConfirmDescription(
   if (isOrderAwaitingPayment(paymentStatus)) {
     return "This unpaid order will be cancelled. No payment has been taken.";
   }
-  return "Items will be returned to stock and this cannot be undone.";
+  if (paymentStatus === "PAID" || paymentStatus === "PARTIALLY_REFUNDED") {
+    return "You'll get back what you paid, to the card or account you paid with. This can't be undone.";
+  }
+  return "This can't be undone.";
 }

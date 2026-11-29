@@ -19,6 +19,7 @@ import { serverApiFetch } from "@/lib/api/server";
 import { getAuthTokenFromRequest } from "@/lib/auth/server-cookie";
 import { FulfillmentAddressPanel } from "@/components/address/fulfillment-address-panel";
 import { OrderCancelButton } from "./order-cancel-button";
+import { OrderDeliveriesPanel } from "./order-deliveries-panel";
 import { OrderDisputesPanel } from "./order-disputes-panel";
 import { OrderOpenDisputeButton } from "./order-open-dispute-button";
 import { OrderPaymentPanel } from "./order-payment-panel";
@@ -30,7 +31,7 @@ function lineTotal(item: OrderItem): number {
 }
 
 function disputableItems(order: OrderDetail): OrderItem[] {
-  return order.items.filter((item) => item.canOpenDispute);
+  return order.items.filter((item) => item.disputeReasons.length > 0);
 }
 
 function OrderLineItem({
@@ -220,6 +221,14 @@ export default async function OrderConfirmationPage({
             <FulfillmentAddressPanel address={order.fulfillmentAddress} />
           ) : null}
 
+          {order.paymentStatus !== "PENDING" ? (
+            <OrderDeliveriesPanel
+              orderId={order.id}
+              fulfillmentType={order.fulfillmentAddress?.fulfillmentType ?? "DELIVERY"}
+              sellerOrders={order.sellerOrders ?? []}
+            />
+          ) : null}
+
           <OrderDisputesPanel
             disputes={disputes}
             sellerOrders={order.sellerOrders}
@@ -254,6 +263,7 @@ export default async function OrderConfirmationPage({
                   bookTitle: item.bookTitle,
                   bookCover: item.image,
                   authorNames: item.authorNames,
+                  reasons: item.disputeReasons,
                 }))}
               />
               <OrderCancelButton

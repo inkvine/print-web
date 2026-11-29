@@ -1,6 +1,6 @@
 import { StatusBadge } from "@/components/status-badge";
 import type { OrderDispute, SellerOrder } from "@customer/api";
-import { formatOrderPlacedDate } from "@/lib/customer-order-display";
+import { DISPUTE_REASON_LABELS, formatOrderPlacedDate } from "@/lib/customer-order-display";
 
 type Props = {
   disputes: OrderDispute[];
@@ -40,9 +40,10 @@ export function OrderDisputesPanel({ disputes, sellerOrders }: Props) {
                   </span>
                 ) : null}
               </div>
-              <p className="text-sm text-foreground whitespace-pre-wrap">
-                {dispute.reason}
-              </p>
+              <p className="text-sm font-medium">{DISPUTE_REASON_LABELS[dispute.reason]}</p>
+              {dispute.details ? (
+                <p className="text-sm text-foreground whitespace-pre-wrap">{dispute.details}</p>
+              ) : null}
             </li>
           );
         })}

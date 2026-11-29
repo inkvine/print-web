@@ -35,6 +35,7 @@ import {
 } from "@/lib/api/order";
 import { sellerOrderKeys } from "@/lib/api/query-keys";
 import { usePrivilege } from "@/lib/auth/context";
+import { useConfirm } from "@/components/confirm-dialog-provider";
 import { canUpdateOrderStatus, getSellerPaymentBlockedMessage, getSellerPaymentStatusBadgeLabel, nextOrderStatuses } from "@/lib/order-status";
 import { useUpdateSellerOrderStatus } from "@/lib/hooks/use-update-seller-order-status";
 import type { BaseResponse } from "@/lib/model";
@@ -49,6 +50,61 @@ function formatDate(value: string) {
 function statusLabel(status: string): string {
   const normalized = status.trim().toUpperCase();
   return normalized.charAt(0) + normalized.slice(1).toLowerCase();
+}
+
+const DELIVERY_CONFIRMED_BY = {
+  CUSTOMER: "Confirmed by the customer",
+  SELLER: "Marked by you",
+  SYSTEM: "Settled by support",
+} as const;
+
+/** What happens if the seller doesn't act by the order's deadline. */
+function DeadlineNotice({
+  status,
+  fulfillBy,
+  autoCancelAt,
+  pickup,
+}: {
+  status: string;
+  fulfillBy?: string | null;
+  autoCancelAt?: string | null;
+  pickup: boolean;
+}) {
+  if (!fulfillBy) return null;
+  const due = formatDate(fulfillBy);
+  const late = new Date(fulfillBy) <= new Date();
+  const lines: string[] = [];
+  if (status === "PLACED" || status === "CONFIRMED") {
+    if (!late) {
+      lines.push(
+        pickup
+          ? `Have it ready for pickup by ${due}. If it's late, the customer can cancel for a refund.`
+          : `Ship it by ${due}. If it's late, the customer can cancel for a refund.`,
+      );
+    } else {
+      lines.push(
+        `This order was due by ${due}. ${pickup ? "Mark it ready for pickup" : "Mark it shipped"} as soon as you can; until then the customer can cancel it for a refund.`,
+      );
+      if (autoCancelAt) {
+        lines.push(
+          `If it's still not ${pickup ? "ready" : "shipped"} by ${formatDate(autoCancelAt)}, it's cancelled and the customer refunded.`,
+        );
+      }
+      lines.push(
+        "If the customer already has it, ask them to confirm on their order page so you're paid.",
+      );
+    }
+  } else if (status === "SHIPPED" && late) {
+    lines.push(`Delivery was due by ${due}. The customer can now report it missing.`);
+  }
+  if (lines.length === 0) return null;
+  return (
+    <div className="space-y-1 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100">
+      {lines.map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+    </div>
+  );
 }
 
 function lineTotal(item: SellerOrderDetail["items"][number]): number {
@@ -149,7 +205,14 @@ function ShipmentPanel({
         {shipment.deliveredAt ? (
           <div>
             <dt className="text-muted-foreground">Delivered</dt>
-            <dd>{formatDate(shipment.deliveredAt)}</dd>
+            <dd>
+              {formatDate(shipment.deliveredAt)}
+              {shipment.deliveredConfirmedBy ? (
+                <span className="block text-xs text-muted-foreground">
+                  {DELIVERY_CONFIRMED_BY[shipment.deliveredConfirmedBy]}
+                </span>
+              ) : null}
+            </dd>
           </div>
         ) : null}
       </dl>
@@ -237,6 +300,23 @@ export default function OrderDetailPage() {
 
   const statusMutation = useUpdateSellerOrderStatus();
   const [shipping, setShipping] = useState(false);
+  const confirm = useConfirm();
+
+  async function cancelOrder() {
+    const paid = paymentStatus === "PAID" || paymentStatus === "PARTIALLY_REFUNDED";
+    const confirmed = await confirm({
+      title: "Cancel this order?",
+      description: paid
+        ? "The customer gets their money back and the books go back into your stock. This can't be undone."
+        : "The books go back into your stock. This can't be undone.",
+      confirmLabel: "Cancel order",
+      cancelLabel: "Keep order",
+      destructive: true,
+    });
+    if (confirmed) {
+      statusMutation.mutate({ orderId, status: "CANCELLED" });
+    }
+  }
 
   if (!hasReadOrder) {
     return (
@@ -310,6 +390,13 @@ export default function OrderDetailPage() {
         </p>
       ) : null}
 
+      <DeadlineNotice
+        status={currentStatus}
+        fulfillBy={order.fulfillBy}
+        autoCancelAt={order.autoCancelAt}
+        pickup={fulfillmentType === "PICKUP"}
+      />
+
       {hasUpdateOrder && canUpdateStatus ? (
         <div className="flex flex-wrap items-end gap-3 rounded-lg border p-4">
           <div className="space-y-2">
@@ -321,6 +408,10 @@ export default function OrderDetailPage() {
                 if (value === currentStatus) return;
                 if (value === "SHIPPED") {
                   setShipping(true);
+                  return;
+                }
+                if (value === "CANCELLED") {
+                  void cancelOrder();
                   return;
                 }
                 statusMutation.mutate({

@@ -69,6 +69,10 @@ export type SellerOrderSummary = {
   /** Items plus delivery. */
   totalAmount: number;
   deliveryFeeAmount?: number;
+  /** Ship (or make ready for pickup) by then; after that the customer can cancel for a refund. */
+  fulfillBy?: string | null;
+  /** Set once the seller is told it's late: still not shipped (or ready) by then, it's cancelled and refunded. */
+  autoCancelAt?: string | null;
   itemCount: number;
   previewItems: OrderSummaryItemPreview[];
   sellerId: string;
@@ -88,7 +92,8 @@ export type OrderShipment = {
   trackingReference?: string | null;
   shippedAt?: string | null;
   deliveredAt?: string | null;
-  deliveredConfirmedBy?: string | null;
+  /** Who said it arrived: the customer, the seller, or support settling a dispute. */
+  deliveredConfirmedBy?: "CUSTOMER" | "SELLER" | "SYSTEM" | null;
 };
 
 export type SellerOrderDetail = SellerOrderSummary & {
