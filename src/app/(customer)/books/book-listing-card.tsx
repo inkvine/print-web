@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CatalogWork } from "@customer/api";
 import { firstImage } from "@/lib/cover";
 import { cn } from "@/lib/utils";
+import { BookCoverFallback } from "@/components/books/book-cover-fallback";
 import { catalogWorkLines } from "./catalog-lines";
 import { BookGenreTag } from "./book-genre-tag";
 
@@ -39,9 +40,7 @@ export function BookListingCard({
               className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center px-3 text-center text-sm text-muted-foreground">
-              No cover
-            </div>
+            <BookCoverFallback />
           )}
         </div>
       </Link>

@@ -18,6 +18,7 @@ import {
 } from "@/lib/customer-order-display";
 import { readCustomerOrders } from "@customer/api";
 import { PaginatedResponse } from "@/lib/model";
+import { BookCoverFallback } from "@/components/books/book-cover-fallback";
 
 function OrderItemPreview({ item }: { item: OrderSummaryItemPreview }) {
   return (
@@ -30,9 +31,7 @@ function OrderItemPreview({ item }: { item: OrderSummaryItemPreview }) {
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full items-center justify-center px-1 text-center text-[10px] leading-tight text-muted-foreground">
-            No cover
-          </div>
+          <BookCoverFallback />
         )}
       </div>
       <div className="min-w-0 flex-1 pt-0.5">

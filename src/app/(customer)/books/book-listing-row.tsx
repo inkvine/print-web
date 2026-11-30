@@ -6,6 +6,7 @@ import {
 } from "./book-listing-details";
 import { firstImage } from "@/lib/cover";
 import { cn } from "@/lib/utils";
+import { BookCoverFallback } from "@/components/books/book-cover-fallback";
 import { catalogWorkLines } from "./catalog-lines";
 import { BookGenreTag } from "./book-genre-tag";
 
@@ -48,9 +49,7 @@ export function BookListingRow({
                 className="h-full w-full object-cover"
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center px-2 text-center text-xs text-muted-foreground">
-                No cover
-              </div>
+              <BookCoverFallback />
             )}
           </div>
         </Link>

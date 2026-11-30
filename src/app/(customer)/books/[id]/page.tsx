@@ -11,6 +11,7 @@ import {
 import type { BaseResponse } from "@/lib/model";
 import { catalogWorkLines } from "../catalog-lines";
 import { firstImage } from "@/lib/cover";
+import { BookCoverFallback } from "@/components/books/book-cover-fallback";
 import { BookGenreTag } from "../book-genre-tag";
 import { Marketplace } from "./marketplace";
 
@@ -62,9 +63,7 @@ export default async function WorkDetailPage({
                 className="h-full w-full object-cover"
               />
             ) : (
-              <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                No cover
-              </div>
+              <BookCoverFallback />
             )}
           </div>
 

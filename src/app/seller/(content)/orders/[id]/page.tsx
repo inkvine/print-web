@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/select";
 import { FulfillmentAddressPanel } from "@/components/address/fulfillment-address-panel";
 import { StatusBadge } from "@/components/status-badge";
+import { BookCoverFallback } from "@/components/books/book-cover-fallback";
 import { apiFetch } from "@/lib/api";
 import { formatPrice } from "@/lib/format-price";
 import { describeDeliveryWindow } from "@/lib/api/delivery-zone";
@@ -128,9 +129,7 @@ function OrderLineItem({
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full items-center justify-center px-1 text-center text-[10px] leading-tight text-muted-foreground">
-            No cover
-          </div>
+          <BookCoverFallback />
         )}
       </div>
       <div className="min-w-0 flex-1">
