@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,9 +12,43 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { CreateSellerForm } from "@/components/sellers/seller-create-form";
+import { useConfirm } from "@/components/confirm-dialog-provider";
+import { useAuth } from "@/lib/auth/context";
+import { logout } from "@/lib/auth/logout";
+import { apiErrorToast, apiFetch } from "@/lib/api";
+import { deleteUser } from "@/lib/api/user";
 
 export default function AccountPage() {
+  const confirm = useConfirm();
+  const { session } = useAuth();
   const [isCreating, setIsCreating] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  async function handleDeleteAccount() {
+    if (!session) return;
+
+    const confirmed = await confirm({
+      title: "Delete your account?",
+      description:
+        "This permanently removes your account and profile. Close or hand over any storefront you own before deleting.",
+      confirmLabel: "Delete account",
+      cancelLabel: "Keep account",
+      destructive: true,
+    });
+    if (!confirmed) return;
+
+    setIsDeleting(true);
+    try {
+      const { endpoint, method } = await deleteUser(session.id);
+      await apiFetch(endpoint, { method });
+      toast.success("Your account has been deleted");
+      logout();
+    } catch (error) {
+      apiErrorToast(error, "Could not delete account");
+    } finally {
+      setIsDeleting(false);
+    }
+  }
 
   return (
     <div className="storefront-grain min-h-[70vh]">
@@ -73,6 +108,26 @@ export default function AccountPage() {
               </CardContent>
             </Card>
           )}
+
+          <Card className="border-destructive/30">
+            <CardHeader>
+              <CardTitle>Delete account</CardTitle>
+              <CardDescription>
+                Permanently delete your PRINT account and remove access to your profile.
+                Store owners must close or hand over their storefront first.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button
+                type="button"
+                variant="destructive"
+                disabled={isDeleting || !session}
+                onClick={() => void handleDeleteAccount()}
+              >
+                {isDeleting ? "Deleting…" : "Delete account"}
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

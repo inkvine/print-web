@@ -53,5 +53,5 @@ export async function updateUser(
 }
 
 export async function deleteUser(id: string) {
-  return { endpoint: `/users/${id}`, method: "DELETE" };
+  return { endpoint: `/users/${id}`, method: "DELETE" as const };
 }
