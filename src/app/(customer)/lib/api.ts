@@ -192,6 +192,8 @@ export type SellerOrder = {
   /** Paid for and not yet delivered or collected (whatever the seller recorded), or marked
    *  delivered by the seller and not yet confirmed. */
   canConfirmDelivery?: boolean;
+  /** PENDING until Flutterwave accepts the refund, then SENT; the bank takes days longer. */
+  refundStatus?: "PENDING" | "SENT" | null;
   createdAt: string;
   updatedAt: string;
 };

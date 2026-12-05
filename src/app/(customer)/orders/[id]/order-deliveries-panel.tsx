@@ -120,7 +120,13 @@ function DeliveryProgress({ sellerOrder, pickup }: { sellerOrder: SellerOrder; p
       }
       break;
     case "CANCELLED":
-      lines.push("Cancelled.");
+      if (sellerOrder.refundStatus === "SENT") {
+        lines.push("Cancelled and refunded. It can take a few days to reach your account.");
+      } else if (sellerOrder.refundStatus === "PENDING") {
+        lines.push("Cancelled. Your refund is being processed.");
+      } else {
+        lines.push("Cancelled.");
+      }
       break;
   }
 
