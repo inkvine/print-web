@@ -7,6 +7,9 @@ legal_entities:
   ui:
     - /seller/account
   copy: Legal profile
+  notes: >
+    A merchant is a legal entity that runs stores. The legal entity itself says
+    nothing about the role; "merchant" is prose only.
 
   privileges:
     READ_STORE:

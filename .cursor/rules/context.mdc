@@ -7,7 +7,14 @@ mdc_client_context_switching:
 
   concepts:
     context:
-      enum: [CUSTOMER, SELLER]
+      enum: [CUSTOMER, SELLER, PLATFORM]
+
+    sections:
+      notes: >
+        The customer, seller and admin sections each sign in on their own host
+        with their own session; one account can be signed in to several at once.
+        Nothing switches between sections. The only switch is between stores
+        inside the seller section (api_contracts.switch_store).
 
     authority_source:
       type: access_token
@@ -30,10 +37,22 @@ mdc_client_context_switching:
         - privilege_derivation_on_client
 
   api_contracts:
-    switch_to_seller:
-      endpoint: POST /auth/context/seller/{sellerId}
+    # Sections don't switch into each other: each signs in on its own host with its
+    # own session (auth.mdc, AUTHORIZATION.md). Inside the seller section a session
+    # moves between the person's stores.
+    seller_sign_in:
+      endpoints:
+        - POST /seller/auth/login    # one store: token; several: stores + selection_ticket
+        - POST /seller/auth/select   # selection_ticket + store_id
+      output:
+        type: access_token
+        context: SELLER
+
+    switch_store:
+      endpoint: POST /seller/auth/switch/{store_id}
       input_token:
-        allowed_contexts: [CUSTOMER, SELLER]
+        allowed_contexts: [SELLER]
+        refused: onboarding-grant sessions (403, they stay in their store)
       output:
         type: access_token
         context: SELLER
@@ -42,61 +61,47 @@ mdc_client_context_switching:
         - resolve_role
         - materialize_privileges
         - issue_new_token
-
-    switch_to_customer:
-      endpoint: POST /auth/context/customer
-      input_token:
-        allowed_contexts: [SELLER]
-      output:
-        type: access_token
-        context: CUSTOMER
-      backend_responsibilities:
-        - issue_customer_token
+        - revoke_previous_token
+      web: switchStore() in lib/auth/seller-session.ts → POST /api/auth/switch-store, then a full page load
 
   client_algorithm:
+    # Switching stores, as print-web does it (switchStore in lib/auth/seller-session.ts).
     steps:
       - id: CS-STEP-1
-        action: pause_network_requests
+        action: call_switch_store
+        notes: POST /api/auth/switch-store, which calls POST /seller/auth/switch/{store_id}
 
       - id: CS-STEP-2
-        action: call_context_switch_endpoint
-
-      - id: CS-STEP-3
         action: replace_access_token
+        notes: the server sets the new session cookie; the API revokes the old token
         rules:
           - discard_previous_token
           - prohibit_token_merge
 
-      - id: CS-STEP-4
-        action: clear_client_caches
-        required:
+      - id: CS-STEP-3
+        action: full_page_load_to_section_home
+        clears:
           - api_cache
           - derived_state
-          - seller_scoped_state
-
-      - id: CS-STEP-5
-        action: resume_network_requests
-
-      - id: CS-STEP-6
-        action: redirect_to_context_root
+          - store_scoped_state
 
   cache_rules:
     - id: MDC-CS-CACHE-1
       type: requirement
       require:
-        - clear_all_caches_on_context_switch
+        - clear_all_caches_on_store_switch
 
     - id: MDC-CS-CACHE-2
       type: prohibition
       forbid:
         - reusing_cached_privileges
-        - persisting_seller_state_across_contexts
+        - persisting_store_state_across_stores
 
   routing_rules:
     - id: MDC-CS-ROUTE-1
       type: requirement
       require:
-        - redirect_after_context_switch
+        - redirect_after_store_switch
 
     - id: MDC-CS-ROUTE-2
       type: invariant
@@ -108,11 +113,11 @@ mdc_client_context_switching:
         - deep_linking_across_contexts
 
   error_handling:
-    forbidden_responses:
-      - status: 403
-        action: force_logout
+    responses:
       - status: 401
-        action: force_logout
+        action: force_logout   # this section only
+      - status: 403
+        action: stay_in_context   # shown as a dismissible access banner
 
     network_failure:
       action: force_reauthentication
@@ -139,8 +144,8 @@ mdc_client_context_switching:
 
   tests:
     must_pass:
-      - customer_to_seller_token_replacement
-      - seller_a_to_seller_b_token_replacement
+      - sections_keep_separate_sessions
+      - store_a_to_store_b_token_replacement
       - cache_invalidated_on_switch
       - ui_rehydrated_from_token
       - route_guard_re_evaluated

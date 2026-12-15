@@ -18,7 +18,7 @@ The implementation follows the PRINT Authorization & Context Model which enforce
 - **Token Types**: `CustomerToken` and `SellerToken` with proper structure
 - **Required Fields**: `iss`, `aud`, `sub`, `iat`, `exp`, `jti`, `ctx`
 - **Validation**: `decodeToken()` validates token structure and expiration
-- **Utilities**: `hasPrivilege()`, `isOwner()`, `getSellerId()` for SELLER context
+- **Utilities**: `hasPrivilege()`, `isOwner()`, `getStoreId()` for SELLER context
 
 ### Context Management (`src/lib/auth/context.tsx`)
 
@@ -29,13 +29,13 @@ The implementation follows the PRINT Authorization & Context Model which enforce
   - `useAuth()`: Access current auth state
   - `usePrivilege(privilege)`: Check if user has privilege (SELLER only)
   - `useIsOwner()`: Check if user is owner (SELLER only)
-  - `useSellerId()`: Get current seller ID (SELLER only)
+  - `useStoreId()`: Get the current store ID (SELLER only)
 
 #### Session refresh vs force logout
 
 | Situation | Client action |
 |-----------|---------------|
-| Server route **replaced** the auth cookie with a new valid JWT (login, signup, context switch, create/delete seller) | Call `refreshSession()` so React state matches the cookie via `GET /api/auth/me` |
+| Server route **replaced** the auth cookie with a new valid JWT (login, signup, store switch, create/delete store) | Call `refreshSession()` so React state matches the cookie via `GET /api/auth/me` |
 | API returns **401** (revoked/expired token) | `apiFetch` calls `forceLogout()` — clear cookie, clear React state, redirect to login (MDC-CS) |
 
 The JWT lives in an HttpOnly cookie; client code never reads it directly. `refreshSession()` is the bridge after cookie-changing routes. Do **not** call `refreshSession()` after revocation — the next API call gets 401 and triggers logout.
@@ -96,7 +96,7 @@ See `src/lib/auth/README.md` for detailed documentation.
 
 - **create_customer_token()**: Creates CUSTOMER context token
 - **create_seller_token()**: Creates SELLER context token with:
-  - Seller ID
+  - Store ID
   - Role information
   - Materialized privileges
   - Owner flag
@@ -119,22 +119,22 @@ See `src/lib/auth/README.md` for detailed documentation.
 
 ### Token Rules (MDC-TOKEN-*)
 
-- ✅ **MDC-TOKEN-C-1**: Customer tokens don't have seller, privileges, role
-- ✅ **MDC-TOKEN-B-1**: Seller tokens have required seller fields
+- ✅ **MDC-TOKEN-C-1**: Customer tokens don't have store, privileges, role
+- ✅ **MDC-TOKEN-B-1**: Seller tokens have required store fields
 - ✅ **MDC-TOKEN-B-2**: Privileges are materialized in token
 
 ### Context Rules (MDC-CONTEXT-*)
 
 - ✅ **MDC-CONTEXT-1**: Single execution context enforced
 - ✅ **MDC-CONTEXT-2**: No mixed context execution
-- ✅ **MDC-CONTEXT-3**: Token reissue on context switch
+- ✅ **MDC-CONTEXT-3**: Token reissue on store switch
 
 ## Status
 
 All of the following are in place:
 
-1. **Seller context** — seller selection and SELLER token issuance via `POST /auth/context/seller/{sellerId}`
-2. **Context switching** — `useSwitchContext` and the context switcher UI, with cache clearing and redirect to the context root
+1. **Seller context** — the seller section signs in on its own host (`POST /seller/auth/login`, then `/seller/auth/select` for someone on several stores) and gets a SELLER token for one store
+2. **Store switching** — `switchStore` (`src/lib/auth/seller-session.ts`) posts to `/api/auth/switch-store`, which calls `POST /seller/auth/switch/{store_id}` and swaps the cookie, then a full page load clears cached data. Sections never switch into each other; each has its own sign-in
 3. **Privilege management** — wired to the backend role/privilege system; privileges are materialized into the token
 4. **Token validation** — backend middleware validates token structure with no database lookups
 5. **Route protection** — every protected route is covered by route config plus middleware enforcement

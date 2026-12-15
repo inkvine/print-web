@@ -6,7 +6,7 @@ alwaysApply: true
       name: AUTHOR
       scope: GLOBAL
       ownership: PLATFORM
-      seller_scoping: forbidden
+      store_scoping: forbidden
       notes: >
         Authors live on the work document as [{id, name}].
         Platform links them with PATCH /works/{id} author_ids.
@@ -32,7 +32,6 @@ alwaysApply: true
       - birth_date
       - death_date
       - status: [CANONICAL, PROVISIONAL, MERGED, DEPRECATED]
-          - created_by_seller_id    #nullable
           - created_at
           - updated_at
         notes: >
@@ -43,22 +42,6 @@ alwaysApply: true
           onix, or curated, and may be empty. name_source describes the
           filing name, not a variant.
 
-      AUTHOR_REQUEST:
-        fields:
-          - id
-          - seller_id
-          - request_type: [UPDATE, MERGE]
-          - author_id: nullable   # required for UPDATE, MERGE
-          - target_author_id: nullable   # used for MERGE (from → to)
-          - requested_name
-          - requested_changes     # json diff for UPDATE
-          - reason                # required human explanation
-          - source
-          - status: [pending, approved, rejected]
-          - created_by
-          - reviewed_by
-          - reviewed_at
-
       AUTHOR_MERGE:
         purpose: track_duplicate_resolution
         fields:
@@ -67,105 +50,58 @@ alwaysApply: true
           - merged_by
           - merged_at
 
-    author_request_rules:
-      CREATE:
-        require:
-          - requested_name
-          - reason
-        forbid:
-          - author_id
-          - target_author_id
-
-      UPDATE:
-        require:
-          - author_id
-          - requested_changes
-          - reason
-
-      MERGE:
-        require:
-          - author_id          # source
-          - target_author_id   # destination
-          - reason
-
+    sources:
+      staff: POST /authors creates a CANONICAL author
+      import: Open Library imports arrive PROVISIONAL; staff promote them
+      sellers: >
+        Never create authors. A new book carries each author as a picked id or a
+        name written as on the book (seller/(content)/inventory new-book-authors.tsx).
+        Written names stay on the work as refs with no id until staff resolve them
+        on /admin/authors/unresolved.
 
     endpoints:
-
-      # -------- CUSTOMER --------
       GET /authors:
-        context: CUSTOMER
-        action: READ_PUBLIC_AUTHOR
-        enforce:
-          - author_status_active_only
+        context: any (public)
+        notes: search, used by the seller section's author picker
 
       GET /authors/{id}:
-        context: CUSTOMER
-        action: READ_PUBLIC_AUTHOR
-        enforce:
-          - author_status_active_only
+        context: any signed in
 
-      # -------- SELLER --------
-      GET /authors:
-        context: SELLER
-        privilege: READ_AUTHOR
-        enforce:
-          - author_status_active_only
-
-      POST /author-requests:
-        context: SELLER
-        privilege: CREATE_AUTHOR_REQUEST
-        enforce:
-          - seller_id_match
-
-      GET /author-requests:
-        context: SELLER
-        privilege: READ_AUTHOR_REQUEST
-        enforce:
-          - seller_id_match
-          - requester_or_seller_scope
-
-      # -------- PLATFORM --------
-      GET /admin/authors:
+      POST /authors:
         context: PLATFORM
-        privilege: AUTHOR_READ
+        privilege: MANAGE_BOOKS
 
-      POST /admin/authors:
+      PATCH /authors/{id}:
         context: PLATFORM
-        privilege: AUTHOR_CREATE
+        privilege: MANAGE_BOOKS
 
-      PUT /admin/authors/{id}:
+      GET /authors/unresolved:
         context: PLATFORM
-        privilege: AUTHOR_UPDATE
+        privilege: MANAGE_BOOKS
+        notes: written names grouped by normalized spelling
 
-      POST /admin/authors/{id}/merge:
+      POST /authors/unresolved/resolve:
         context: PLATFORM
-        privilege: AUTHOR_MERGE
-        enforce:
+        privilege: MANAGE_BOOKS
+        notes: links every ref spelt one of names to author_id
+
+      POST /authors/{id}/promote, POST /authors/{id}/deprecate:
+        context: PLATFORM
+        privilege: MANAGE_BOOKS
+
+      POST /authors/merge:
+        context: PLATFORM
+        privilege: MANAGE_BOOKS
+        notes: answers 501 until the merge view exists
+        when_built:
           - target_author_exists
           - source_author_exists
           - update_author_refs_on_works
           - mark_source_as_merged
 
-      GET /admin/author-requests:
-        context: PLATFORM
-        privilege: AUTHOR_REQUEST_READ
-
-      POST /admin/author-requests/{id}/approve:
-        context: PLATFORM
-        privilege: AUTHOR_REQUEST_APPROVE
-        enforce:
-          - create_author_from_request
-          - mark_request_approved
-
-      POST /admin/author-requests/{id}/reject:
-        context: PLATFORM
-        privilege: AUTHOR_REQUEST_REJECT
-        enforce:
-          - mark_request_rejected
-
     invariants:
       - id: MDC-BE-AUTHOR-1
-        assertion: authors_have_no_seller_id
+        assertion: authors_have_no_store_id
 
       - id: MDC-BE-AUTHOR-2
         assertion: sellers_cannot_mutate_authors
@@ -180,6 +116,7 @@ alwaysApply: true
         assertion: all_merges_are_audited
 
     prohibited_patterns:
+      - seller_creating_author
       - seller_updating_author
       - deleting_author_without_merge
       - customer_creating_author

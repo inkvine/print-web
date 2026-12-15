@@ -2,8 +2,8 @@
 
 Next.js frontend for **Print**, a marketplace platform for pre-owned books. The app serves three surfaces from one codebase:
 
-- **Customer** — browse books and authors, manage account, create a storefront
-- **Seller** — manage catalogue, inventory, users, roles, and storefront settings (seller context)
+- **Customer** — browse books and authors, manage account, open a store
+- **Seller** — manage catalogue, inventory, users, roles, and store settings (seller context)
 - **Platform admin** — invite-only administration of users, books, authors, genres, and platform access
 
 Companion API: [print](https://github.com/print-preowned/print) (FastAPI).
@@ -11,7 +11,7 @@ Companion API: [print](https://github.com/print-preowned/print) (FastAPI).
 ## Features
 
 - **HttpOnly cookie auth** — JWT stored in an HttpOnly cookie; the browser never holds the raw token
-- **Next.js API routes** — login, register, logout, session, context switch, and a backend proxy at `/api/proxy`
+- **Next.js API routes** — login, register, logout, session, store selection and switching, and a backend proxy at `/api/proxy`
 - **Multi-context routing** — middleware enforces `CUSTOMER`, `SELLER`, and `PLATFORM` contexts per route
 - **Privilege-aware guards** — route config and middleware check materialized token privileges
 - **Shared catalog UI** — book forms, author/genre linking, and S3 cover upload used by admin and seller flows
@@ -33,7 +33,7 @@ Companion API: [print](https://github.com/print-preowned/print) (FastAPI).
 src/
   app/
     (auth)/           # Customer login, register, password flows
-    (customer)/       # Public storefront and account
+    (customer)/       # Customer section: browsing, cart, orders and account
     seller/           # Seller workspace, served at the root of the seller host
     admin/            # Platform admin, served at the root of the admin host
     api/
@@ -110,8 +110,8 @@ npm run dev
 
 | Section | URL |
 | --- | --- |
-| Storefront | http://localhost:3000 |
-| Storefront login | http://localhost:3000/login |
+| Customer section | http://localhost:3000 |
+| Customer login | http://localhost:3000/login |
 | Seller login | http://seller.localhost:3000/login |
 | Admin login | http://admin.localhost:3000/login |
 
@@ -124,7 +124,7 @@ npm start
 
 ## Auth model
 
-The app has three sections: the storefront, the seller portal and admin. Each has its own host, its own sign-in, its own HttpOnly session cookie and its own token audience. One account can be signed in to all three at once, and signing out of one leaves the others alone. There is no switching between sections inside the app; links between them are full page loads.
+The app has three sections: the customer section, the seller section and admin. Each has its own host, its own sign-in, its own HttpOnly session cookie and its own token audience. One account can be signed in to all three at once, and signing out of one leaves the others alone. There is no switching between sections inside the app; links between them are full page loads.
 
 1. Middleware works out the section from the host, sets the `x-print-section` request header, and checks the page against that section's route table in `src/lib/auth/routes.ts`. URLs carry no section prefix: `seller.<domain>/orders` is served from `src/app/seller/`, and `/seller/...` or `/admin/...` paths get a 404 on every host.
 2. Each section signs in through `/api/auth/login`, which calls that section's API login and sets that section's cookie. A seller on several stores picks one; the API's single-use ticket waits in an HttpOnly cookie for `/api/auth/select-store`.
@@ -139,7 +139,7 @@ See `src/lib/sections.ts` for section names, hosts and paths, and `AUTHORIZATION
 - **Browser:** `apiFetch` → `/api/proxy/{backend-path}` (cookie attached automatically)
 - **Server components / SSR:** `backendFetch` in `lib/api/server.ts` calls the API directly with the token from the request cookie
 
-Domain helpers live under `src/lib/api/` (`book.ts`, `author.ts`, `seller.ts`, `seller-inventory.ts`, etc.).
+Domain helpers live under `src/lib/api/` (`book.ts`, `author.ts`, `store.ts`, `store-team.ts`, etc.).
 
 ## Scripts
 

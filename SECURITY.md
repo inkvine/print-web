@@ -90,7 +90,7 @@ async def delete(id: str, request: Request):
         raise HTTPException(403, "Insufficient privileges")
     
     # Check ownership (if required)
-    if not decoded.seller.is_owner:
+    if not decoded.store.is_owner:
         raise HTTPException(403, "Owner only action")
     
     # Proceed with deletion
@@ -118,7 +118,7 @@ Following MDC-BE-2: `privilege_based_authorization` and `fail_closed`
 3. **Check context** (CUSTOMER vs SELLER)
 4. **Check privileges** (e.g., `DELETE_BOOK` in token)
 5. **Check ownership** (if `owner_only: true`)
-6. **Check seller scope** (entity belongs to seller)
+6. **Check store scope** (entity belongs to the store)
 7. **Reject if any check fails** (fail-closed)
 
 ## Recommendations
@@ -138,7 +138,7 @@ Following MDC-BE-2: `privilege_based_authorization` and `fail_closed`
    - Create authorization middleware/decorator
    - Check privileges from token
    - Check ownership when required
-   - Enforce seller scope
+   - Enforce store scope
 
 ### Example: Proper Client Code
 

@@ -8,7 +8,7 @@ mdc:
 
 entities:
   context:
-    enum: [CUSTOMER, SELLER]
+    enum: [CUSTOMER, SELLER, PLATFORM]
 
   token:
     required_base_fields: [iss, aud, sub, iat, exp, jti, ctx]
@@ -21,10 +21,11 @@ rules:
       assertion: single_global_identity
 
     - id: MDC-IDENTITY-2
-      type: prohibition
+      type: requirement
+      require:
+        - each_section_signs_in_on_its_own_host
       forbid:
-        - separate_seller_login
-        - separate_customer_login
+        - switching_sections_inside_one_session
 
   context:
     - id: MDC-CONTEXT-1
@@ -40,14 +41,14 @@ rules:
     - id: MDC-CONTEXT-3
       type: requirement
       require:
-        - token_reissue_on_context_switch
+        - token_reissue_on_store_switch
 
   token:
     customer:
       - id: MDC-TOKEN-C-1
         type: prohibition
         forbid_fields:
-          - seller
+          - store
           - privileges
           - role
 
@@ -56,8 +57,8 @@ rules:
         type: requirement
         require_fields:
           - privileges
-          - seller.id
-          - seller.is_owner
+          - store.id
+          - store.is_owner
 
       - id: MDC-TOKEN-B-2
         type: invariant
@@ -70,12 +71,12 @@ rules:
 
     - id: MDC-OWNER-2
       type: invariant
-      assertion: single_owner_per_seller
+      assertion: single_owner_per_store
 
     - id: MDC-OWNER-3
       type: requirement
       require_flag:
-        field: seller.is_owner
+        field: store.is_owner
         for_actions:
           - DELETE_STORE
           - TRANSFER_OWNERSHIP

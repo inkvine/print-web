@@ -16,8 +16,8 @@ addresses:
       - id: MDC-FE-ADDRESS-2
         assertion: delivery_phone_is_distinct_from_account_phone
 
-  seller_locations:
-    api: /seller-addresses
+  store_locations:
+    api: /store-addresses
     context: SELLER
     ui:
       - /seller/account
@@ -34,10 +34,10 @@ addresses:
         assertion: store_locations_require_seller_context
 
       - id: MDC-FE-ADDRESS-4
-        assertion: location_mutations_require_update_seller
+        assertion: location_mutations_require_update_store
 
       - id: MDC-FE-ADDRESS-6
-        assertion: at_most_one_pickup_location_per_seller
+        assertion: at_most_one_pickup_location_per_store
 
   checkout:
     ui:
@@ -47,10 +47,10 @@ addresses:
       - shipping_address_id when DELIVERY
       - pickup_location_id when PICKUP
     pickup_read:
-      - GET /sellers/{sellerId}/pickup-location
+      - GET /stores/{storeId}/pickup-location
     notes: >
-      Mixed-seller carts are allowed. One fulfillment for the whole order.
-      Store pickup is single-seller only; multi-seller carts must be delivery.
+      Mixed-store carts are allowed. One fulfillment for the whole order.
+      Store pickup is single-store only; multi-store carts must be delivery.
       Pickup columns stay so a future shared hub can reuse them.
     invariants:
       - id: MDC-FE-ADDRESS-5

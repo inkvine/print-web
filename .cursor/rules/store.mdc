@@ -1,0 +1,85 @@
+---
+alwaysApply: true
+---
+stores:
+  api: /stores
+  context: SELLER
+  ui:
+    - /seller
+    - /seller/accounts
+    - /seller/inventory
+  copy:
+    customer: Storefront / Store Name
+    seller_workspace: Accounts
+
+  vocabulary:
+    legal_entity: >
+      A verified person or company (NIN/CAC, registry name, payout accounts),
+      whatever they do on the platform. Code name legal_entity.
+    merchant: >
+      A legal entity that runs stores: the party in the merchant agreement.
+      Prose and legal documents only; no code name.
+    store: A storefront. One merchant can run several. Code name store.
+    seller: >
+      The seller side, as in customer, seller, platform: the SELLER context, the
+      seller section, who delivers and who is paid. Never a stored record.
+
+  naming:
+    store_prefix:
+      scope: anything about a store, in the seller section and on the public store page
+      require: files, components, types and endpoints lead with Store / store
+      forbid_in_file_names: [storefront, business]
+      exception: storefront.css (styling)
+    seller_prefix:
+      scope: the seller section itself
+      examples:
+        - src/app/seller/**
+        - seller-session.ts, seller-select.ts
+        - SellerLayout, SellerToken, hasSeller
+    admin_prefix:
+      scope: platform_only
+      forbid: admin in seller component or folder names
+    public_name:
+      audience: customer_ui_text
+      use: [Storefront, Store Name]
+    code_name:
+      use: store
+      applies_to: [types, api paths, json fields, files]
+      examples:
+        - /stores/{id}
+        - StoreInventory
+        - storeId
+        - store-form.tsx
+    customer_store_url: /stores/{id}
+    public_reads:
+      - GET /stores/{id}/public
+      - GET /stores/{id}/works
+    works:
+      notes: >
+        Grid is works this store offers, not one card per offer.
+        Card opens the work with this store’s offers selected.
+
+  privileges:
+    READ_STORE:
+      context: SELLER
+    UPDATE_STORE:
+      context: SELLER
+    DELETE_STORE:
+      context: SELLER
+      owner_only: true
+
+  invariants:
+    - id: MDC-FE-STORE-1
+      assertion: seller_ui_requires_seller_context
+
+    - id: MDC-FE-STORE-2
+      assertion: customer_store_url_is_store_id
+
+    - id: MDC-FE-STORE-3
+      assertion: one_membership_auto_switches
+
+    - id: MDC-FE-STORE-4
+      assertion: multiple_memberships_require_store_picker
+
+    - id: MDC-FE-STORE-5
+      assertion: store_code_names_never_use_storefront_or_business

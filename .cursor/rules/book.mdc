@@ -12,7 +12,7 @@ modules:
       SELLER:
         allowed:
           - READ_BOOK
-        notes: Seller catalog search uses GET /works; publication lookup uses GET /publications; offers use SELLER_INVENTORY
+        notes: Seller catalog search uses GET /works; publication lookup uses GET /publications; offers use STORE_INVENTORY
       PLATFORM:
         allowed:
           - CREATE_BOOK

@@ -1,7 +1,7 @@
 ---
 alwaysApply: true
 ---
-  seller_inventory:
+  store_inventory:
     visibility:
       SELLER:
         allowed:
@@ -11,9 +11,9 @@ alwaysApply: true
           - DELETE_STORE_INVENTORY
 
     notes: >
-      Seller workspace copy uses Inventory. The sellable unit is a seller_inventory
+      Seller workspace copy uses Inventory. The sellable unit is a store_inventory
       offer. Variant SKUs are retired.
 
     invariants:
       - id: MDC-INVENTORY-1
-        assertion: offers_are_seller_scoped
+        assertion: offers_are_store_scoped
