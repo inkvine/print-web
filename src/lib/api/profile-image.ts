@@ -43,9 +43,9 @@ export function uploadUserAvatar(file: File, userId: string): Promise<string> {
   );
 }
 
-export function uploadSellerLogo(file: File, sellerId: string): Promise<string> {
+export function uploadStoreLogo(file: File, storeId: string): Promise<string> {
   return uploadToProfileAsset(
     file,
-    `/sellers/${encodeURIComponent(sellerId)}/logo-upload-url`,
+    `/stores/${encodeURIComponent(storeId)}/logo-upload-url`,
   );
 }

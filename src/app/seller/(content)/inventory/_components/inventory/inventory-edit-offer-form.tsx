@@ -5,20 +5,20 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useApiMutation } from "@/lib/hooks/useApiMutation";
 import { apiErrorToast } from "@/lib/api";
-import { sellerInventoryKeys } from "@/lib/api/query-keys";
-import { listingStatusDescription } from "@/lib/seller-book-listing-status";
+import { storeInventoryKeys } from "@/lib/api/query-keys";
+import { listingStatusDescription } from "@/lib/store-book-listing-status";
 import {
   describeMissing,
-  updateSellerInventory,
-  type SellerInventory,
-  type SellerInventoryUpdatePayload,
+  updateStoreInventory,
+  type StoreInventory,
+  type StoreInventoryUpdatePayload,
 } from "@/app/seller/lib/api/inventory";
 import { useOnboardingGrantId } from "@/lib/auth/context";
 import { useOfferPhotos } from "./offer-photos";
 import { InventoryOfferFields, type InventoryOfferValues } from "./inventory-offer-fields";
 
 type Props = {
-  offer: SellerInventory;
+  offer: StoreInventory;
   onSuccess?: () => void;
 };
 
@@ -49,7 +49,7 @@ export function InventoryEditOfferForm({ offer, onSuccess }: Props) {
     const images = await photos.resolve();
     if (!images) return;
     const price = values.price.trim();
-    const payload: SellerInventoryUpdatePayload = {
+    const payload: StoreInventoryUpdatePayload = {
       ...(price ? { price } : {}),
       stock: Number(values.stock),
       ...(values.condition.trim() ? { condition: values.condition.trim() } : {}),
@@ -58,10 +58,10 @@ export function InventoryEditOfferForm({ offer, onSuccess }: Props) {
       images,
       ...(publish ? { status: "ACTIVE" as const } : {}),
     };
-    mutation.mutate(updateSellerInventory(offer.id, payload), {
+    mutation.mutate(updateStoreInventory(offer.id, payload), {
       onSuccess: () => {
         toast.success(publish ? "Offer is live" : "Offer updated");
-        void queryClient.invalidateQueries({ queryKey: sellerInventoryKeys.all });
+        void queryClient.invalidateQueries({ queryKey: storeInventoryKeys.all });
         onSuccess?.();
       },
     });

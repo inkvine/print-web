@@ -1,9 +1,9 @@
-import { SellerAccountsTable } from "./seller-accounts-table";
+import { StoreAccountsTable } from "./store-accounts-table";
 
-export default function SellerAccountsPage() {
+export default function StoreAccountsPage() {
   return (
     <div className="space-y-2">
-      <SellerAccountsTable />
+      <StoreAccountsTable />
     </div>
   );
 }

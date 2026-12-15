@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Store } from "lucide-react";
+import { Store as StoreIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,12 +15,12 @@ import {
 } from "@/components/ui/select";
 import z from "zod";
 import { ProfileImageUpload } from "@/components/profile-image-upload";
-import { Seller, createSeller, updateSeller } from "@/lib/api/seller";
-import { uploadSellerLogo } from "@/lib/api/profile-image";
+import { Store, createStore, updateStore } from "@/lib/api/store";
+import { uploadStoreLogo } from "@/lib/api/profile-image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useApiMutation } from "@/lib/hooks/useApiMutation";
-import { useAuth, useSellerId } from "@/lib/auth/context";
+import { useAuth, useStoreId } from "@/lib/auth/context";
 import { apiErrorToast } from "@/lib/api";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -38,8 +38,8 @@ const editSchema = schema.extend({
 type CreateFormValues = z.infer<typeof schema>;
 type EditFormValues = z.infer<typeof editSchema>;
 
-type SellerFormProps = {
-  seller?: Seller;
+type StoreFormProps = {
+  store?: Store;
   onCancel?: () => void;
   onSuccess?: () => void;
 };
@@ -48,17 +48,17 @@ function defaultStatus(status: string): "ACTIVE" | "INACTIVE" {
   return status === "ACTIVE" || status === "INACTIVE" ? status : "ACTIVE";
 }
 
-export function SellerForm({
-  seller,
+export function StoreForm({
+  store,
   onCancel,
   onSuccess,
-}: SellerFormProps) {
+}: StoreFormProps) {
   const router = useRouter();
   const { refreshSession } = useAuth();
-  const isEdit = !!seller;
+  const isEdit = !!store;
   // Logo uploads are scoped to the session's storefront; others are switched to first.
-  const currentSellerId = useSellerId();
-  const canEditLogo = isEdit && seller.id === currentSellerId;
+  const currentStoreId = useStoreId();
+  const canEditLogo = isEdit && store.id === currentStoreId;
   const [isLogoUploading, setIsLogoUploading] = useState(false);
 
   const {
@@ -71,10 +71,10 @@ export function SellerForm({
     resolver: zodResolver(isEdit ? editSchema : schema),
     defaultValues: isEdit
       ? {
-          name: seller.name,
-          description: seller.description ?? "",
-          logo: seller.logo ?? "",
-          status: defaultStatus(seller.status),
+          name: store.name,
+          description: store.description ?? "",
+          logo: store.logo ?? "",
+          status: defaultStatus(store.status),
         }
       : {
           name: "",
@@ -104,7 +104,7 @@ export function SellerForm({
     if (isEdit) {
       const data = values as EditFormValues;
       saveMutation.mutate(
-        updateSeller(seller.id, {
+        updateStore(store.id, {
           name: data.name,
           description: data.description || null,
           logo: data.logo || null,
@@ -116,7 +116,7 @@ export function SellerForm({
 
     const data = values as CreateFormValues;
     saveMutation.mutate(
-      createSeller({
+      createStore({
         name: data.name,
         description: data.description || null,
         logo: data.logo || null,
@@ -161,9 +161,9 @@ export function SellerForm({
             id="logo"
             label="Logo"
             shape="square"
-            placeholderIcon={Store}
-            entityId={seller.id}
-            onUpload={uploadSellerLogo}
+            placeholderIcon={StoreIcon}
+            entityId={store.id}
+            onUpload={uploadStoreLogo}
             value={logo}
             onChange={(url) => setValue("logo", url, { shouldDirty: true })}
             onUploadingChange={setIsLogoUploading}

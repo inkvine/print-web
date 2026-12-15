@@ -11,7 +11,7 @@ import { MAX_OFFER_PHOTOS, uploadOfferPhotoToStaging } from "@/app/seller/lib/ap
 
 const UPLOADABLE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
-/** Photos of the seller's own copy, uploaded when the offer is saved. */
+/** Photos of the store's own copy, uploaded when the offer is saved. */
 export function useOfferPhotos(initial: string[] = []) {
   const photos = useImageUpload({
     initialPreviews: initial,

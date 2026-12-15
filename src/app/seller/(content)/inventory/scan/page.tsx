@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/select";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth/context";
-import { scanStationKeys, sellerInventoryKeys } from "@/lib/api/query-keys";
+import { scanStationKeys, storeInventoryKeys } from "@/lib/api/query-keys";
 import { useApiMutation } from "@/lib/hooks/useApiMutation";
 import { cn } from "@/lib/utils";
 import { INVENTORY_CONDITION_VALUES } from "@/app/seller/lib/inventory-condition";
@@ -269,7 +269,7 @@ export default function ScanBatchPage() {
               ? `${drafts} saved as draft${drafts === 1 ? "" : "s"} — price them in Inventory to publish.`
               : undefined,
         });
-        void queryClient.invalidateQueries({ queryKey: sellerInventoryKeys.all });
+        void queryClient.invalidateQueries({ queryKey: storeInventoryKeys.all });
       }
       if (failed.length > 0) {
         toast.error(`${failed.length} couldn't be added — see the highlighted rows`);

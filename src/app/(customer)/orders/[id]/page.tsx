@@ -64,9 +64,9 @@ function OrderLineItem({
             {item.authorNames.join(", ")}
           </p>
         ) : null}
-        {item.sellerName ? (
+        {item.storeName ? (
           <p className="mt-1 text-xs text-muted-foreground">
-            Sold by {item.sellerName}
+            Sold by {item.storeName}
           </p>
         ) : null}
         <p className="mt-1 text-sm text-muted-foreground">
@@ -86,8 +86,8 @@ function OrderSummaryPanel({ order }: { order: OrderDetail }) {
     (sum, item) => sum + lineTotal(item),
     0,
   );
-  const deliveryFee = (order.sellerOrders ?? []).reduce(
-    (sum, sellerOrder) => sum + Number(sellerOrder.deliveryFeeAmount ?? 0),
+  const deliveryFee = (order.storeOrders ?? []).reduce(
+    (sum, storeOrder) => sum + Number(storeOrder.deliveryFeeAmount ?? 0),
     0,
   );
   const statusCopy = getCustomerOrderStatusCopy(order.status);
@@ -224,13 +224,13 @@ export default async function OrderConfirmationPage({
             <OrderDeliveriesPanel
               orderId={order.id}
               fulfillmentType={order.fulfillmentAddress?.fulfillmentType ?? "DELIVERY"}
-              sellerOrders={order.sellerOrders ?? []}
+              storeOrders={order.storeOrders ?? []}
             />
           ) : null}
 
           <OrderDisputesPanel
             disputes={disputes}
-            sellerOrders={order.sellerOrders}
+            storeOrders={order.storeOrders}
           />
 
           {order.items.length > 0 ? (

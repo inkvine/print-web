@@ -9,24 +9,24 @@ import { ColumnDef } from "@tanstack/react-table";
 import { StatusBadge } from "@/components/status-badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { EllipsisVertical, PlusCircleIcon } from "lucide-react";
-import { SellerForm } from "./seller-form";
-import { Seller, readSellers, deleteSeller } from "@/lib/api/seller";
+import { StoreForm } from "./store-form";
+import { Store, readStores, deleteStore } from "@/lib/api/store";
 import { apiFetch, apiErrorToast } from "@/lib/api";
-import { useAuth, useSellerId } from "@/lib/auth/context";
+import { useAuth, useStoreId } from "@/lib/auth/context";
 import { switchStore } from "@/lib/auth/seller-session";
 import { LOGIN_PATH } from "@/lib/sections";
 import type { PaginatedResponse } from "@/lib/model";
 import { toast } from "sonner";
 
-export function SellerAccountsTable() {
+export function StoreAccountsTable() {
   const { session } = useAuth();
-  const currentSellerId = useSellerId();
+  const currentStoreId = useStoreId();
   const [isSwitching, setIsSwitching] = useState(false);
 
-  const handleSwitch = async (sellerId: string) => {
+  const handleSwitch = async (storeId: string) => {
     setIsSwitching(true);
     try {
-      await switchStore(sellerId);
+      await switchStore(storeId);
     } catch (error) {
       apiErrorToast(error, "Couldn't switch store");
       setIsSwitching(false);
@@ -36,14 +36,14 @@ export function SellerAccountsTable() {
   const { drawer, openDrawer, closeDrawer } = useFormDrawer();
 
   const query = useQuery({
-    queryKey: ["sellers", page],
+    queryKey: ["stores", page],
     queryFn: () =>
-      apiFetch<PaginatedResponse<Seller>>(readSellers()),
+      apiFetch<PaginatedResponse<Store>>(readStores()),
   });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { endpoint } = deleteSeller(id);
+      const { endpoint } = deleteStore(id);
       return apiFetch(endpoint, { method: "DELETE" });
     },
     onSuccess: () => {
@@ -64,14 +64,14 @@ export function SellerAccountsTable() {
     void query.refetch();
   };
 
-  const columns: ColumnDef<Seller>[] = [
+  const columns: ColumnDef<Store>[] = [
     {
       accessorKey: "name",
       header: "Name",
       cell: ({ row }) => (
         <div className="font-medium">
           {row.getValue("name")}
-          {row.original.id === currentSellerId ? (
+          {row.original.id === currentStoreId ? (
             <span className="ml-2 text-xs font-normal text-muted-foreground">Current</span>
           ) : null}
         </div>
@@ -100,7 +100,7 @@ export function SellerAccountsTable() {
       id: "actions",
       cell: ({ row }) => {
         const isRowOwner = session?.id === row.original.userId;
-        const isCurrent = row.original.id === currentSellerId;
+        const isCurrent = row.original.id === currentStoreId;
         return (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -125,8 +125,8 @@ export function SellerAccountsTable() {
                       title: "Edit storefront",
                       description: "Update storefront details",
                       children: (
-                        <SellerForm
-                          seller={row.original}
+                        <StoreForm
+                          store={row.original}
                           onCancel={closeDrawer}
                           onSuccess={handleFormSuccess}
                         />
@@ -184,7 +184,7 @@ export function SellerAccountsTable() {
                 title: "New account",
                 description: "Create another seller account on your legal profile",
                 children: (
-                  <SellerForm
+                  <StoreForm
                     onCancel={closeDrawer}
                     onSuccess={handleFormSuccess}
                   />

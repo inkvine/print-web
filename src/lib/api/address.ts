@@ -57,9 +57,9 @@ export function setDefaultUserAddress(id: string) {
   return { endpoint: `/addresses/${id}/set-default`, method: "POST" as const };
 }
 
-export type SellerAddress = {
+export type StoreAddress = {
   id: string;
-  sellerId: string;
+  storeId: string;
   label: string;
   phoneNumber?: string | null;
   line1: string;
@@ -74,7 +74,7 @@ export type SellerAddress = {
   pickupEnabled: boolean;
 };
 
-export type SellerAddressCreatePayload = {
+export type StoreAddressCreatePayload = {
   label: string;
   phoneNumber?: string | null;
   line1: string;
@@ -88,34 +88,34 @@ export type SellerAddressCreatePayload = {
   pickupEnabled?: boolean;
 };
 
-export type SellerAddressUpdatePayload = Partial<SellerAddressCreatePayload>;
+export type StoreAddressUpdatePayload = Partial<StoreAddressCreatePayload>;
 
-export function readSellerPickupLocation(sellerId: string) {
-  return generateUrl(`/sellers/${sellerId}/pickup-location`);
+export function readStorePickupLocation(storeId: string) {
+  return generateUrl(`/stores/${storeId}/pickup-location`);
 }
 
-export function readSellerAddresses(params?: { page?: number; size?: number }) {
-  return generateUrl("/seller-addresses", params);
+export function readStoreAddresses(params?: { page?: number; size?: number }) {
+  return generateUrl("/store-addresses", params);
 }
 
-export function readSellerAddressById(id: string) {
-  return generateUrl(`/seller-addresses/${id}`);
+export function readStoreAddressById(id: string) {
+  return generateUrl(`/store-addresses/${id}`);
 }
 
-export function createSellerAddress(payload: SellerAddressCreatePayload) {
-  return { endpoint: "/seller-addresses", method: "POST" as const, body: payload };
+export function createStoreAddress(payload: StoreAddressCreatePayload) {
+  return { endpoint: "/store-addresses", method: "POST" as const, body: payload };
 }
 
-export function updateSellerAddress(id: string, payload: SellerAddressUpdatePayload) {
-  return { endpoint: `/seller-addresses/${id}`, method: "PATCH" as const, body: payload };
+export function updateStoreAddress(id: string, payload: StoreAddressUpdatePayload) {
+  return { endpoint: `/store-addresses/${id}`, method: "PATCH" as const, body: payload };
 }
 
-export function deleteSellerAddress(id: string) {
-  return { endpoint: `/seller-addresses/${id}`, method: "DELETE" as const };
+export function deleteStoreAddress(id: string) {
+  return { endpoint: `/store-addresses/${id}`, method: "DELETE" as const };
 }
 
-export function setPrimarySellerAddress(id: string) {
-  return { endpoint: `/seller-addresses/${id}/set-primary`, method: "POST" as const };
+export function setPrimaryStoreAddress(id: string) {
+  return { endpoint: `/store-addresses/${id}/set-primary`, method: "POST" as const };
 }
 
 export function formatAddressLine(

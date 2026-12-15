@@ -3,14 +3,14 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { InventoryTable } from "./_components/inventory/inventory-table";
 import { GlobalBooksTable } from "./_components/global-books/global-books-table";
-import { useGlobalBooks, useSellerInventory } from "./_hooks/use-books";
+import { useGlobalBooks, useStoreInventory } from "./_hooks/use-books";
 import { useState } from "react";
 import { StatusBadge } from "@/components/status-badge";
 import { BottomDetailsPanel } from "@/components/bottom-details-panel";
-import { listingStatusLabel } from "@/lib/seller-book-listing-status";
+import { listingStatusLabel } from "@/lib/store-book-listing-status";
 import { formatPrice } from "@/lib/format-price";
 import { firstImage } from "@/lib/cover";
-import { type CatalogWork, inventoryImage, inventoryTitle, type SellerInventory } from "@/app/seller/lib/api/inventory";
+import { type CatalogWork, inventoryImage, inventoryTitle, type StoreInventory } from "@/app/seller/lib/api/inventory";
 
 function formatCount(value: number) {
   return value.toLocaleString();
@@ -18,11 +18,11 @@ function formatCount(value: number) {
 
 export default function InventoryPage() {
   const globalBooks = useGlobalBooks();
-  const sellerInventory = useSellerInventory();
+  const storeInventory = useStoreInventory();
   const [activeTab, setActiveTab] = useState("inventory");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
-  const selectedInventory = sellerInventory.inventory.filter((row) =>
+  const selectedInventory = storeInventory.inventory.filter((row) =>
     selectedIds.has(row.id),
   );
   const selectedGlobal = globalBooks.books.filter((b) => selectedIds.has(b.id));
@@ -66,13 +66,13 @@ export default function InventoryPage() {
             <InventoryTable
               selectedIds={selectedIds}
               onSelectId={setSelectedIds}
-              inventory={sellerInventory.inventory}
-              isLoading={sellerInventory.isLoading}
-              pagination={sellerInventory.pagination}
-              setPagination={sellerInventory.setPagination}
-              totalPages={sellerInventory.totalPages}
-              status={sellerInventory.status}
-              onStatusChange={sellerInventory.setStatus}
+              inventory={storeInventory.inventory}
+              isLoading={storeInventory.isLoading}
+              pagination={storeInventory.pagination}
+              setPagination={storeInventory.setPagination}
+              totalPages={storeInventory.totalPages}
+              status={storeInventory.status}
+              onStatusChange={storeInventory.setStatus}
             />
           </TabsContent>
           <TabsContent value="global" className="mt-4">
@@ -107,7 +107,7 @@ export default function InventoryPage() {
   );
 }
 
-function InventoryDetails({ offer }: { offer: SellerInventory }) {
+function InventoryDetails({ offer }: { offer: StoreInventory }) {
   const image = inventoryImage(offer);
   return (
     <div className="grid gap-4 pb-4 sm:grid-cols-[auto_1fr]">

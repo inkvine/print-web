@@ -16,7 +16,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
 
   try {
-    await backendFetch(`/sellers/${encodeURIComponent(id)}`, { method: "DELETE", token });
+    await backendFetch(`/stores/${encodeURIComponent(id)}`, { method: "DELETE", token });
     return applyClearAuthCookie(NextResponse.json({ message: "Deleted" }), request);
   } catch (err) {
     if (err instanceof Response) return err;

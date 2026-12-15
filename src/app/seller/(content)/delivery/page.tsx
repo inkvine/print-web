@@ -19,7 +19,7 @@ import {
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiErrorToast, apiFetch } from "@/lib/api";
-import type { SellerAddress } from "@/lib/api/address";
+import type { StoreAddress } from "@/lib/api/address";
 import {
   deleteDeliveryZone,
   describeArea,
@@ -32,7 +32,7 @@ import { usePrivilege } from "@/lib/auth/context";
 import { formatPrice } from "@/lib/format-price";
 import type { BaseResponse } from "@/lib/model";
 import { StarterZonesForm } from "./starter-zones-form";
-import { MAX_ZONES_PER_SELLER } from "./zone-places";
+import { MAX_ZONES_PER_STORE } from "./zone-places";
 import { usePrimaryLocation } from "./use-primary-location";
 
 const AREAS_SHOWN = 8;
@@ -101,7 +101,7 @@ function NoZones({
   onStart,
 }: {
   canManage: boolean;
-  primary: SellerAddress | null;
+  primary: StoreAddress | null;
   onStart: () => void;
 }) {
   return (
@@ -194,9 +194,9 @@ export default function DeliveryPage() {
             places your zones cover; where zones overlap, an LGA beats its state.
           </p>
         </div>
-        {canManage && zones.length >= MAX_ZONES_PER_SELLER ? (
+        {canManage && zones.length >= MAX_ZONES_PER_STORE ? (
           <p className="text-sm text-muted-foreground">
-            {MAX_ZONES_PER_SELLER} zones is the limit. Merge zones to add another.
+            {MAX_ZONES_PER_STORE} zones is the limit. Merge zones to add another.
           </p>
         ) : canManage && zones.length > 0 ? (
           <Button asChild>

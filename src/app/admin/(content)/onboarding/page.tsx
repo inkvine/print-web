@@ -119,7 +119,7 @@ function GrantRow({ grant }: { grant: AccessGrant }) {
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium">
-            {grant.sellerName ?? "Unknown store"}
+            {grant.storeName ?? "Unknown store"}
           </span>
           <StatusBadge
             status={grant.status}

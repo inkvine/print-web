@@ -8,51 +8,51 @@ import {
 import { toast } from "sonner";
 import { apiErrorToast, apiFetch } from "@/lib/api";
 import {
-  SellerOrderDetail,
-  SellerOrderSummary,
+  StoreOrderDetail,
+  StoreOrderSummary,
   OrderFulfillmentStatus,
   ShippingDetails,
-  updateSellerOrderStatus,
+  updateStoreOrderStatus,
 } from "@/lib/api/order";
-import { sellerOrderKeys } from "@/lib/api/query-keys";
+import { storeOrderKeys } from "@/lib/api/query-keys";
 import { type BaseResponse, PaginatedResponse } from "@/lib/model";
 
-type UpdateSellerOrderStatusInput = {
+type UpdateStoreOrderStatusInput = {
   orderId: string;
   status: OrderFulfillmentStatus;
   shipping?: ShippingDetails;
 };
 
 type MutationContext = {
-  previousDetail?: BaseResponse<SellerOrderDetail>;
-  previousLists: Array<[QueryKey, PaginatedResponse<SellerOrderSummary> | undefined]>;
+  previousDetail?: BaseResponse<StoreOrderDetail>;
+  previousLists: Array<[QueryKey, PaginatedResponse<StoreOrderSummary> | undefined]>;
 };
 
-export function useUpdateSellerOrderStatus() {
+export function useUpdateStoreOrderStatus() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ orderId, status, shipping }: UpdateSellerOrderStatusInput) => {
-      const req = updateSellerOrderStatus(orderId, status, shipping);
+    mutationFn: async ({ orderId, status, shipping }: UpdateStoreOrderStatusInput) => {
+      const req = updateStoreOrderStatus(orderId, status, shipping);
       return apiFetch(req.endpoint, {
         method: req.method,
         body: req.body,
       });
     },
     onMutate: async ({ orderId, status, shipping }) => {
-      await queryClient.cancelQueries({ queryKey: sellerOrderKeys.detail(orderId) });
-      await queryClient.cancelQueries({ queryKey: sellerOrderKeys.allLists });
+      await queryClient.cancelQueries({ queryKey: storeOrderKeys.detail(orderId) });
+      await queryClient.cancelQueries({ queryKey: storeOrderKeys.allLists });
 
-      const previousDetail = queryClient.getQueryData<BaseResponse<SellerOrderDetail>>(
-        sellerOrderKeys.detail(orderId),
+      const previousDetail = queryClient.getQueryData<BaseResponse<StoreOrderDetail>>(
+        storeOrderKeys.detail(orderId),
       );
       const previousLists = queryClient.getQueriesData<
-        PaginatedResponse<SellerOrderSummary>
-      >({ queryKey: sellerOrderKeys.allLists });
+        PaginatedResponse<StoreOrderSummary>
+      >({ queryKey: storeOrderKeys.allLists });
 
       if (previousDetail?.data) {
-        queryClient.setQueryData<BaseResponse<SellerOrderDetail>>(
-          sellerOrderKeys.detail(orderId),
+        queryClient.setQueryData<BaseResponse<StoreOrderDetail>>(
+          storeOrderKeys.detail(orderId),
           {
             ...previousDetail,
             data: {
@@ -64,8 +64,8 @@ export function useUpdateSellerOrderStatus() {
         );
       }
 
-      queryClient.setQueriesData<PaginatedResponse<SellerOrderSummary>>(
-        { queryKey: sellerOrderKeys.allLists },
+      queryClient.setQueriesData<PaginatedResponse<StoreOrderSummary>>(
+        { queryKey: storeOrderKeys.allLists },
         (current) => {
           if (!current?.data) return current;
           return {
@@ -82,7 +82,7 @@ export function useUpdateSellerOrderStatus() {
     onError: (error, { orderId }, context) => {
       apiErrorToast(error, "Could not update the order status");
       if (context?.previousDetail) {
-        queryClient.setQueryData(sellerOrderKeys.detail(orderId), context.previousDetail);
+        queryClient.setQueryData(storeOrderKeys.detail(orderId), context.previousDetail);
       }
       for (const [queryKey, data] of context?.previousLists ?? []) {
         queryClient.setQueryData(queryKey, data);
@@ -92,16 +92,16 @@ export function useUpdateSellerOrderStatus() {
       toast.success("Order status updated");
     },
     // onSettled: () => {
-    //   queryClient.invalidateQueries({ queryKey: sellerOrderKeys.all });
+    //   queryClient.invalidateQueries({ queryKey: storeOrderKeys.all });
     // },
   });
 }
 
 function nextShipment(
-  current: SellerOrderDetail["shipment"],
+  current: StoreOrderDetail["shipment"],
   status: OrderFulfillmentStatus,
   shipping?: ShippingDetails,
-): SellerOrderDetail["shipment"] {
+): StoreOrderDetail["shipment"] {
   const now = new Date().toISOString();
   const base = current ?? { fulfilledBy: "SELLER" as const };
   if (status === "SHIPPED" && shipping) {

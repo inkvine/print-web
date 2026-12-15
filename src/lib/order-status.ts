@@ -10,7 +10,7 @@ const PICKUP_ONLY_STATUSES = new Set<OrderFulfillmentStatus>([
   "PICKED_UP",
 ]);
 
-export const SELLER_ORDER_NEXT_STATUSES: Record<
+export const STORE_ORDER_NEXT_STATUSES: Record<
   string,
   OrderFulfillmentStatus[]
 > = {
@@ -30,7 +30,7 @@ export function nextOrderStatuses(
 ): OrderFulfillmentStatus[] {
   const normalizedFulfillment = fulfillmentType.trim().toUpperCase();
   const options =
-    SELLER_ORDER_NEXT_STATUSES[current.trim().toUpperCase()] ?? [];
+    STORE_ORDER_NEXT_STATUSES[current.trim().toUpperCase()] ?? [];
 
   return options.filter((status) => {
     if (DELIVERY_ONLY_STATUSES.has(status)) {

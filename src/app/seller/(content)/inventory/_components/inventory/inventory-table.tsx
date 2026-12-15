@@ -14,23 +14,23 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { StatusBadge } from "@/components/status-badge";
-import { listingStatusLabel } from "@/lib/seller-book-listing-status";
+import { listingStatusLabel } from "@/lib/store-book-listing-status";
 import { EllipsisVertical, PlusCircleIcon } from "lucide-react";
 import { BookTableTitleCell } from "@/components/books/book-table-title-cell";
-import { sellerInventoryKeys } from "@/lib/api/query-keys";
+import { storeInventoryKeys } from "@/lib/api/query-keys";
 import { formatPrice } from "@/lib/format-price";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useApiMutation } from "@/lib/hooks/useApiMutation";
 import {
-  deleteSellerInventory,
+  deleteStoreInventory,
   describeMissing,
   inventoryTitle,
   inventoryImage,
-  readSellerInventoryStatusCounts,
-  type SellerInventory,
-  type SellerListingStatusFilter,
+  readStoreInventoryStatusCounts,
+  type StoreInventory,
+  type StoreListingStatusFilter,
 } from "@/app/seller/lib/api/inventory";
 import { useApiQuery } from "@/lib/hooks/useApiQuery";
 import { useOnboardingGrantId, usePrivilege } from "@/lib/auth/context";
@@ -45,19 +45,19 @@ function formatCount(value: number) {
 export interface InventoryTableProps {
   selectedIds: Set<string>;
   onSelectId: (ids: Set<string>) => void;
-  inventory: SellerInventory[];
+  inventory: StoreInventory[];
   isLoading: boolean;
   pagination: { pageIndex: number; pageSize: number };
   setPagination: React.Dispatch<
     React.SetStateAction<{ pageIndex: number; pageSize: number }>
   >;
   totalPages: number;
-  status: SellerListingStatusFilter | undefined;
-  onStatusChange: (status: SellerListingStatusFilter | undefined) => void;
+  status: StoreListingStatusFilter | undefined;
+  onStatusChange: (status: StoreListingStatusFilter | undefined) => void;
 }
 
 const STATUS_FILTERS: {
-  value: SellerListingStatusFilter | "ALL";
+  value: StoreListingStatusFilter | "ALL";
   label: string;
 }[] = [
   { value: "ALL", label: "All" },
@@ -78,8 +78,8 @@ export function InventoryTable({
   onStatusChange,
 }: InventoryTableProps) {
   const statusCounts = useApiQuery<Record<string, number>>(
-    [...sellerInventoryKeys.all, "status-counts"],
-    readSellerInventoryStatusCounts(),
+    [...storeInventoryKeys.all, "status-counts"],
+    readStoreInventoryStatusCounts(),
   );
   const { drawer, openDrawer, closeDrawer } = useFormDrawer();
   // Staff onboarding a store edit drafts only and can't remove offers.
@@ -91,7 +91,7 @@ export function InventoryTable({
   const deleteMutation = useApiMutation<unknown>({
     onSuccess: () => {
       toast.success("Removed from inventory");
-      void queryClient.invalidateQueries({ queryKey: sellerInventoryKeys.all });
+      void queryClient.invalidateQueries({ queryKey: storeInventoryKeys.all });
     },
     onError: (e: Error) => toast.error(e.message || "Failed to remove"),
   });
@@ -107,7 +107,7 @@ export function InventoryTable({
   );
 
   const openEditDrawer = useCallback(
-    (offer: SellerInventory) => {
+    (offer: StoreInventory) => {
       openDrawer({
         title: "Edit offer",
         description: "Update price, stock, and condition for this listing",
@@ -120,7 +120,7 @@ export function InventoryTable({
   );
 
   const toggleAllOnPage = useCallback(
-    (rows: SellerInventory[]) => {
+    (rows: StoreInventory[]) => {
       const next = new Set(selectedIds);
       const pageIds = new Set(rows.map((row) => row.id));
       const allSelected =
@@ -132,7 +132,7 @@ export function InventoryTable({
     [selectedIds, setSelectedIds],
   );
 
-  const columns: ColumnDef<SellerInventory>[] = [
+  const columns: ColumnDef<StoreInventory>[] = [
     {
       id: "select",
       header: ({ table }) => {
@@ -254,7 +254,7 @@ export function InventoryTable({
                 variant="destructive"
                 onClick={() => {
                   if (confirm("Remove this offer from your inventory?")) {
-                    deleteMutation.mutate(deleteSellerInventory(row.original.id));
+                    deleteMutation.mutate(deleteStoreInventory(row.original.id));
                   }
                 }}
               >
@@ -300,7 +300,7 @@ export function InventoryTable({
                 onStatusChange(
                   value === "ALL"
                     ? undefined
-                    : (value as SellerListingStatusFilter),
+                    : (value as StoreListingStatusFilter),
                 );
               }}
               aria-label="Filter by status"

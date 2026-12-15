@@ -15,8 +15,8 @@ import { apiErrorToast } from "@/lib/api";
 import {
   MAX_GRANT_DAYS,
   requestAccessGrant,
-  searchOnboardingSellers,
-  type OnboardingSellerOption,
+  searchOnboardingStores,
+  type OnboardingStoreOption,
 } from "@/lib/api/access-grants";
 import { accessGrantKeys } from "@/lib/api/query-keys";
 
@@ -26,7 +26,7 @@ export function RequestAccessDialog({ open, onOpenChange }: Props) {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
-  const [seller, setSeller] = useState<OnboardingSellerOption | null>(null);
+  const [store, setStore] = useState<OnboardingStoreOption | null>(null);
   const [days, setDays] = useState(String(MAX_GRANT_DAYS));
   const [note, setNote] = useState("");
 
@@ -35,9 +35,9 @@ export function RequestAccessDialog({ open, onOpenChange }: Props) {
     return () => clearTimeout(timer);
   }, [search]);
 
-  const sellers = useApiQuery<OnboardingSellerOption[]>(
-    accessGrantKeys.sellers(debounced),
-    searchOnboardingSellers(debounced),
+  const stores = useApiQuery<OnboardingStoreOption[]>(
+    accessGrantKeys.stores(debounced),
+    searchOnboardingStores(debounced),
     { enabled: open && debounced.length >= 2 },
   );
 
@@ -56,7 +56,7 @@ export function RequestAccessDialog({ open, onOpenChange }: Props) {
   function close(next: boolean) {
     if (!next) {
       setSearch("");
-      setSeller(null);
+      setStore(null);
       setDays(String(MAX_GRANT_DAYS));
       setNote("");
     }
@@ -76,14 +76,14 @@ export function RequestAccessDialog({ open, onOpenChange }: Props) {
       title="Request store access"
       description="Talk to the seller first. They'll see this request on their account page and approve or decline it."
       confirmLabel="Send request"
-      confirmDisabled={!seller || !validDays}
+      confirmDisabled={!store || !validDays}
       confirmPending={request.isPending}
       onSubmit={(event) => {
         event.preventDefault();
-        if (!seller || !validDays) return;
+        if (!store || !validDays) return;
         request.mutate(
           requestAccessGrant({
-            sellerId: seller.id,
+            storeId: store.id,
             durationDays,
             ...(note.trim() ? { note: note.trim() } : {}),
           }),
@@ -100,23 +100,23 @@ export function RequestAccessDialog({ open, onOpenChange }: Props) {
             autoFocus
             onChange={(event) => {
               setSearch(event.target.value);
-              setSeller(null);
+              setStore(null);
             }}
           />
-          {debounced.length >= 2 && !seller ? (
+          {debounced.length >= 2 && !store ? (
             <ul className="max-h-48 overflow-y-auto rounded-md border">
-              {sellers.isLoading ? (
+              {stores.isLoading ? (
                 <li className="text-muted-foreground p-2 text-sm">
                   Searching…
                 </li>
-              ) : sellers.data?.length ? (
-                sellers.data.map((option) => (
+              ) : stores.data?.length ? (
+                stores.data.map((option) => (
                   <li key={option.id}>
                     <button
                       type="button"
                       className="hover:bg-muted w-full px-3 py-2 text-left text-sm"
                       onClick={() => {
-                        setSeller(option);
+                        setStore(option);
                         setSearch(option.name);
                       }}
                     >
@@ -131,10 +131,10 @@ export function RequestAccessDialog({ open, onOpenChange }: Props) {
               )}
             </ul>
           ) : null}
-          {seller ? (
+          {store ? (
             <p className="flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-500">
               <Check className="size-3.5" aria-hidden />
-              {seller.name}
+              {store.name}
             </p>
           ) : null}
         </div>

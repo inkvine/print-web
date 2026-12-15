@@ -9,11 +9,11 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format-price";
 import {
-  SellerOrderSummary,
-  readSellerOrders,
+  StoreOrderSummary,
+  readStoreOrders,
 } from "@/lib/api/order";
 import { apiFetch } from "@/lib/api";
-import { sellerOrderKeys } from "@/lib/api/query-keys";
+import { storeOrderKeys } from "@/lib/api/query-keys";
 import { usePrivilege } from "@/lib/auth/context";
 import { getSellerPaymentStatusBadgeLabel } from "@/lib/order-status";
 import { PaginatedResponse } from "@/lib/model";
@@ -29,17 +29,17 @@ export function OrdersTable() {
   const [page, setPage] = useState(1);
   const hasReadOrder = usePrivilege("READ_ORDER");
 
-  const query = useQuery<PaginatedResponse<SellerOrderSummary>>({
-    queryKey: sellerOrderKeys.listPage(page),
+  const query = useQuery<PaginatedResponse<StoreOrderSummary>>({
+    queryKey: storeOrderKeys.listPage(page),
     queryFn: () =>
-      apiFetch(readSellerOrders({ page, size: 10 })),
+      apiFetch(readStoreOrders({ page, size: 10 })),
     enabled: hasReadOrder,
   });
 
   const data = query.data?.data ?? [];
   const totalPages = query.data?.pagination?.totalPages ?? 1;
 
-  const columns: ColumnDef<SellerOrderSummary>[] = [
+  const columns: ColumnDef<StoreOrderSummary>[] = [
     {
       accessorKey: "reference",
       header: "Reference",

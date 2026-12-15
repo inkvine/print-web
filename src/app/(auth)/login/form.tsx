@@ -98,7 +98,7 @@ export function LoginForm({
   const openStore = async (store: StoreOption) => {
     setOpening(store.id);
     try {
-      await apiFetch("/api/auth/select-store", { method: "POST", body: { sellerId: store.id } });
+      await apiFetch("/api/auth/select-store", { method: "POST", body: { storeId: store.id } });
       window.location.assign(returnTo ?? HOME_PATH.seller);
     } catch (error) {
       apiErrorToast(error, "Couldn't open the store");

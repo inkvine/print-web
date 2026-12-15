@@ -23,7 +23,7 @@ import {
   type OrderQuote,
   type OrderQuotePayload,
 } from "@customer/api";
-import { clearCart, uniqueSellerIds, useCart } from "@customer/cart";
+import { clearCart, uniqueStoreIds, useCart } from "@customer/cart";
 import {
   applyPaymentCheckoutStart,
   buildStandardCheckoutPayload,
@@ -66,7 +66,7 @@ function SummaryRow({
   );
 }
 
-/** Items, each seller's delivery fee and the total the order will be placed at. */
+/** Items, each store's delivery fee and the total the order will be placed at. */
 function CheckoutSummary({
   quote,
   fulfillmentType,
@@ -80,8 +80,8 @@ function CheckoutSummary({
   errorMessage: string | null;
   cartTotal: number;
 }) {
-  const unavailable = (quote?.sellers ?? []).filter((seller) => seller.unavailableReason);
-  const delivering = (quote?.sellers ?? []).filter((seller) => !seller.unavailableReason);
+  const unavailable = (quote?.stores ?? []).filter((store) => store.unavailableReason);
+  const delivering = (quote?.stores ?? []).filter((store) => !store.unavailableReason);
   const pending = isLoading ? "Calculating…" : "—";
 
   return (
@@ -94,14 +94,14 @@ function CheckoutSummary({
         {fulfillmentType === "PICKUP" ? (
           <SummaryRow label="Pickup" value="Free" />
         ) : quote ? (
-          delivering.map((seller) => (
+          delivering.map((store) => (
             <SummaryRow
-              key={seller.sellerId}
+              key={store.storeId}
               label={
-                quote.sellers.length > 1 ? `Delivery from ${seller.sellerName}` : "Delivery"
+                quote.stores.length > 1 ? `Delivery from ${store.storeName}` : "Delivery"
               }
-              hint={describeDeliveryWindow(seller.estimatedDaysMin, seller.estimatedDaysMax)}
-              value={formatPrice(Number(seller.deliveryFeeAmount))}
+              hint={describeDeliveryWindow(store.estimatedDaysMin, store.estimatedDaysMax)}
+              value={formatPrice(Number(store.deliveryFeeAmount))}
             />
           ))
         ) : (
@@ -116,8 +116,8 @@ function CheckoutSummary({
 
       {unavailable.length > 0 ? (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100">
-          {unavailable.map((seller) => (
-            <p key={seller.sellerId}>{seller.unavailableReason}.</p>
+          {unavailable.map((store) => (
+            <p key={store.storeId}>{store.unavailableReason}.</p>
           ))}
           <p className="mt-1">Remove their items from your cart or choose another address.</p>
         </div>
@@ -135,17 +135,17 @@ export default function CheckoutPage() {
   const [shippingAddressId, setShippingAddressId] = useState<string | null>(null);
   const [pickupLocationId, setPickupLocationId] = useState<string | null>(null);
 
-  const sellerIds = uniqueSellerIds(lines);
-  const singleSellerId = sellerIds.length === 1 ? sellerIds[0] : null;
+  const storeIds = uniqueStoreIds(lines);
+  const singleStoreId = storeIds.length === 1 ? storeIds[0] : null;
   const { available: pickupAvailable, isLoading: pickupLoading } =
-    usePickupAvailable(singleSellerId);
+    usePickupAvailable(singleStoreId);
 
   useEffect(() => {
-    if (!singleSellerId && fulfillmentType === "PICKUP") {
+    if (!singleStoreId && fulfillmentType === "PICKUP") {
       setFulfillmentType("DELIVERY");
       setPickupLocationId(null);
     }
-  }, [fulfillmentType, singleSellerId]);
+  }, [fulfillmentType, singleStoreId]);
 
   const handlePickupLocationLoaded = useCallback((id: string | null) => {
     setPickupLocationId(id);
@@ -155,8 +155,8 @@ export default function CheckoutPage() {
     if (fulfillmentType === "DELIVERY") {
       return Boolean(shippingAddressId);
     }
-    return Boolean(singleSellerId && pickupLocationId);
-  }, [fulfillmentType, pickupLocationId, shippingAddressId, singleSellerId]);
+    return Boolean(singleStoreId && pickupLocationId);
+  }, [fulfillmentType, pickupLocationId, shippingAddressId, singleStoreId]);
 
   const quoteInput = useMemo<OrderQuotePayload | null>(() => {
     if (!ready || lines.length === 0 || !hasDestination) return null;
@@ -166,7 +166,7 @@ export default function CheckoutPage() {
         ? { shippingAddressId: shippingAddressId! }
         : { pickupLocationId: pickupLocationId! }),
       items: lines.map((line) => ({
-        sellerInventoryId: line.sellerInventoryId,
+        storeInventoryId: line.storeInventoryId,
         quantity: line.quantity,
         unitPrice: line.unitPrice,
       })),
@@ -188,7 +188,7 @@ export default function CheckoutPage() {
         : "Could not work out delivery. Try again."
       : null;
   const canPlaceOrder =
-    quote !== undefined && quote.sellers.every((seller) => !seller.unavailableReason);
+    quote !== undefined && quote.stores.every((store) => !store.unavailableReason);
 
   return (
     <div className="storefront-grain min-h-[70vh]">
@@ -228,7 +228,7 @@ export default function CheckoutPage() {
                     />
                     <span className="text-sm font-medium">Delivery</span>
                   </label>
-                  {singleSellerId && pickupAvailable ? (
+                  {singleStoreId && pickupAvailable ? (
                     <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border px-4 py-2.5 has-[:checked]:border-primary has-[:checked]:bg-muted/40">
                       <input
                         type="radio"
@@ -239,11 +239,11 @@ export default function CheckoutPage() {
                       />
                       <span className="text-sm font-medium">Pickup</span>
                     </label>
-                  ) : singleSellerId && pickupLoading ? (
+                  ) : singleStoreId && pickupLoading ? (
                     <p className="self-center text-sm text-muted-foreground">
                       Checking pickup options…
                     </p>
-                  ) : sellerIds.length > 1 ? (
+                  ) : storeIds.length > 1 ? (
                     <p className="self-center text-sm text-muted-foreground">
                       Pickup is available only for carts from one store.
                     </p>
@@ -256,9 +256,9 @@ export default function CheckoutPage() {
                   selectedId={shippingAddressId}
                   onSelectedIdChange={setShippingAddressId}
                 />
-              ) : singleSellerId ? (
+              ) : singleStoreId ? (
                 <CheckoutPickupLocationDisplay
-                  sellerId={singleSellerId}
+                  storeId={singleStoreId}
                   onLocationLoaded={handlePickupLocationLoaded}
                 />
               ) : (
@@ -270,7 +270,7 @@ export default function CheckoutPage() {
               <ul className="divide-y divide-border/70 border-y border-border/70">
                 {lines.map((line) => (
                   <li
-                    key={line.sellerInventoryId}
+                    key={line.storeInventoryId}
                     className="flex justify-between gap-4 py-4"
                   >
                     <div>
@@ -281,9 +281,9 @@ export default function CheckoutPage() {
                           ? ` · ${line.configLabel}`
                           : ""}
                       </p>
-                      {line.sellerName ? (
+                      {line.storeName ? (
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Sold by {line.sellerName}
+                          Sold by {line.storeName}
                         </p>
                       ) : null}
                     </div>

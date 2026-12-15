@@ -1,7 +1,7 @@
 /** TanStack Query key factories — keep keys semantic, not URL strings. */
 
-export const sellerInventoryKeys = {
-  all: ["seller-inventory"] as const,
+export const storeInventoryKeys = {
+  all: ["store-inventory"] as const,
 };
 
 export const scanStationKeys = {
@@ -12,16 +12,16 @@ export const accessGrantKeys = {
   all: ["access-grants"] as const,
   staff: (openOnly: boolean) =>
     [...accessGrantKeys.all, "staff", openOnly] as const,
-  seller: () => [...accessGrantKeys.all, "seller"] as const,
-  sellers: (search: string) =>
-    [...accessGrantKeys.all, "sellers", search] as const,
+  store: () => [...accessGrantKeys.all, "store"] as const,
+  stores: (search: string) =>
+    [...accessGrantKeys.all, "stores", search] as const,
 };
 
-export const sellerOrderKeys = {
-  all: ["seller-orders"] as const,
-  allLists: ["seller-orders", "list"] as const,
-  listPage: (page: number) => [...sellerOrderKeys.allLists, page] as const,
-  detail: (id: string) => [...sellerOrderKeys.all, "detail", id] as const,
+export const storeOrderKeys = {
+  all: ["store-orders"] as const,
+  allLists: ["store-orders", "list"] as const,
+  listPage: (page: number) => [...storeOrderKeys.allLists, page] as const,
+  detail: (id: string) => [...storeOrderKeys.all, "detail", id] as const,
 };
 
 export const deliveryZoneKeys = {

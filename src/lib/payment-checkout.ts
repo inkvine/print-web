@@ -1,4 +1,4 @@
-import { SELLER_PAYMENTS_UNAVAILABLE } from "@/lib/payment-errors";
+import { STORE_PAYMENTS_UNAVAILABLE } from "@/lib/payment-errors";
 import { apiFetch } from "@/lib/api";
 import {
   readOrderById,
@@ -107,4 +107,4 @@ export async function pollOrderPaymentStatus(
   }
 }
 
-export { SELLER_PAYMENTS_UNAVAILABLE };
+export { STORE_PAYMENTS_UNAVAILABLE };

@@ -11,7 +11,7 @@ type Props = {
   title: string;
   description: string;
   confirmLabel: string;
-  /** Staff must give a reason; the seller owner may skip it. */
+  /** Staff must give a reason; the store owner may skip it. */
   reasonRequired: boolean;
   placeholder?: string;
   pending: boolean;

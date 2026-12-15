@@ -50,7 +50,7 @@ export function sameArea(a: DeliveryZoneArea, b: DeliveryZoneArea): boolean {
   return (a.state ?? null) === (b.state ?? null) && (a.lga ?? null) === (b.lga ?? null);
 }
 
-/** "1–3 days", "Next day", or null when the seller gave no window. */
+/** "1–3 days", "Next day", or null when the store gave no window. */
 export function describeDeliveryWindow(
   minDays: number | null | undefined,
   maxDays: number | null | undefined,

@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import z from "zod";
-import { createSeller } from "@/lib/api/seller";
+import { createStore } from "@/lib/api/store";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -15,22 +15,22 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { sectionUrl } from "@/lib/sections";
 
-export const createSellerSchema = z.object({
+export const createStoreSchema = z.object({
   name: z.string().min(1, "Name is required"),
   description: z.string().optional(),
 });
 
-type CreateSellerFormProps = {
+type CreateStoreFormProps = {
   onCancel?: () => void;
   submitLabel?: string;
   onSuccess?: () => void;
 };
 
-export function CreateSellerForm({
+export function CreateStoreForm({
   onCancel,
   submitLabel = "Create storefront",
   onSuccess,
-}: CreateSellerFormProps) {
+}: CreateStoreFormProps) {
   const router = useRouter();
   const { refreshSession } = useAuth();
 
@@ -38,14 +38,14 @@ export function CreateSellerForm({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<z.infer<typeof createSellerSchema>>({
-    resolver: zodResolver(createSellerSchema),
+  } = useForm<z.infer<typeof createStoreSchema>>({
+    resolver: zodResolver(createStoreSchema),
     defaultValues: { name: "", description: "" },
   });
 
   const createMutation = useMutation({
-    mutationFn: async (data: z.infer<typeof createSellerSchema>) => {
-      const { endpoint, method, body } = await createSeller(data);
+    mutationFn: async (data: z.infer<typeof createStoreSchema>) => {
+      const { endpoint, method, body } = await createStore(data);
       return apiFetch<{ id?: string }>(endpoint, { method: method as HttpMethod, body });
     },
     // The store is run from the seller portal, which has its own sign-in.

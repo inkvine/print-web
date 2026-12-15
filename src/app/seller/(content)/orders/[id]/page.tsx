@@ -28,17 +28,17 @@ import { apiFetch } from "@/lib/api";
 import { formatPrice } from "@/lib/format-price";
 import { describeDeliveryWindow } from "@/lib/api/delivery-zone";
 import {
-  SellerOrderDetail,
+  StoreOrderDetail,
   OrderFulfillmentStatus,
   OrderShipment,
   ShippingDetails,
-  readSellerOrderById,
+  readStoreOrderById,
 } from "@/lib/api/order";
-import { sellerOrderKeys } from "@/lib/api/query-keys";
+import { storeOrderKeys } from "@/lib/api/query-keys";
 import { usePrivilege } from "@/lib/auth/context";
 import { useConfirm } from "@/components/confirm-dialog-provider";
 import { canUpdateOrderStatus, getSellerPaymentBlockedMessage, getSellerPaymentStatusBadgeLabel, nextOrderStatuses } from "@/lib/order-status";
-import { useUpdateSellerOrderStatus } from "@/lib/hooks/use-update-seller-order-status";
+import { useUpdateStoreOrderStatus } from "@/lib/hooks/use-update-store-order-status";
 import type { BaseResponse } from "@/lib/model";
 
 function formatDate(value: string) {
@@ -108,7 +108,7 @@ function DeadlineNotice({
   );
 }
 
-function lineTotal(item: SellerOrderDetail["items"][number]): number {
+function lineTotal(item: StoreOrderDetail["items"][number]): number {
   return Number(item.unitPrice) * item.quantity;
 }
 
@@ -116,7 +116,7 @@ function OrderLineItem({
   item,
   currency,
 }: {
-  item: SellerOrderDetail["items"][number];
+  item: StoreOrderDetail["items"][number];
   currency: string;
 }) {
   return (
@@ -279,9 +279,9 @@ export default function OrderDetailPage() {
   const hasReadOrder = usePrivilege("READ_ORDER");
   const hasUpdateOrder = usePrivilege("UPDATE_ORDER");
 
-  const query = useQuery<BaseResponse<SellerOrderDetail>>({
-    queryKey: sellerOrderKeys.detail(orderId),
-    queryFn: () => apiFetch(readSellerOrderById(orderId)),
+  const query = useQuery<BaseResponse<StoreOrderDetail>>({
+    queryKey: storeOrderKeys.detail(orderId),
+    queryFn: () => apiFetch(readStoreOrderById(orderId)),
     enabled: hasReadOrder && Boolean(orderId),
   });
 
@@ -297,7 +297,7 @@ export default function OrderDetailPage() {
     ? nextOrderStatuses(currentStatus, fulfillmentType)
     : [];
 
-  const statusMutation = useUpdateSellerOrderStatus();
+  const statusMutation = useUpdateStoreOrderStatus();
   const [shipping, setShipping] = useState(false);
   const confirm = useConfirm();
 

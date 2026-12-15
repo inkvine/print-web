@@ -8,18 +8,18 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api";
 import { formatOrderPlacedDate } from "@/lib/customer-order-display";
-import { cancelSellerOrder, confirmDelivery, type SellerOrder } from "@customer/api";
+import { cancelStoreOrder, confirmDelivery, type StoreOrder } from "@customer/api";
 
 type Props = {
   orderId: string;
   fulfillmentType: string;
-  sellerOrders: SellerOrder[];
+  storeOrders: StoreOrder[];
 };
 
-/** Where each seller's part of the order is, a way to say it arrived, and a way out when
+/** Where each store's part of the order is, a way to say it arrived, and a way out when
  *  it's late. */
-export function OrderDeliveriesPanel({ orderId, fulfillmentType, sellerOrders }: Props) {
-  if (sellerOrders.length === 0) {
+export function OrderDeliveriesPanel({ orderId, fulfillmentType, storeOrders }: Props) {
+  if (storeOrders.length === 0) {
     return null;
   }
   const pickup = fulfillmentType === "PICKUP";
@@ -30,28 +30,28 @@ export function OrderDeliveriesPanel({ orderId, fulfillmentType, sellerOrders }:
         <h2 className="font-display text-lg font-semibold">{pickup ? "Pickup" : "Delivery"}</h2>
       </div>
       <ul className="divide-y divide-border/60">
-        {sellerOrders.map((sellerOrder) => (
+        {storeOrders.map((storeOrder) => (
           <li
-            key={sellerOrder.id}
+            key={storeOrder.id}
             className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-5"
           >
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-medium">{sellerOrder.sellerName}</span>
-                <StatusBadge status={sellerOrder.status} />
+                <span className="text-sm font-medium">{storeOrder.storeName}</span>
+                <StatusBadge status={storeOrder.status} />
               </div>
-              <DeliveryProgress sellerOrder={sellerOrder} pickup={pickup} />
+              <DeliveryProgress storeOrder={storeOrder} pickup={pickup} />
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">
-              {sellerOrder.canConfirmDelivery ? (
+              {storeOrder.canConfirmDelivery ? (
                 <ConfirmDeliveryButton
                   orderId={orderId}
-                  sellerOrder={sellerOrder}
+                  storeOrder={storeOrder}
                   pickup={pickup}
                 />
               ) : null}
-              {isLateUnshipped(sellerOrder) ? (
-                <CancelLateButton orderId={orderId} sellerOrder={sellerOrder} />
+              {isLateUnshipped(storeOrder) ? (
+                <CancelLateButton orderId={orderId} storeOrder={storeOrder} />
               ) : null}
             </div>
           </li>
@@ -62,32 +62,32 @@ export function OrderDeliveriesPanel({ orderId, fulfillmentType, sellerOrders }:
 }
 
 /** Due, and the seller hasn't marked it shipped (or ready for pickup). */
-function isLateUnshipped(sellerOrder: SellerOrder): boolean {
+function isLateUnshipped(storeOrder: StoreOrder): boolean {
   return (
-    (sellerOrder.status === "PLACED" || sellerOrder.status === "CONFIRMED") &&
-    !!sellerOrder.fulfillBy &&
-    new Date(sellerOrder.fulfillBy) <= new Date()
+    (storeOrder.status === "PLACED" || storeOrder.status === "CONFIRMED") &&
+    !!storeOrder.fulfillBy &&
+    new Date(storeOrder.fulfillBy) <= new Date()
   );
 }
 
-function DeliveryProgress({ sellerOrder, pickup }: { sellerOrder: SellerOrder; pickup: boolean }) {
-  const shipment = sellerOrder.shipment;
-  const due = sellerOrder.fulfillBy ? formatOrderPlacedDate(sellerOrder.fulfillBy) : null;
+function DeliveryProgress({ storeOrder, pickup }: { storeOrder: StoreOrder; pickup: boolean }) {
+  const shipment = storeOrder.shipment;
+  const due = storeOrder.fulfillBy ? formatOrderPlacedDate(storeOrder.fulfillBy) : null;
   const lines: string[] = [];
 
-  switch (sellerOrder.status) {
+  switch (storeOrder.status) {
     case "PLACED":
     case "CONFIRMED":
-      if (isLateUnshipped(sellerOrder)) {
+      if (isLateUnshipped(storeOrder)) {
         lines.push(`It was due by ${due}.`);
         lines.push(
           pickup
             ? "Collected it already? Tell us so the seller is aware. If not, you can cancel it."
             : "Got it already? Tell us so the seller is aware. If not, you can cancel it.",
         );
-        if (sellerOrder.autoCancelAt) {
+        if (storeOrder.autoCancelAt) {
           lines.push(
-            `If it's still not ${pickup ? "ready" : "shipped"} by ${formatOrderPlacedDate(sellerOrder.autoCancelAt)}, we'll cancel it and refund you.`,
+            `If it's still not ${pickup ? "ready" : "shipped"} by ${formatOrderPlacedDate(storeOrder.autoCancelAt)}, we'll cancel it and refund you.`,
           );
         }
       } else if (due) {
@@ -103,7 +103,7 @@ function DeliveryProgress({ sellerOrder, pickup }: { sellerOrder: SellerOrder; p
         );
       }
       if (shipment?.trackingReference) lines.push(`Tracking number ${shipment.trackingReference}`);
-      if (sellerOrder.fulfillBy && new Date(sellerOrder.fulfillBy) <= new Date()) {
+      if (storeOrder.fulfillBy && new Date(storeOrder.fulfillBy) <= new Date()) {
         lines.push(`It was due by ${due}. If it hasn't arrived, report it below.`);
       } else if (due) {
         lines.push(`Expected by ${due}`);
@@ -116,13 +116,13 @@ function DeliveryProgress({ sellerOrder, pickup }: { sellerOrder: SellerOrder; p
       if (shipment?.deliveredConfirmedBy === "CUSTOMER") {
         lines.push("You confirmed it arrived.");
       } else if (shipment?.deliveredConfirmedBy === "SELLER") {
-        lines.push(`${sellerOrder.sellerName} marked it delivered.`);
+        lines.push(`${storeOrder.storeName} marked it delivered.`);
       }
       break;
     case "CANCELLED":
-      if (sellerOrder.refundStatus === "SENT") {
+      if (storeOrder.refundStatus === "SENT") {
         lines.push("Cancelled and refunded. It can take a few days to reach your account.");
-      } else if (sellerOrder.refundStatus === "PENDING") {
+      } else if (storeOrder.refundStatus === "PENDING") {
         lines.push("Cancelled. Your refund is being processed.");
       } else {
         lines.push("Cancelled.");
@@ -144,11 +144,11 @@ function DeliveryProgress({ sellerOrder, pickup }: { sellerOrder: SellerOrder; p
 
 function ConfirmDeliveryButton({
   orderId,
-  sellerOrder,
+  storeOrder,
   pickup,
 }: {
   orderId: string;
-  sellerOrder: SellerOrder;
+  storeOrder: StoreOrder;
   pickup: boolean;
 }) {
   const router = useRouter();
@@ -158,8 +158,8 @@ function ConfirmDeliveryButton({
   async function handleConfirm() {
     const confirmed = await confirm({
       title: pickup
-        ? `Collected your books from ${sellerOrder.sellerName}?`
-        : `Got your books from ${sellerOrder.sellerName}?`,
+        ? `Collected your books from ${storeOrder.storeName}?`
+        : `Got your books from ${storeOrder.storeName}?`,
       description:
         "Confirming tells us you have them, so the seller is paid sooner. You'll have a couple of days to report a problem with the books.",
       confirmLabel: pickup ? "Yes, I collected them" : "Yes, I got them",
@@ -169,7 +169,7 @@ function ConfirmDeliveryButton({
 
     setPending(true);
     try {
-      await confirmDelivery(orderId, sellerOrder.id);
+      await confirmDelivery(orderId, storeOrder.id);
       toast.success("Thanks for confirming");
       router.refresh();
     } catch (err) {
@@ -186,14 +186,14 @@ function ConfirmDeliveryButton({
   );
 }
 
-function CancelLateButton({ orderId, sellerOrder }: { orderId: string; sellerOrder: SellerOrder }) {
+function CancelLateButton({ orderId, storeOrder }: { orderId: string; storeOrder: StoreOrder }) {
   const router = useRouter();
   const confirm = useConfirm();
   const [pending, setPending] = useState(false);
 
   async function handleCancel() {
     const confirmed = await confirm({
-      title: `Cancel ${sellerOrder.sellerName}'s part?`,
+      title: `Cancel ${storeOrder.storeName}'s part?`,
       description:
         "You'll be refunded for these books and their delivery. The rest of your order carries on.",
       confirmLabel: "Cancel and refund",
@@ -204,7 +204,7 @@ function CancelLateButton({ orderId, sellerOrder }: { orderId: string; sellerOrd
 
     setPending(true);
     try {
-      await cancelSellerOrder(orderId, sellerOrder.id);
+      await cancelStoreOrder(orderId, storeOrder.id);
       toast.success("Cancelled. Your refund is on its way.");
       router.refresh();
     } catch (err) {

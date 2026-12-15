@@ -21,7 +21,7 @@ import { apiErrorToast } from "@/lib/api";
 import {
   ACCESS_GRANT_STATUS_LABELS,
   decideAccessGrant,
-  readSellerAccessGrants,
+  readStoreAccessGrants,
   timeLeft,
   type AccessGrant,
 } from "@/lib/api/access-grants";
@@ -37,8 +37,8 @@ const DECISION_TOASTS = {
 export function OnboardingAccessPanel() {
   const queryClient = useQueryClient();
   const grants = useApiQuery<AccessGrant[]>(
-    accessGrantKeys.seller(),
-    readSellerAccessGrants(),
+    accessGrantKeys.store(),
+    readStoreAccessGrants(),
   );
   const [closing, setClosing] = useState<{
     grant: AccessGrant;

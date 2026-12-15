@@ -11,8 +11,8 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   formatAddressLine,
-  readSellerPickupLocation,
-  type SellerAddress,
+  readStorePickupLocation,
+  type StoreAddress,
 } from "@/lib/api/address";
 import { useApiQuery } from "@/lib/hooks/useApiQuery";
 import type { BaseResponse } from "@/lib/model";
@@ -21,16 +21,16 @@ import { useEffect } from "react";
 const pickupFetchOptions = { silentStatuses: [404] };
 
 type CheckoutPickupLocationDisplayProps = {
-  sellerId: string;
+  storeId: string;
   onLocationLoaded: (id: string | null) => void;
 };
 
 export function CheckoutPickupLocationDisplay({
-  sellerId,
+  storeId,
   onLocationLoaded,
 }: CheckoutPickupLocationDisplayProps) {
-  const url = readSellerPickupLocation(sellerId);
-  const { data, isLoading, error } = useApiQuery<BaseResponse<SellerAddress> | null>(
+  const url = readStorePickupLocation(storeId);
+  const { data, isLoading, error } = useApiQuery<BaseResponse<StoreAddress> | null>(
     [url],
     url,
     {
@@ -106,10 +106,10 @@ export function CheckoutPickupLocationDisplay({
   );
 }
 
-export function usePickupAvailable(sellerId: string | null | undefined) {
-  const enabled = Boolean(sellerId);
-  const url = enabled ? readSellerPickupLocation(sellerId!) : "";
-  const { data, isLoading, error } = useApiQuery<BaseResponse<SellerAddress> | null>(
+export function usePickupAvailable(storeId: string | null | undefined) {
+  const enabled = Boolean(storeId);
+  const url = enabled ? readStorePickupLocation(storeId!) : "";
+  const { data, isLoading, error } = useApiQuery<BaseResponse<StoreAddress> | null>(
     enabled ? [url] : [],
     url,
     {

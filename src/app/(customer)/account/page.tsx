@@ -11,7 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { CreateSellerForm } from "@/components/sellers/seller-create-form";
+import { CreateStoreForm } from "@/components/stores/store-create-form";
 import { useConfirm } from "@/components/confirm-dialog-provider";
 import { useAuth } from "@/lib/auth/context";
 import { logout } from "@/lib/auth/logout";
@@ -101,7 +101,7 @@ export default function AccountPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <CreateSellerForm
+                <CreateStoreForm
                   onCancel={() => setIsCreating(false)}
                   submitLabel="Create storefront"
                 />

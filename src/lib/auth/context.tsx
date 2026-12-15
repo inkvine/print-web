@@ -123,7 +123,7 @@ export function useAuth() {
  */
 export function usePrivilege(privilege: string): boolean {
   const { session } = useAuth();
-  if (!session || session.context !== "SELLER" || !session.seller) {
+  if (!session || session.context !== "SELLER" || !session.store) {
     return false;
   }
   return session.privileges?.includes(privilege) ?? false;
@@ -134,10 +134,10 @@ export function usePrivilege(privilege: string): boolean {
  */
 export function useIsOwner(): boolean {
   const { session } = useAuth();
-  if (!session || session.context !== "SELLER" || !session.seller) {
+  if (!session || session.context !== "SELLER" || !session.store) {
     return false;
   }
-  return session.seller.is_owner;
+  return session.store.is_owner;
 }
 
 /**
@@ -146,17 +146,17 @@ export function useIsOwner(): boolean {
  */
 export function useOnboardingGrantId(): string | null {
   const { session } = useAuth();
-  return session?.context === "SELLER" ? (session.seller?.grantId ?? null) : null;
+  return session?.context === "SELLER" ? (session.store?.grantId ?? null) : null;
 }
 
 /**
- * Hook to get current seller ID (SELLER context only)
+ * Hook to get the current store ID (SELLER context only)
  */
-export function useSellerId(): string | null {
+export function useStoreId(): string | null {
   const { session } = useAuth();
-  if (!session || session.context !== "SELLER" || !session.seller) {
+  if (!session || session.context !== "SELLER" || !session.store) {
     return null;
   }
-  return session.seller.id;
+  return session.store.id;
 }
 

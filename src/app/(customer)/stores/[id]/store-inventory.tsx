@@ -3,21 +3,21 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  readPublicSellerWorks,
-  type PublicSellerWork,
+  readPublicStoreWorks,
+  type PublicStoreWork,
 } from "@customer/api";
 import usePagination from "@/lib/pagination/usePagination";
 import { Button } from "@/components/ui/button";
 import { CatalogSearchForm } from "../../books/catalog-search-form";
-import { SellerWorkCard } from "./seller-work-card";
+import { StoreWorkCard } from "./store-work-card";
 
 function pageFromSearchParams(searchParams: URLSearchParams): number {
   const parsed = Number.parseInt(searchParams.get("page") ?? "1", 10);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
 }
 
-function sellerInventoryPath(
-  sellerId: string,
+function storeInventoryPath(
+  storeId: string,
   q?: string,
   page = 1,
 ): string {
@@ -26,14 +26,14 @@ function sellerInventoryPath(
   if (trimmed) params.set("q", trimmed);
   if (page > 1) params.set("page", String(page));
   const qs = params.toString();
-  return qs ? `/shops/${sellerId}?${qs}` : `/shops/${sellerId}`;
+  return qs ? `/stores/${storeId}?${qs}` : `/stores/${storeId}`;
 }
 
-type SellerInventoryProps = {
-  sellerId: string;
+type StoreInventoryProps = {
+  storeId: string;
 };
 
-export function SellerInventory({ sellerId }: SellerInventoryProps) {
+export function StoreInventory({ storeId }: StoreInventoryProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const qFromUrl = searchParams.get("q") ?? "";
@@ -61,10 +61,10 @@ export function SellerInventory({ sellerId }: SellerInventoryProps) {
     pagination,
     setPagination,
     totalPages,
-  } = usePagination<PublicSellerWork>({
-    queryKey: ["seller-inventory", sellerId],
+  } = usePagination<PublicStoreWork>({
+    queryKey: ["store-inventory", storeId],
     getUrl: ({ page, size, search: q }) =>
-      readPublicSellerWorks(sellerId, {
+      readPublicStoreWorks(storeId, {
         page,
         size,
         filter: q ? { search: q as string } : undefined,
@@ -85,16 +85,16 @@ export function SellerInventory({ sellerId }: SellerInventoryProps) {
   useEffect(() => {
     if (debouncedSearch === qFromUrl) return;
     setPagination((prev) => ({ ...prev, pageIndex: 0 }));
-    router.replace(sellerInventoryPath(sellerId, debouncedSearch), {
+    router.replace(storeInventoryPath(storeId, debouncedSearch), {
       scroll: false,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- see books catalog pattern
-  }, [debouncedSearch, router, setPagination, sellerId]);
+  }, [debouncedSearch, router, setPagination, storeId]);
 
   function goToPage(pageIndex: number) {
     setPagination((prev) => ({ ...prev, pageIndex }));
     router.replace(
-      sellerInventoryPath(sellerId, debouncedSearch, pageIndex + 1),
+      storeInventoryPath(storeId, debouncedSearch, pageIndex + 1),
       { scroll: false },
     );
   }
@@ -140,9 +140,9 @@ export function SellerInventory({ sellerId }: SellerInventoryProps) {
             <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
               {works.map((listing, i) => (
                 <li key={listing.work.id}>
-                  <SellerWorkCard
+                  <StoreWorkCard
                     listing={listing}
-                    sellerId={sellerId}
+                    storeId={storeId}
                     animationDelay={i * 50}
                   />
                 </li>

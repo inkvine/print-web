@@ -4,8 +4,8 @@ import { getSection } from "@/lib/auth/section-server";
 import { applyAuthCookie, getAuthTokenFromRequest } from "@/lib/auth/server-cookie";
 
 /**
- * Opening a store. From the storefront the API returns a refreshed shopper
- * token (it now has a store), which replaces the storefront session. Running
+ * Opening a store. From the customer section the API returns a refreshed shopper
+ * token (it now has a store), which replaces the customer session. Running
  * the store happens in the seller section, with its own sign-in.
  */
 export async function POST(request: NextRequest) {
@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const data = await backendFetch<{ token?: string; [k: string]: unknown }>("/sellers", {
+    const data = await backendFetch<{ token?: string; [k: string]: unknown }>("/stores", {
       method: "POST",
       body,
       token,

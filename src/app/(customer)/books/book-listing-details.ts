@@ -5,7 +5,7 @@ import { formatPrice } from "@customer/api";
 export function bookListingMeta(
   work: CatalogWork,
   options?: {
-    sellerCount?: number;
+    storeCount?: number;
     fromPrice?: number | null;
     includeGenres?: boolean;
   },
@@ -20,9 +20,9 @@ export function bookListingMeta(
     }
   }
 
-  if (options?.sellerCount != null && options.sellerCount > 0) {
+  if (options?.storeCount != null && options.storeCount > 0) {
     parts.push(
-      `${options.sellerCount} ${options.sellerCount === 1 ? "seller" : "sellers"}`,
+      `${options.storeCount} ${options.storeCount === 1 ? "seller" : "sellers"}`,
     );
   }
 

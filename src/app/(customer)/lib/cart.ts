@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 
 export type CartLine = {
-  sellerInventoryId: string;
+  storeInventoryId: string;
   quantity: number;
   unitPrice: number;
   title: string;
   image?: string | null;
-  sellerId?: string | null;
-  sellerName?: string | null;
+  storeId?: string | null;
+  storeName?: string | null;
   configLabel?: string | null;
 };
 
@@ -36,7 +36,7 @@ export function readCart(): CartLine[] {
     return parsed.filter(
       (line) =>
         line &&
-        typeof line.sellerInventoryId === "string" &&
+        typeof line.storeInventoryId === "string" &&
         typeof line.quantity === "number" &&
         line.quantity > 0,
     );
@@ -59,24 +59,24 @@ export function cartTotal(lines: CartLine[] = readCart()): number {
   return lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
 }
 
-export function uniqueSellerIds(lines: CartLine[] = readCart()): string[] {
+export function uniqueStoreIds(lines: CartLine[] = readCart()): string[] {
   const ids: string[] = [];
   for (const line of lines) {
-    if (line.sellerId && !ids.includes(line.sellerId)) {
-      ids.push(line.sellerId);
+    if (line.storeId && !ids.includes(line.storeId)) {
+      ids.push(line.storeId);
     }
   }
   return ids;
 }
 
-export function cartSellerId(lines: CartLine[] = readCart()): string | null {
-  return lines[0]?.sellerId ?? null;
+export function cartStoreId(lines: CartLine[] = readCart()): string | null {
+  return lines[0]?.storeId ?? null;
 }
 
 export function addToCart(input: CartLine): void {
   const lines = readCart();
   const quantity = Math.max(1, input.quantity);
-  const existing = lines.find((line) => line.sellerInventoryId === input.sellerInventoryId);
+  const existing = lines.find((line) => line.storeInventoryId === input.storeInventoryId);
   if (existing) {
     existing.quantity += quantity;
     writeCart(lines);
@@ -84,31 +84,31 @@ export function addToCart(input: CartLine): void {
   }
 
   lines.push({
-    sellerInventoryId: input.sellerInventoryId ?? null,
+    storeInventoryId: input.storeInventoryId ?? null,
     quantity,
     unitPrice: input.unitPrice,
     title: input.title,
     image: input.image ?? null,
-    sellerId: input.sellerId ?? null,
-    sellerName: input.sellerName ?? null,
+    storeId: input.storeId ?? null,
+    storeName: input.storeName ?? null,
     configLabel: input.configLabel ?? null,
   });
   writeCart(lines);
 }
 
-export function setCartLineQuantity(sellerInventoryId: string, quantity: number) {
+export function setCartLineQuantity(storeInventoryId: string, quantity: number) {
   const lines = readCart();
   const next =
     quantity <= 0
-      ? lines.filter((line) => line.sellerInventoryId !== sellerInventoryId)
+      ? lines.filter((line) => line.storeInventoryId !== storeInventoryId)
       : lines.map((line) =>
-          line.sellerInventoryId === sellerInventoryId ? { ...line, quantity } : line,
+          line.storeInventoryId === storeInventoryId ? { ...line, quantity } : line,
         );
   writeCart(next);
 }
 
-export function removeFromCart(sellerInventoryId: string) {
-  writeCart(readCart().filter((line) => line.sellerInventoryId !== sellerInventoryId));
+export function removeFromCart(storeInventoryId: string) {
+  writeCart(readCart().filter((line) => line.storeInventoryId !== storeInventoryId));
 }
 
 export function clearCart() {
@@ -142,7 +142,7 @@ export function useCart() {
     ready,
     count: cartItemCount(lines),
     total: cartTotal(lines),
-    sellerIds: uniqueSellerIds(lines),
+    storeIds: uniqueStoreIds(lines),
     clearCart,
   };
 }

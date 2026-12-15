@@ -40,20 +40,20 @@ import {
   removeMember,
   resendInvite,
   revokeInvite,
-  type SellerInvite,
-  type SellerMember,
-} from "@/lib/api/seller-team";
+  type StoreInvite,
+  type StoreMember,
+} from "@/lib/api/store-team";
 import { usePrivilege } from "@/lib/auth/context";
 import type { BaseResponse } from "@/lib/model";
 import type { PaginatedResponse } from "@/lib/api/user";
 
-const TEAM_KEY = ["seller-team"] as const;
+const TEAM_KEY = ["store-team"] as const;
 
 type Request = { endpoint: string; method: "POST" | "PATCH" | "DELETE"; body?: unknown };
 const send = (request: Request) =>
   apiFetch(request.endpoint, { method: request.method, body: request.body });
 
-function fullName(member: SellerMember) {
+function fullName(member: StoreMember) {
   return `${member.firstName} ${member.lastName}`.trim() || member.email;
 }
 
@@ -68,7 +68,7 @@ function useAssignableRoles() {
     queryFn: () => apiFetch(readRoles({ page: 1, size: 100 })),
   });
   return (roles.data?.data ?? []).filter(
-    (role) => !(role.sellerId === null && role.code === "OWNER"),
+    (role) => !(role.storeId === null && role.code === "OWNER"),
   );
 }
 
@@ -81,11 +81,11 @@ export default function TeamPage() {
   const [inviting, setInviting] = useState(false);
   const roles = useAssignableRoles();
 
-  const members = useQuery<BaseResponse<SellerMember[]>>({
+  const members = useQuery<BaseResponse<StoreMember[]>>({
     queryKey: [...TEAM_KEY, "members"],
     queryFn: () => apiFetch(readMembers()),
   });
-  const invites = useQuery<BaseResponse<SellerInvite[]>>({
+  const invites = useQuery<BaseResponse<StoreInvite[]>>({
     queryKey: [...TEAM_KEY, "invites"],
     queryFn: () => apiFetch(readInvites()),
   });
@@ -100,7 +100,7 @@ export default function TeamPage() {
     onError: (error) => apiErrorToast(error, "That didn't work"),
   });
 
-  const remove = async (member: SellerMember) => {
+  const remove = async (member: StoreMember) => {
     const name = fullName(member);
     const ok = await confirm({
       title: `Remove ${name}?`,
@@ -111,7 +111,7 @@ export default function TeamPage() {
     if (ok) action.mutate({ request: removeMember(member.id), done: `${name} removed` });
   };
 
-  const cancel = async (invite: SellerInvite) => {
+  const cancel = async (invite: StoreInvite) => {
     const ok = await confirm({
       title: `Cancel the invite to ${invite.email}?`,
       description: "The link in their email stops working.",

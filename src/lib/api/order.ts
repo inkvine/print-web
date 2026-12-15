@@ -1,11 +1,11 @@
 import { buildRelativeUrl } from "./core";
 import { ReadParams, buildQueryParams } from "./types";
 
-export type SellerOrderItem = {
+export type StoreOrderItem = {
   id: string;
   orderId: string;
-  sellerOrderId: string;
-  sellerInventoryId: string;
+  storeOrderId: string;
+  storeInventoryId: string;
   quantity: number;
   unitPrice: number;
   currency: string;
@@ -48,18 +48,18 @@ export type OrderSummary = {
   totalAmount: number;
   itemCount: number;
   previewItems: OrderSummaryItemPreview[];
-  sellerOrders?: Array<{
+  storeOrders?: Array<{
     id: string;
     orderId: string;
-    sellerId: string;
-    sellerName: string;
+    storeId: string;
+    storeName: string;
     status: string;
   }>;
   createdAt: string;
   updatedAt: string;
 };
 
-export type SellerOrderSummary = {
+export type StoreOrderSummary = {
   id: string;
   orderId: string;
   reference: string;
@@ -75,8 +75,8 @@ export type SellerOrderSummary = {
   autoCancelAt?: string | null;
   itemCount: number;
   previewItems: OrderSummaryItemPreview[];
-  sellerId: string;
-  sellerName: string;
+  storeId: string;
+  storeName: string;
   fulfillmentAddress?: OrderFulfillmentAddress | null;
   createdAt: string;
 };
@@ -96,8 +96,8 @@ export type OrderShipment = {
   deliveredConfirmedBy?: "CUSTOMER" | "SELLER" | "SYSTEM" | null;
 };
 
-export type SellerOrderDetail = SellerOrderSummary & {
-  items: SellerOrderItem[];
+export type StoreOrderDetail = StoreOrderSummary & {
+  items: StoreOrderItem[];
   shipment?: OrderShipment | null;
 };
 
@@ -110,12 +110,12 @@ export type OrderFulfillmentStatus =
   | "PICKED_UP"
   | "CANCELLED";
 
-export function readSellerOrders(params?: ReadParams) {
-  return buildRelativeUrl("/seller-orders", buildQueryParams(params));
+export function readStoreOrders(params?: ReadParams) {
+  return buildRelativeUrl("/store-orders", buildQueryParams(params));
 }
 
-export function readSellerOrderById(id: string) {
-  return buildRelativeUrl(`/seller-orders/${id}`);
+export function readStoreOrderById(id: string) {
+  return buildRelativeUrl(`/store-orders/${id}`);
 }
 
 /** Required when marking an order SHIPPED; the tracking reference is optional. */
@@ -124,13 +124,13 @@ export type ShippingDetails = {
   trackingReference?: string | null;
 };
 
-export function updateSellerOrderStatus(
+export function updateStoreOrderStatus(
   id: string,
   status: OrderFulfillmentStatus,
   shipping?: ShippingDetails,
 ) {
   return {
-    endpoint: `/seller-orders/${id}/status`,
+    endpoint: `/store-orders/${id}/status`,
     method: "PATCH" as const,
     body: { status, ...shipping },
   };

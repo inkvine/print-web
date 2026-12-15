@@ -2,7 +2,7 @@ import { generateUrl } from "@/lib/api";
 
 export type ScanStation = {
   id: string;
-  sellerId: string;
+  storeId: string;
   label: string;
   claimedByUserId: string | null;
   activeSessionId: string | null;
@@ -47,7 +47,7 @@ export type ScanEvent = {
   type: "scan" | "session_item" | "session_item_removed" | "scan_rejected" | "claim_lost";
   isbn?: string;
   stationId: string;
-  sellerId?: string;
+  storeId?: string;
   sessionId?: string;
   added?: boolean;
   quantity?: number;
@@ -154,7 +154,7 @@ export function importScanSession(
 
 export function resolveInventoryIsbn(isbn: string) {
   return {
-    endpoint: "/seller-inventory/resolve-isbn",
+    endpoint: "/store-inventory/resolve-isbn",
     method: "POST" as const,
     body: { isbn },
   };

@@ -4,7 +4,7 @@
  * Token structure requirements:
  * - Required base fields: iss, aud, sub, iat, exp, jti, ctx
  * - Context: CUSTOMER or SELLER
- * - SELLER tokens require: privileges, seller.id, seller.is_owner
+ * - SELLER tokens require: privileges, store.id, store.is_owner
  */
 
 export type TokenContext = "CUSTOMER" | "SELLER" | "PLATFORM";
@@ -19,7 +19,7 @@ export interface BaseTokenFields {
   ctx: TokenContext; // Context
 }
 
-export interface SellerTokenData {
+export interface StoreTokenData {
   id: string;
   role: {
     id: string;
@@ -35,13 +35,13 @@ export interface CustomerToken extends BaseTokenFields {
   ctx: "CUSTOMER";
   /** True if the user is on a store's team; the customer section then links to the seller portal. */
   has_seller?: boolean;
-  // Customer tokens must NOT have: seller (object), privileges, role
+  // Customer tokens must NOT have: store (object), privileges, role
 }
 
 export interface SellerToken extends BaseTokenFields {
   ctx: "SELLER";
   privileges: string[];
-  seller: SellerTokenData;
+  store: StoreTokenData;
 }
 
 export interface PlatformToken extends BaseTokenFields {
@@ -49,7 +49,7 @@ export interface PlatformToken extends BaseTokenFields {
   privileges: string[];
   /** Set when seeded/bootstrap user must change password before platform access */
   pwd_chg?: boolean;
-  // Platform tokens must NOT include: seller
+  // Platform tokens must NOT include: store
 }
 
 export type AccessToken = CustomerToken | SellerToken | PlatformToken;
@@ -61,7 +61,7 @@ export type AccessToken = CustomerToken | SellerToken | PlatformToken;
 export interface Session {
   id: string;
   context: TokenContext;
-  seller?: { id: string; is_owner: boolean; grantId?: string };
+  store?: { id: string; is_owner: boolean; grantId?: string };
   privileges?: string[];
   /** When context is CUSTOMER, true if the user is on a store's team. */
   hasSeller?: boolean;
@@ -74,11 +74,11 @@ export function sessionFromToken(decoded: AccessToken): Session {
     id: decoded.sub,
     context: decoded.ctx,
   };
-  if (decoded.ctx === "SELLER" && "seller" in decoded) {
-    session.seller = {
-      id: decoded.seller.id,
-      is_owner: decoded.seller.is_owner,
-      ...(decoded.seller.grant_id ? { grantId: decoded.seller.grant_id } : {}),
+  if (decoded.ctx === "SELLER" && "store" in decoded) {
+    session.store = {
+      id: decoded.store.id,
+      is_owner: decoded.store.is_owner,
+      ...(decoded.store.grant_id ? { grantId: decoded.store.grant_id } : {}),
     };
     session.privileges = decoded.privileges;
   }
@@ -119,24 +119,24 @@ export function decodeToken(token: string): AccessToken | null {
 
     // Validate SELLER token requirements
     if (payload.ctx === "SELLER") {
-      if (!payload.seller) {
-        console.error("SELLER token missing seller field");
+      if (!payload.store) {
+        console.error("SELLER token missing store field");
         return null;
       }
       if (!payload.privileges || !Array.isArray(payload.privileges)) {
         console.error("SELLER token missing privileges field");
         return null;
       }
-      if (!payload.seller.id || typeof payload.seller.is_owner !== "boolean") {
-        console.error("SELLER token missing required seller fields");
+      if (!payload.store.id || typeof payload.store.is_owner !== "boolean") {
+        console.error("SELLER token missing required store fields");
         return null;
       }
     }
 
     // Validate PLATFORM token requirements
     if (payload.ctx === "PLATFORM") {
-      if (payload.seller) {
-        console.error("PLATFORM token must not have seller field");
+      if (payload.store) {
+        console.error("PLATFORM token must not have store field");
         return null;
       }
       if (!payload.privileges || !Array.isArray(payload.privileges)) {
@@ -147,7 +147,7 @@ export function decodeToken(token: string): AccessToken | null {
 
     // Validate CUSTOMER token prohibitions
     if (payload.ctx === "CUSTOMER") {
-      if (payload.seller || payload.privileges || payload.role) {
+      if (payload.store || payload.privileges || payload.role) {
         console.error("CUSTOMER token contains forbidden fields");
         return null;
       }
@@ -204,17 +204,17 @@ export function isOwner(token: string): boolean {
   if (!decoded || decoded.ctx !== "SELLER") {
     return false;
   }
-  return decoded.seller.is_owner;
+  return decoded.store.is_owner;
 }
 
 /**
- * Get seller ID from token (SELLER context only)
+ * Get the store ID from the token (SELLER context only)
  */
-export function getSellerId(token: string): string | null {
+export function getStoreId(token: string): string | null {
   const decoded = decodeToken(token);
   if (!decoded || decoded.ctx !== "SELLER") {
     return null;
   }
-  return decoded.seller.id;
+  return decoded.store.id;
 }
 

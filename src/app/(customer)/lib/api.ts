@@ -41,14 +41,14 @@ export type VariantsConfig = {
   } | null;
 };
 
-export type SellerRef = {
+export type StoreRef = {
   id: string;
   name: string;
 };
 
 export type PublicOffer = {
   id: string;
-  seller: SellerRef;
+  store: StoreRef;
   work: {
     id: string;
     title: string;
@@ -73,7 +73,7 @@ export type PublicOffer = {
   signed?: boolean | null;
 };
 
-export type PublicSellerWork = {
+export type PublicStoreWork = {
   work: {
     id: string;
     title: string;
@@ -88,18 +88,18 @@ export type PublicSellerWork = {
 
 export type PublicWorkOfferSummary = {
   workId: string;
-  seller: SellerRef;
+  store: StoreRef;
   offerCount: number;
   minPrice?: number | null;
   totalStock: number;
 };
 
-export type PublicSellerOffer = PublicWorkOfferSummary & {
+export type PublicStoreOffer = PublicWorkOfferSummary & {
   offers: PublicOffer[];
   variants: VariantsConfig;
 };
 
-export type PublicSellerProfile = {
+export type PublicStoreProfile = {
   id: string;
   name: string;
   description?: string | null;
@@ -116,29 +116,29 @@ export function readOffers(
 
 }
 
-export function readPublicSellerWorks(
-  sellerId: string,
+export function readPublicStoreWorks(
+  storeId: string,
   params?: ReadParams,
 ) {
   return buildRelativeUrl(
-    `/sellers/${sellerId}/works`,
+    `/stores/${storeId}/works`,
     buildQueryParams(params),
   );
 }
 
-export function readPublicSellerProfile(sellerId: string) {
-  return buildRelativeUrl(`/sellers/${sellerId}/public`);
+export function readPublicStoreProfile(storeId: string) {
+  return buildRelativeUrl(`/stores/${storeId}/public`);
 }
 
-export function readSellerOffers(work_id: string, seller_id: string) {
-  return buildRelativeUrl(`/works/${work_id}/sellers/${seller_id}/offers`);
+export function readStoreOffers(work_id: string, store_id: string) {
+  return buildRelativeUrl(`/works/${work_id}/stores/${store_id}/offers`);
 }
 
 export type OrderItem = {
   id: string;
   orderId: string;
-  sellerOrderId: string;
-  sellerInventoryId: string;
+  storeOrderId: string;
+  storeInventoryId: string;
   quantity: number;
   unitPrice: number;
   currency: string;
@@ -148,7 +148,7 @@ export type OrderItem = {
   updatedAt: string;
   bookTitle: string;
   image: string | null;
-  sellerName: string;
+  storeName: string;
   authorNames: string[];
   /** What a dispute can be opened for on this item now; empty if nothing. */
   disputeReasons: DisputeReason[];
@@ -174,11 +174,11 @@ export type OrderPaymentStatus =
   | "REFUNDED"
   | "PARTIALLY_REFUNDED";
 
-export type SellerOrder = {
+export type StoreOrder = {
   id: string;
   orderId: string;
-  sellerId: string;
-  sellerName: string;
+  storeId: string;
+  storeName: string;
   /** Items plus delivery. */
   totalAmount: number;
   deliveryFeeAmount?: number;
@@ -207,7 +207,7 @@ export type Order = {
   status: string;
   paymentStatus: OrderPaymentStatus;
   fulfillmentAddress?: OrderFulfillmentAddress | null;
-  sellerOrders?: SellerOrder[];
+  storeOrders?: StoreOrder[];
   createdAt: string;
 };
 
@@ -227,7 +227,7 @@ export type DisputeReason =
 export type OrderDispute = {
   id: string;
   orderId: string;
-  sellerOrderId: string;
+  storeOrderId: string;
   reason: DisputeReason;
   /** The customer's own words; always there for OTHER. */
   details?: string | null;
@@ -257,15 +257,15 @@ export type OrderCreatePayload = OrderQuotePayload & {
   totalAmount: number;
 };
 
-export type SellerQuote = {
-  sellerId: string;
-  sellerName: string;
+export type StoreQuote = {
+  storeId: string;
+  storeName: string;
   itemsAmount: number;
   deliveryFeeAmount: number;
   deliveryZoneName?: string | null;
   estimatedDaysMin?: number | null;
   estimatedDaysMax?: number | null;
-  /** Why this seller can't deliver there; the order can't be placed while any seller has one. */
+  /** Why this store can't deliver there; the order can't be placed while any store has one. */
   unavailableReason?: string | null;
 };
 
@@ -274,11 +274,11 @@ export type OrderQuote = {
   itemsAmount: number;
   deliveryFeeAmount: number;
   totalAmount: number;
-  sellers: SellerQuote[];
+  stores: StoreQuote[];
 };
 
 export type OrderItemCreatePayload = {
-  sellerInventoryId: string;
+  storeInventoryId: string;
   quantity: number;
   unitPrice: number;
   discountApplied?: number | null;
@@ -306,16 +306,16 @@ export async function createOrder(payload: OrderCreatePayload) {
   });
 }
 
-export async function confirmDelivery(orderId: string, sellerOrderId: string) {
+export async function confirmDelivery(orderId: string, storeOrderId: string) {
   return apiFetch<void>(
-    `/orders/${orderId}/seller-orders/${sellerOrderId}/confirm-delivery`,
+    `/orders/${orderId}/store-orders/${storeOrderId}/confirm-delivery`,
     { method: "POST" },
   );
 }
 
-/** Cancel one seller's part before it ships, say because it's late; the rest carries on. */
-export async function cancelSellerOrder(orderId: string, sellerOrderId: string) {
-  return apiFetch<void>(`/orders/${orderId}/seller-orders/${sellerOrderId}/cancel`, {
+/** Cancel one store's part before it ships, say because it's late; the rest carries on. */
+export async function cancelStoreOrder(orderId: string, storeOrderId: string) {
+  return apiFetch<void>(`/orders/${orderId}/store-orders/${storeOrderId}/cancel`, {
     method: "POST",
   });
 }

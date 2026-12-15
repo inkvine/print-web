@@ -5,7 +5,7 @@ import type { DeliveryZone, DeliveryZoneArea } from "@/lib/api/delivery-zone";
 // The API's limits (app/delivery_zone/model.py): sellers price by a handful of
 // areas, so LGAs are for carving up a metro area and anything bigger is whole states.
 export const MAX_LGAS_PER_ZONE = 30;
-export const MAX_ZONES_PER_SELLER = 12;
+export const MAX_ZONES_PER_STORE = 12;
 
 /**
  * One state in a zone: all of it, or only some of its LGAs. LGAs are kept while
@@ -19,7 +19,7 @@ export type StateRow = {
 
 /** What the Places section edits; saved as a zone's areas. */
 export type ZonePlaces = {
-  /** The fallback zone: every place the seller's other zones don't list. */
+  /** The fallback zone: every place the store's other zones don't list. */
   everywhereElse: boolean;
   /** Kept while `everywhereElse` is on, so switching back restores them. */
   rows: StateRow[];
@@ -83,7 +83,7 @@ export function placeKey(state: string | null, lga: string | null): string {
   return `${state ?? ""}|${lga ?? ""}`;
 }
 
-/** Which of the seller's other zones already lists each place, by zone name. */
+/** Which of the store's other zones already lists each place, by zone name. */
 export function placesTakenByOtherZones(
   zones: DeliveryZone[],
   editingId: string | null,

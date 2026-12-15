@@ -21,7 +21,7 @@ export interface VerifiedPayload {
   ctx?: TokenContext;
   exp?: number;
   pwd_chg?: boolean;
-  seller?: { id?: string; is_owner?: boolean; grant_id?: string };
+  store?: { id?: string; is_owner?: boolean; grant_id?: string };
   privileges?: string[];
   has_seller?: boolean;
 }

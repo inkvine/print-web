@@ -1,38 +1,38 @@
 "use client";
 
-import { useSellerId, useIsOwner } from "@/lib/auth/context";
+import { useStoreId, useIsOwner } from "@/lib/auth/context";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetch, apiErrorToast } from "@/lib/api";
-import { Seller, readSellerById, updateSeller } from "@/lib/api/seller";
+import { Store, readStoreById, updateStore } from "@/lib/api/store";
 import type { HttpMethod } from "@/lib/api";
 import { toast } from "sonner";
-import { SellerDetailsForm } from "./seller-details-form";
-import { SellerLocationsList } from "./seller-locations-list";
+import { StoreDetailsForm } from "./store-details-form";
+import { StoreLocationsList } from "./store-locations-list";
 import { LegalEntityForm } from "./legal-entity-form";
 import { PayoutAccountPanel } from "./payout-account-panel";
 import { OnboardingAccessPanel } from "./onboarding-access-panel";
 import type { BaseResponse } from "@/lib/model";
 
-export default function SellerAccountPage() {
-  const sellerId = useSellerId();
+export default function StoreAccountPage() {
+  const storeId = useStoreId();
   const isOwner = useIsOwner();
   const queryClient = useQueryClient();
 
-  const sellerKey = ["seller", sellerId] as const;
+  const storeKey = ["store", storeId] as const;
 
   const { data, isLoading, error } = useQuery({
-    queryKey: sellerKey,
-    queryFn: () => apiFetch(readSellerById(sellerId!)) as Promise<BaseResponse<Seller>>,
-    enabled: !!sellerId,
+    queryKey: storeKey,
+    queryFn: () => apiFetch(readStoreById(storeId!)) as Promise<BaseResponse<Store>>,
+    enabled: !!storeId,
   });
 
   const updateMutation = useMutation({
     mutationFn: async (payload: { name?: string; description?: string | null; logo?: string | null; status?: string }) => {
-      const { endpoint, method, body } = updateSeller(sellerId!, payload);
+      const { endpoint, method, body } = updateStore(storeId!, payload);
       return apiFetch(endpoint, { method: method as HttpMethod, body });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: sellerKey });
+      queryClient.invalidateQueries({ queryKey: storeKey });
       toast.success("Storefront details updated");
     },
     onError: (err: Error) => {
@@ -40,9 +40,9 @@ export default function SellerAccountPage() {
     },
   });
 
-  const seller = data?.data;
+  const store = data?.data;
 
-  if (!sellerId) {
+  if (!storeId) {
     return (
       <div className="space-y-4">
         <p className="text-muted-foreground">No seller context. Switch to a storefront to manage its details.</p>
@@ -58,7 +58,7 @@ export default function SellerAccountPage() {
     );
   }
 
-  if (error || !seller) {
+  if (error || !store) {
     return (
       <div className="space-y-4">
         <p className="text-destructive">Failed to load storefront details.</p>
@@ -73,8 +73,8 @@ export default function SellerAccountPage() {
       </div>
 
       {isOwner ? (
-        <SellerDetailsForm
-          seller={seller}
+        <StoreDetailsForm
+          store={store}
           onSubmit={(values) =>
             updateMutation.mutate({ ...values, logo: values.logo || null })
           }
@@ -86,23 +86,23 @@ export default function SellerAccountPage() {
           <dl className="mt-3 grid gap-1 text-sm">
             <div>
               <dt className="font-medium text-foreground">Name</dt>
-              <dd>{seller.name}</dd>
+              <dd>{store.name}</dd>
             </div>
-            {seller.description && (
+            {store.description && (
               <div>
                 <dt className="font-medium text-foreground">Description</dt>
-                <dd>{seller.description}</dd>
+                <dd>{store.description}</dd>
               </div>
             )}
             <div>
               <dt className="font-medium text-foreground">Status</dt>
-              <dd>{seller.status}</dd>
+              <dd>{store.status}</dd>
             </div>
           </dl>
         </div>
       )}
 
-      <SellerLocationsList />
+      <StoreLocationsList />
 
       <LegalEntityForm />
 

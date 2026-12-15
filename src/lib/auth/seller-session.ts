@@ -10,8 +10,8 @@ import { HOME_PATH, sectionUrl } from "../sections";
  */
 
 /** Move this seller session to another of the person's stores. */
-export async function switchStore(sellerId: string): Promise<void> {
-  await apiFetch("/api/auth/switch-store", { method: "POST", body: { sellerId } });
+export async function switchStore(storeId: string): Promise<void> {
+  await apiFetch("/api/auth/switch-store", { method: "POST", body: { storeId } });
   window.location.assign(HOME_PATH.seller);
 }
 
@@ -22,7 +22,7 @@ export async function switchStore(sellerId: string): Promise<void> {
  */
 export async function enterStoreFromAdmin(grantId: string): Promise<void> {
   const { code } = await apiFetch<{ code: string; expiresIn: number }>(
-    `/seller-access-grants/${grantId}/handoff`,
+    `/store-access-grants/${grantId}/handoff`,
     { method: "POST" },
   );
   window.location.assign(

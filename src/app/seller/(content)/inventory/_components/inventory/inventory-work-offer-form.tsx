@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { useApiMutation } from "@/lib/hooks/useApiMutation";
 import { apiErrorToast } from "@/lib/api";
 import { useApiQuery } from "@/lib/hooks/useApiQuery";
-import { publicationKeys, sellerInventoryKeys } from "@/lib/api/query-keys";
+import { publicationKeys, storeInventoryKeys } from "@/lib/api/query-keys";
 import { cn } from "@/lib/utils";
 import { firstImage } from "@/lib/cover";
 import { Input } from "@/components/ui/input";
@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import {
   createInventory,
   readWorkPublications,
-  type SellerInventory,
+  type StoreInventory,
   type PublicationLookup,
 } from "@/app/seller/lib/api/inventory";
 import { INVENTORY_CONDITION_VALUES } from "@/app/seller/lib/inventory-condition";
@@ -64,7 +64,7 @@ export function InventoryWorkOfferForm({
   onPublicationChange,
 }: Props) {
   const queryClient = useQueryClient();
-  const { mutateAsync, isPending } = useApiMutation<SellerInventory>();
+  const { mutateAsync, isPending } = useApiMutation<StoreInventory>();
   const photos = useOfferPhotos();
   // Staff onboarding a store save drafts only; the seller publishes.
   const onboarding = useOnboardingGrantId() != null;
@@ -154,7 +154,7 @@ export function InventoryWorkOfferForm({
         }),
       );
       toast.success(asDraft ? "Saved as draft" : "Added to your inventory");
-      void queryClient.invalidateQueries({ queryKey: sellerInventoryKeys.all });
+      void queryClient.invalidateQueries({ queryKey: storeInventoryKeys.all });
       onSuccess?.(condition);
     } catch (error) {
       apiErrorToast(error, "Failed to add to inventory");

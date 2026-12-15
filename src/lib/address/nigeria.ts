@@ -105,7 +105,7 @@ function optionalPhoneField() {
     });
 }
 
-export const sellerAddressFieldsSchema = z.object({
+export const storeAddressFieldsSchema = z.object({
   line1: z.string().trim().min(1, "Street address is required").max(128),
   line2: z.string().trim().max(128).optional().or(z.literal("")),
   city: z.string().trim().min(1, "Area or town is required").max(128),
@@ -115,7 +115,7 @@ export const sellerAddressFieldsSchema = z.object({
   phoneNumber: optionalPhoneField(),
 });
 
-export type SellerAddressFieldsValues = z.infer<typeof sellerAddressFieldsSchema>;
+export type StoreAddressFieldsValues = z.infer<typeof storeAddressFieldsSchema>;
 
 export const userAddressFormSchema = addressFieldsSchema.extend({
   label: z.string().trim().max(32).optional().or(z.literal("")),
@@ -124,9 +124,9 @@ export const userAddressFormSchema = addressFieldsSchema.extend({
 
 export type UserAddressFormValues = z.infer<typeof userAddressFormSchema>;
 
-export const sellerLocationFormSchema = sellerAddressFieldsSchema.extend({
+export const storeLocationFormSchema = storeAddressFieldsSchema.extend({
   label: z.string().trim().min(1, "Location name is required").max(32),
   pickupEnabled: z.boolean(),
 });
 
-export type SellerLocationFormValues = z.output<typeof sellerLocationFormSchema>;
+export type StoreLocationFormValues = z.output<typeof storeLocationFormSchema>;

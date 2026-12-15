@@ -25,15 +25,15 @@ import {
 import type { HttpMethod } from "@/lib/api";
 import { apiFetch, apiErrorToast } from "@/lib/api";
 import {
-  deleteSellerAddress,
+  deleteStoreAddress,
   formatAddressLine,
-  readSellerAddresses,
-  setPrimarySellerAddress,
-  type SellerAddress,
+  readStoreAddresses,
+  setPrimaryStoreAddress,
+  type StoreAddress,
 } from "@/lib/api/address";
 import { usePrivilege } from "@/lib/auth/context";
 import { useApiQuery } from "@/lib/hooks/useApiQuery";
-import { SellerLocationForm } from "./seller-location-form";
+import { StoreLocationForm } from "./store-location-form";
 import { PaginatedResponse } from "@/lib/model";
 
 
@@ -63,7 +63,7 @@ function LocationCard({
   onSetPrimary,
   isSettingPrimary,
 }: {
-  address: SellerAddress;
+  address: StoreAddress;
   canManage: boolean;
   onEdit: () => void;
   onDelete: () => void;
@@ -140,18 +140,18 @@ function LocationCard({
   );
 }
 
-export function SellerLocationsList() {
+export function StoreLocationsList() {
   const confirm = useConfirm();
   const queryClient = useQueryClient();
   const canRead = usePrivilege("READ_STORE");
   const canManage = usePrivilege("UPDATE_STORE");
-  const listKey = [readSellerAddresses({ page: 1, size: 20 })];
+  const listKey = [readStoreAddresses({ page: 1, size: 20 })];
   const [formOpen, setFormOpen] = useState(false);
-  const [editing, setEditing] = useState<SellerAddress | null>(null);
+  const [editing, setEditing] = useState<StoreAddress | null>(null);
 
-  const { data, isLoading, error } = useApiQuery<PaginatedResponse<SellerAddress>>(
+  const { data, isLoading, error } = useApiQuery<PaginatedResponse<StoreAddress>>(
     listKey,
-    readSellerAddresses({ page: 1, size: 20 }),
+    readStoreAddresses({ page: 1, size: 20 }),
     { enabled: canRead },
   );
 
@@ -159,13 +159,13 @@ export function SellerLocationsList() {
 
   const setPrimaryMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { endpoint, method } = setPrimarySellerAddress(id);
+      const { endpoint, method } = setPrimaryStoreAddress(id);
       return apiFetch(endpoint, { method: method as HttpMethod });
     },
     onMutate: async (id: string) => {
       await queryClient.cancelQueries({ queryKey: listKey });
-      const previous = queryClient.getQueryData<PaginatedResponse<SellerAddress>>(listKey);
-      queryClient.setQueryData<PaginatedResponse<SellerAddress>>(listKey, (current) => {
+      const previous = queryClient.getQueryData<PaginatedResponse<StoreAddress>>(listKey);
+      queryClient.setQueryData<PaginatedResponse<StoreAddress>>(listKey, (current) => {
         if (!current?.data) return current;
         return {
           ...current,
@@ -190,7 +190,7 @@ export function SellerLocationsList() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { endpoint, method } = deleteSellerAddress(id);
+      const { endpoint, method } = deleteStoreAddress(id);
       return apiFetch(endpoint, { method: method as HttpMethod });
     },
     onSuccess: () => {
@@ -220,7 +220,7 @@ export function SellerLocationsList() {
     setFormOpen(true);
   };
 
-  const openEdit = (location: SellerAddress) => {
+  const openEdit = (location: StoreAddress) => {
     setEditing(location);
     setFormOpen(true);
   };
@@ -230,7 +230,7 @@ export function SellerLocationsList() {
     setEditing(null);
   };
 
-  const handleDeleteLocation = async (location: SellerAddress) => {
+  const handleDeleteLocation = async (location: StoreAddress) => {
     const confirmed = await confirm({
       title: "Delete location?",
       description: "This location will be removed from your storefront.",
@@ -301,7 +301,7 @@ export function SellerLocationsList() {
       {canManage && (
         <Dialog open={formOpen} onOpenChange={(open) => !open && closeForm()}>
           <DialogContent>
-            <SellerLocationForm editing={editing} onCancel={closeForm} />
+            <StoreLocationForm editing={editing} onCancel={closeForm} />
           </DialogContent>
         </Dialog>
       )}

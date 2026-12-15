@@ -4,15 +4,15 @@ import { notFound } from "next/navigation";
 import { Store } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
 import {
-  PublicSellerProfile,
-  readPublicSellerProfile,
+  PublicStoreProfile,
+  readPublicStoreProfile,
 } from "@customer/api";
-import { SellerInventory } from "./seller-inventory";
+import { StoreInventory } from "./store-inventory";
 import type { BaseResponse } from "@/lib/model";
 
-async function getSellerProfile(id: string): Promise<PublicSellerProfile | null> {
+async function getStoreProfile(id: string): Promise<PublicStoreProfile | null> {
   try {
-    const res = await apiFetch<BaseResponse<PublicSellerProfile>>(readPublicSellerProfile(id));
+    const res = await apiFetch<BaseResponse<PublicStoreProfile>>(readPublicStoreProfile(id));
     return res.data ?? null;
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) return null;
@@ -20,14 +20,14 @@ async function getSellerProfile(id: string): Promise<PublicSellerProfile | null>
   }
 }
 
-export default async function SellerPage({
+export default async function StorePage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const seller = await getSellerProfile(id);
-  if (!seller) notFound();
+  const store = await getStoreProfile(id);
+  if (!store) notFound();
 
   return (
     <div className="storefront-paper min-h-[70vh]">
@@ -42,9 +42,9 @@ export default async function SellerPage({
 
         <header className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-start">
           <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden bg-muted sm:h-24 sm:w-24">
-            {seller.logo ? (
+            {store.logo ? (
               <img
-                src={seller.logo}
+                src={store.logo}
                 alt=""
                 className="h-full w-full object-cover"
               />
@@ -55,11 +55,11 @@ export default async function SellerPage({
 
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-4xl font-bold tracking-tight md:text-5xl">
-              {seller.name}
+              {store.name}
             </h1>
-            {seller.description ? (
+            {store.description ? (
               <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
-                {seller.description}
+                {store.description}
               </p>
             ) : (
               <p className="mt-3 text-muted-foreground">
@@ -71,7 +71,7 @@ export default async function SellerPage({
 
         <section className="mt-12">
           <h2 className="font-display text-2xl font-bold tracking-tight">
-            {seller.name}&apos;s books
+            {store.name}&apos;s books
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Browse titles available from this seller
@@ -84,7 +84,7 @@ export default async function SellerPage({
               </div>
             }
           >
-            <SellerInventory sellerId={id} />
+            <StoreInventory storeId={id} />
           </Suspense>
         </section>
       </div>

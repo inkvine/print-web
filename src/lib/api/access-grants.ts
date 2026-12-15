@@ -14,8 +14,8 @@ export type AccessGrantStatus =
 
 export type AccessGrant = {
   id: string;
-  sellerId: string;
-  sellerName: string | null;
+  storeId: string;
+  storeName: string | null;
   kind: "ONBOARDING";
   status: AccessGrantStatus;
   note: string | null;
@@ -31,7 +31,7 @@ export type AccessGrant = {
   createdAt: string;
 };
 
-export type OnboardingSellerOption = { id: string; name: string };
+export type OnboardingStoreOption = { id: string; name: string };
 
 export const ACCESS_GRANT_STATUS_LABELS: Record<AccessGrantStatus, string> = {
   PENDING: "Waiting for seller",
@@ -46,20 +46,20 @@ export const ACCESS_GRANT_STATUS_LABELS: Record<AccessGrantStatus, string> = {
 // Platform staff
 
 export function readStaffAccessGrants(openOnly: boolean) {
-  return generateUrl("/seller-access-grants", { open_only: String(openOnly) });
+  return generateUrl("/store-access-grants", { open_only: String(openOnly) });
 }
 
-export function searchOnboardingSellers(search: string) {
-  return generateUrl("/seller-access-grants/sellers", { search });
+export function searchOnboardingStores(search: string) {
+  return generateUrl("/store-access-grants/stores", { search });
 }
 
 export function requestAccessGrant(payload: {
-  sellerId: string;
+  storeId: string;
   durationDays: number;
   note?: string;
 }) {
   return {
-    endpoint: "/seller-access-grants",
+    endpoint: "/store-access-grants",
     method: "POST" as const,
     body: payload,
   };
@@ -67,16 +67,16 @@ export function requestAccessGrant(payload: {
 
 export function withdrawAccessGrant(id: string, reason: string) {
   return {
-    endpoint: `/seller-access-grants/${id}/withdraw`,
+    endpoint: `/store-access-grants/${id}/withdraw`,
     method: "POST" as const,
     body: { reason },
   };
 }
 
-// Seller owner
+// Store owner
 
-export function readSellerAccessGrants() {
-  return generateUrl("/seller-access-grants/seller");
+export function readStoreAccessGrants() {
+  return generateUrl("/store-access-grants/store");
 }
 
 export function decideAccessGrant(
@@ -85,7 +85,7 @@ export function decideAccessGrant(
   reason?: string,
 ) {
   return {
-    endpoint: `/seller-access-grants/${id}/${decision}`,
+    endpoint: `/store-access-grants/${id}/${decision}`,
     method: "POST" as const,
     body: reason ? { reason } : {},
   };

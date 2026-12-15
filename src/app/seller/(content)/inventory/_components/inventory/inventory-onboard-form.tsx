@@ -18,7 +18,7 @@ import { AutocompleteSelect } from "@/components/autocomplete";
 import { useApiMutation } from "@/lib/hooks/useApiMutation";
 import { useApiQuery } from "@/lib/hooks/useApiQuery";
 import { apiFetch } from "@/lib/api";
-import { workKeys, sellerInventoryKeys } from "@/lib/api/query-keys";
+import { workKeys, storeInventoryKeys } from "@/lib/api/query-keys";
 import { PaginatedResponse } from "@/lib/api/user";
 import {
   createInventory,
@@ -26,7 +26,7 @@ import {
   type CatalogWork,
   type PublicationLookup,
   type InventoryCreatePayload,
-  type SellerInventory,
+  type StoreInventory,
 } from "@/app/seller/lib/api/inventory";
 import { resolveInventoryIsbn } from "@/app/seller/lib/api/scan-station";
 import { InventoryWorkOfferForm } from "./inventory-work-offer-form";
@@ -283,7 +283,7 @@ export function InventoryOnboardForm({
   const [newBookAuthors, setNewBookAuthors] = useState<NewBookAuthor[]>([]);
   const [titleQuery, setTitleQuery] = useState("");
   const [debouncedTitle, setDebouncedTitle] = useState("");
-  const { mutateAsync, isPending } = useApiMutation<SellerInventory>();
+  const { mutateAsync, isPending } = useApiMutation<StoreInventory>();
   const photos = useOfferPhotos();
   // Staff onboarding a store save drafts only; the seller publishes.
   const onboarding = useOnboardingGrantId() != null;
@@ -443,7 +443,7 @@ export function InventoryOnboardForm({
 
     try {
       await mutateAsync(createInventory(payload));
-      await queryClient.invalidateQueries({ queryKey: sellerInventoryKeys.all });
+      await queryClient.invalidateQueries({ queryKey: storeInventoryKeys.all });
       toast.success(values.status === "DRAFT" ? "Saved as draft" : "Inventory added");
       reset();
       onSuccess?.({

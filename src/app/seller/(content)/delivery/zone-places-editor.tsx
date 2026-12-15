@@ -165,13 +165,13 @@ type ZonePlacesEditorProps = {
   onChange: (places: ZonePlaces) => void;
   /** The store's own state starts as "only some LGAs", since that's where local pricing happens. */
   ownState?: string;
-  /** Places the seller's other zones already list, by zone name. */
+  /** Places the store's other zones already list, by zone name. */
   takenBy: Map<string, string>;
 };
 
 /**
  * Picks the places a zone covers, one row per state: all of it, or only some of
- * its LGAs. A zone can instead be the fallback for everywhere the seller's
+ * its LGAs. A zone can instead be the fallback for everywhere the store's
  * other zones don't list.
  */
 export function ZonePlacesEditor({ value, onChange, ownState, takenBy }: ZonePlacesEditorProps) {
@@ -197,7 +197,7 @@ export function ZonePlacesEditor({ value, onChange, ownState, takenBy }: ZonePla
   });
   const setRows = (rows: StateRow[]) => onChange({ ...value, rows });
   const lgasListed = lgaCount(value);
-  // A seller has at most one fallback zone.
+  // A store has at most one fallback zone.
   const fallbackZone = takenBy.get(placeKey(null, null));
 
   return (

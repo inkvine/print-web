@@ -26,7 +26,7 @@ function writeStored(id: string | null) {
 }
 
 /**
- * The seller's stations plus the one this browser is scanning with. Shared by
+ * The store's stations plus the one this browser is scanning with. Shared by
  * the inventory page and the batch page so both talk about the same scanner.
  */
 export function useSelectedScanStation() {

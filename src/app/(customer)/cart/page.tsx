@@ -40,7 +40,7 @@ export default function CartPage() {
               <ul className="divide-y divide-border/70 border-y border-border/70">
                 {lines.map((line) => (
                   <li
-                    key={line.sellerInventoryId}
+                    key={line.storeInventoryId}
                     className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center"
                   >
                     <div className="h-28 w-20 shrink-0 overflow-hidden bg-muted">
@@ -61,9 +61,9 @@ export default function CartPage() {
                           {line.configLabel}
                         </p>
                       ) : null}
-                      {line.sellerName ? (
+                      {line.storeName ? (
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Sold by {line.sellerName}
+                          Sold by {line.storeName}
                         </p>
                       ) : null}
                       <p className="mt-2 text-sm font-medium">
@@ -71,17 +71,17 @@ export default function CartPage() {
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <label className="sr-only" htmlFor={`qty-${line.sellerInventoryId}`}>
+                      <label className="sr-only" htmlFor={`qty-${line.storeInventoryId}`}>
                         Quantity
                       </label>
                       <input
-                        id={`qty-${line.sellerInventoryId}`}
+                        id={`qty-${line.storeInventoryId}`}
                         type="number"
                         min={1}
                         value={line.quantity}
                         onChange={(e) =>
                           setCartLineQuantity(
-                            line.sellerInventoryId,
+                            line.storeInventoryId,
                             Math.max(1, Number(e.target.value) || 1),
                           )
                         }
@@ -91,7 +91,7 @@ export default function CartPage() {
                         type="button"
                         variant="ghost"
                         size="sm"
-                        onClick={() => removeFromCart(line.sellerInventoryId)}
+                        onClick={() => removeFromCart(line.storeInventoryId)}
                       >
                         Remove
                       </Button>

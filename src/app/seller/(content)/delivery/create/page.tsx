@@ -8,7 +8,7 @@ import { usePrivilege } from "@/lib/auth/context";
 import type { BaseResponse } from "@/lib/model";
 import { usePrimaryLocation } from "../use-primary-location";
 import { ZoneForm } from "../zone-form";
-import { MAX_ZONES_PER_SELLER } from "../zone-places";
+import { MAX_ZONES_PER_STORE } from "../zone-places";
 
 export default function CreateDeliveryZonePage() {
   const canManage = usePrivilege("UPDATE_STORE");
@@ -26,10 +26,10 @@ export default function CreateDeliveryZonePage() {
       </p>
     );
   }
-  if ((zones.data?.data.length ?? 0) >= MAX_ZONES_PER_SELLER) {
+  if ((zones.data?.data.length ?? 0) >= MAX_ZONES_PER_STORE) {
     return (
       <p className="text-sm text-muted-foreground">
-        You have {MAX_ZONES_PER_SELLER} zones, which is the limit. Merge zones to add another.
+        You have {MAX_ZONES_PER_STORE} zones, which is the limit. Merge zones to add another.
       </p>
     );
   }

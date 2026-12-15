@@ -13,12 +13,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ detail: "Unauthorized" }, { status: 401 });
   }
   try {
-    const { sellerId } = (await request.json()) as { sellerId?: string };
-    if (!sellerId) {
-      return NextResponse.json({ detail: "sellerId required" }, { status: 400 });
+    const { storeId } = (await request.json()) as { storeId?: string };
+    if (!storeId) {
+      return NextResponse.json({ detail: "storeId required" }, { status: 400 });
     }
     const res = await backendFetch<{ token: string }>(
-      `/seller/auth/switch/${encodeURIComponent(sellerId)}`,
+      `/seller/auth/switch/${encodeURIComponent(storeId)}`,
       { method: "POST", token },
     );
     return applyAuthCookie(NextResponse.json({ message: "Switched" }), res.token, request);

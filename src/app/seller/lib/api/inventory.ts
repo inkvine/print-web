@@ -69,15 +69,15 @@ export type PublicationRef = {
   images: string[];
 };
 
-export type SellerRef = {
+export type StoreRef = {
   id: string;
   name: string;
   status?: string;
 };
 
-export type SellerInventory = {
+export type StoreInventory = {
   id: string;
-  seller: SellerRef;
+  store: StoreRef;
   work: WorkRef;
   publication: PublicationRef;
   price: number | null;
@@ -102,23 +102,23 @@ export function describeMissing(missing: OfferRequirement[]): string {
   return `Needs ${missing.join(", ")}`;
 }
 
-export type SellerListingStatusFilter = "DRAFT" | "ACTIVE" | "INACTIVE";
+export type StoreListingStatusFilter = "DRAFT" | "ACTIVE" | "INACTIVE";
 
-export type SellerInventoryUpdatePayload = {
+export type StoreInventoryUpdatePayload = {
   price?: string;
   stock?: number;
   condition?: string | null;
   signed?: boolean | null;
   description?: string | null;
   images?: string[] | null;
-  status?: SellerListingStatusFilter;
+  status?: StoreListingStatusFilter;
 };
 
-export function inventoryTitle(item: SellerInventory) {
+export function inventoryTitle(item: StoreInventory) {
   return (item.publication.title || item.work.title || "").trim();
 }
 
-export function inventoryImage(item: SellerInventory) {
+export function inventoryImage(item: StoreInventory) {
   return (
     firstImage(item.images) ||
     firstImage(item.publication.images) ||
@@ -148,45 +148,45 @@ export function readWorkPublications(workId: string) {
   return generateUrl(`/works/${workId}/publications`);
 }
 
-export function readSellerInventory(params?: {
+export function readStoreInventory(params?: {
   page?: number;
   size?: number;
   search?: string;
-  status?: SellerListingStatusFilter;
+  status?: StoreListingStatusFilter;
 }) {
-  return generateUrl("/seller-inventory", params);
+  return generateUrl("/store-inventory", params);
 }
 
-export function readSellerInventoryStatusCounts() {
-  return generateUrl("/seller-inventory/status-counts");
+export function readStoreInventoryStatusCounts() {
+  return generateUrl("/store-inventory/status-counts");
 }
 
 /** Matches the server's per-offer limit. */
 export const MAX_OFFER_PHOTOS = 6;
 
 export function uploadOfferPhotoToStaging(file: File) {
-  return uploadImageToStaging("/seller-inventory/upload-url", file);
+  return uploadImageToStaging("/store-inventory/upload-url", file);
 }
 
 export function createInventory(payload: InventoryCreatePayload) {
   return {
-    endpoint: "/seller-inventory",
+    endpoint: "/store-inventory",
     method: "POST" as const,
     body: payload,
   };
 }
 
-export function updateSellerInventory(id: string, payload: SellerInventoryUpdatePayload) {
+export function updateStoreInventory(id: string, payload: StoreInventoryUpdatePayload) {
   return {
-    endpoint: `/seller-inventory/${id}`,
+    endpoint: `/store-inventory/${id}`,
     method: "PATCH" as const,
     body: payload,
   };
 }
 
-export function deleteSellerInventory(id: string) {
+export function deleteStoreInventory(id: string) {
   return {
-    endpoint: `/seller-inventory/${id}`,
+    endpoint: `/store-inventory/${id}`,
     method: "DELETE" as const,
   };
 }

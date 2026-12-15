@@ -1,4 +1,4 @@
-export const SELLER_BOOK_LISTING_STATUSES = [
+export const STORE_BOOK_LISTING_STATUSES = [
   "DRAFT",
   "ACTIVE",
   "INACTIVE",
@@ -6,19 +6,19 @@ export const SELLER_BOOK_LISTING_STATUSES = [
   "DELETED",
 ] as const;
 
-export type SellerBookListingStatus =
-  (typeof SELLER_BOOK_LISTING_STATUSES)[number];
+export type StoreBookListingStatus =
+  (typeof STORE_BOOK_LISTING_STATUSES)[number];
 
-export const SELLER_MUTABLE_LISTING_STATUSES = [
+export const STORE_MUTABLE_LISTING_STATUSES = [
   "DRAFT",
   "ACTIVE",
   "INACTIVE",
 ] as const;
 
-export type SellerMutableListingStatus =
-  (typeof SELLER_MUTABLE_LISTING_STATUSES)[number];
+export type StoreMutableListingStatus =
+  (typeof STORE_MUTABLE_LISTING_STATUSES)[number];
 
-const LABELS: Record<SellerBookListingStatus, string> = {
+const LABELS: Record<StoreBookListingStatus, string> = {
   DRAFT: "Draft",
   ACTIVE: "Live",
   INACTIVE: "Paused",
@@ -26,7 +26,7 @@ const LABELS: Record<SellerBookListingStatus, string> = {
   DELETED: "Deleted",
 };
 
-const DESCRIPTIONS: Partial<Record<SellerBookListingStatus, string>> = {
+const DESCRIPTIONS: Partial<Record<StoreBookListingStatus, string>> = {
   DRAFT:
     "Not published yet — customers cannot see or buy this offer. Only available before first go-live.",
   ACTIVE: "Live — visible when in stock",
@@ -37,43 +37,43 @@ const DESCRIPTIONS: Partial<Record<SellerBookListingStatus, string>> = {
 };
 
 /** Seller-selectable statuses from the listing's current status. */
-const SELLER_LISTING_STATUS_TRANSITIONS: Record<
-  SellerMutableListingStatus,
-  readonly SellerMutableListingStatus[]
+const STORE_LISTING_STATUS_TRANSITIONS: Record<
+  StoreMutableListingStatus,
+  readonly StoreMutableListingStatus[]
 > = {
   DRAFT: ["DRAFT", "ACTIVE"],
   ACTIVE: ["ACTIVE", "INACTIVE"],
   INACTIVE: ["INACTIVE", "ACTIVE"],
 };
 
-export function allowedSellerListingStatuses(
+export function allowedStoreListingStatuses(
   currentStatus: string,
-): SellerMutableListingStatus[] {
-  if (currentStatus in SELLER_LISTING_STATUS_TRANSITIONS) {
+): StoreMutableListingStatus[] {
+  if (currentStatus in STORE_LISTING_STATUS_TRANSITIONS) {
     return [
-      ...SELLER_LISTING_STATUS_TRANSITIONS[
-        currentStatus as SellerMutableListingStatus
+      ...STORE_LISTING_STATUS_TRANSITIONS[
+        currentStatus as StoreMutableListingStatus
       ],
     ];
   }
-  if (isSellerMutableListingStatus(currentStatus)) {
+  if (isStoreMutableListingStatus(currentStatus)) {
     return [currentStatus];
   }
   return ["DRAFT"];
 }
 
 export function listingStatusLabel(status: string): string {
-  return LABELS[status as SellerBookListingStatus] ?? status;
+  return LABELS[status as StoreBookListingStatus] ?? status;
 }
 
 export function listingStatusDescription(status: string): string | undefined {
-  return DESCRIPTIONS[status as SellerBookListingStatus];
+  return DESCRIPTIONS[status as StoreBookListingStatus];
 }
 
-export function isSellerMutableListingStatus(
+export function isStoreMutableListingStatus(
   status: string,
-): status is SellerMutableListingStatus {
-  return (SELLER_MUTABLE_LISTING_STATUSES as readonly string[]).includes(
+): status is StoreMutableListingStatus {
+  return (STORE_MUTABLE_LISTING_STATUSES as readonly string[]).includes(
     status,
   );
 }

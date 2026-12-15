@@ -1,15 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { workKeys, sellerInventoryKeys } from "@/lib/api/query-keys";
-import { useSellerId } from "@/lib/auth/context";
+import { workKeys, storeInventoryKeys } from "@/lib/api/query-keys";
+import { useStoreId } from "@/lib/auth/context";
 import usePagination from "@/lib/pagination/usePagination";
 import {
-  readSellerInventory,
+  readStoreInventory,
   readWorks,
   type CatalogWork,
-  type SellerInventory,
-  type SellerListingStatusFilter,
+  type StoreInventory,
+  type StoreListingStatusFilter,
 } from "@/app/seller/lib/api/inventory";
 
 function searchOrUndefined(s: string): string | undefined {
@@ -66,21 +66,21 @@ export function useGlobalBooks(): UseGlobalBooksReturn {
   };
 }
 
-export interface UseSellerInventoryReturn {
-  inventory: SellerInventory[];
+export interface UseStoreInventoryReturn {
+  inventory: StoreInventory[];
   isLoading: boolean;
   pagination: { pageIndex: number; pageSize: number };
   setPagination: React.Dispatch<
     React.SetStateAction<{ pageIndex: number; pageSize: number }>
   >;
   totalPages: number;
-  status: SellerListingStatusFilter | undefined;
-  setStatus: (status: SellerListingStatusFilter | undefined) => void;
+  status: StoreListingStatusFilter | undefined;
+  setStatus: (status: StoreListingStatusFilter | undefined) => void;
 }
 
-export function useSellerInventory(): UseSellerInventoryReturn {
-  const sellerId = useSellerId();
-  const [status, setStatus] = useState<SellerListingStatusFilter | undefined>();
+export function useStoreInventory(): UseStoreInventoryReturn {
+  const storeId = useStoreId();
+  const [status, setStatus] = useState<StoreListingStatusFilter | undefined>();
   const params = useMemo(() => ({ status }), [status]);
 
   const {
@@ -89,15 +89,15 @@ export function useSellerInventory(): UseSellerInventoryReturn {
     pagination,
     setPagination,
     totalPages,
-  } = usePagination<SellerInventory>({
-    queryKey: [...sellerInventoryKeys.all, sellerId ?? ""],
+  } = usePagination<StoreInventory>({
+    queryKey: [...storeInventoryKeys.all, storeId ?? ""],
     getUrl: ({ page, size }) => {
-      if (!sellerId) return "";
-      return readSellerInventory({ page, size, status });
+      if (!storeId) return "";
+      return readStoreInventory({ page, size, status });
     },
     initialPageSize: 10,
     params,
-    enabled: Boolean(sellerId),
+    enabled: Boolean(storeId),
   });
 
   return {

@@ -28,7 +28,7 @@ const CUSTOMER_ROUTES: Record<string, RouteRule> = {
   "/reset-password": PUBLIC,
   "/books": PUBLIC,
   "/books/*": PUBLIC,
-  "/shops/*": PUBLIC,
+  "/stores/*": PUBLIC,
   "/cart": PUBLIC,
   "/change-password": SIGNED_IN,
   "/checkout": SIGNED_IN,

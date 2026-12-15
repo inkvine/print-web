@@ -1,29 +1,29 @@
 import Link from "next/link";
 import {
   formatPrice,
-  type PublicSellerWork,
+  type PublicStoreWork,
 } from "@customer/api";
 import { firstImage } from "@/lib/cover";
 import { cn } from "@/lib/utils";
 import { BookCoverFallback } from "@/components/books/book-cover-fallback";
 
-type SellerWorkCardProps = {
-  listing: PublicSellerWork;
-  sellerId: string;
+type StoreWorkCardProps = {
+  listing: PublicStoreWork;
+  storeId: string;
   animationDelay?: number;
   className?: string;
 };
 
-export function SellerWorkCard({
+export function StoreWorkCard({
   listing,
-  sellerId,
+  storeId,
   animationDelay,
   className,
-}: SellerWorkCardProps) {
+}: StoreWorkCardProps) {
   const { work, minPrice } = listing;
   const cover = firstImage(work.images);
   const author = work.authors?.[0]?.name;
-  const href = `/books/${work.id}?seller=${sellerId}#buy`;
+  const href = `/books/${work.id}?store=${storeId}#buy`;
 
   return (
     <article

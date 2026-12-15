@@ -22,8 +22,8 @@ import {
   declineInvite,
   lookupInvite,
   registerFromInvite,
-  type SellerInviteLookup,
-} from "@/lib/api/seller-team";
+  type StoreInviteLookup,
+} from "@/lib/api/store-team";
 import { useAuth } from "@/lib/auth/context";
 import { endSectionSession } from "@/lib/auth/logout";
 import { readUserProfileCookie } from "@/lib/auth/profile-cookie";
@@ -43,12 +43,12 @@ function InviteContent() {
   const [declined, setDeclined] = useState(false);
 
   const lookup = useQuery({
-    queryKey: ["seller-invite", token],
+    queryKey: ["store-invite", token],
     enabled: Boolean(token),
     retry: false,
     queryFn: async () => {
       const request = lookupInvite(token);
-      const result = await apiFetch<BaseResponse<SellerInviteLookup> | null>(request.endpoint, {
+      const result = await apiFetch<BaseResponse<StoreInviteLookup> | null>(request.endpoint, {
         method: request.method,
         body: request.body,
         silentStatuses: [404, 422],
@@ -76,7 +76,7 @@ function InviteContent() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader className="text-center">
-        <CardTitle className="text-xl">Join {invite.sellerName}</CardTitle>
+        <CardTitle className="text-xl">Join {invite.storeName}</CardTitle>
         <CardDescription>
           {invite.invitedByName} invited <strong>{invite.email}</strong> to join as{" "}
           {invite.roleName}.
@@ -102,7 +102,7 @@ function InviteContent() {
   );
 }
 
-function SignedIn({ invite, token }: { invite: SellerInviteLookup; token: string }) {
+function SignedIn({ invite, token }: { invite: StoreInviteLookup; token: string }) {
   const signedInAs = readUserProfileCookie()?.email;
   const wrongAccount =
     signedInAs !== undefined && signedInAs.toLowerCase() !== invite.email.toLowerCase();
@@ -114,8 +114,8 @@ function SignedIn({ invite, token }: { invite: SellerInviteLookup; token: string
     },
     // Joined: move this seller session into the new store.
     onSuccess: async () => {
-      toast.success(`Welcome to ${invite.sellerName}`);
-      await switchStore(invite.sellerId);
+      toast.success(`Welcome to ${invite.storeName}`);
+      await switchStore(invite.storeId);
     },
     onError: (error) => apiErrorToast(error, "Could not accept the invitation"),
   });
@@ -140,12 +140,12 @@ function SignedIn({ invite, token }: { invite: SellerInviteLookup; token: string
   }
   return (
     <Button className="w-full" disabled={accept.isPending} onClick={() => accept.mutate()}>
-      {accept.isPending ? "Joining…" : `Join ${invite.sellerName}`}
+      {accept.isPending ? "Joining…" : `Join ${invite.storeName}`}
     </Button>
   );
 }
 
-function Register({ invite, token }: { invite: SellerInviteLookup; token: string }) {
+function Register({ invite, token }: { invite: StoreInviteLookup; token: string }) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [password, setPassword] = useState("");
@@ -162,11 +162,11 @@ function Register({ invite, token }: { invite: SellerInviteLookup; token: string
       // The account exists and is on the team; sign in to that store.
       await apiFetch("/api/auth/login", {
         method: "POST",
-        body: { email: invite.email, password, sellerId: invite.sellerId },
+        body: { email: invite.email, password, storeId: invite.storeId },
       });
     },
     onSuccess: () => {
-      toast.success(`Welcome to ${invite.sellerName}`);
+      toast.success(`Welcome to ${invite.storeName}`);
       window.location.assign(HOME_PATH.seller);
     },
     onError: (error) => apiErrorToast(error, "Could not create your account"),

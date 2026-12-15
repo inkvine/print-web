@@ -14,10 +14,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ detail: "Please sign in again." }, { status: 401 });
   }
   try {
-    const { sellerId } = (await request.json()) as { sellerId?: string };
+    const { storeId } = (await request.json()) as { storeId?: string };
     const res = await backendFetch<{ token: string }>("/seller/auth/select", {
       method: "POST",
-      body: { selectionTicket: ticket, sellerId },
+      body: { selectionTicket: ticket, storeId },
     });
     const response = NextResponse.json({ message: "Signed in" });
     // The ticket is single-use on the API either way.

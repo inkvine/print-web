@@ -4,7 +4,7 @@ import { ReadParams, buildQueryParams } from "./types";
 export type Role = {
   id: string;
   /** Null for system roles (e.g. Owner), which every store sees but can't change. */
-  sellerId: string | null;
+  storeId: string | null;
   name: string;
   code: string;
   description?: string | null;

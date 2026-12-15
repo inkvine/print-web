@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Store } from "lucide-react";
+import { Store as StoreIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
@@ -17,8 +17,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ProfileImageUpload } from "@/components/profile-image-upload";
-import type { Seller } from "@/lib/api/seller";
-import { uploadSellerLogo } from "@/lib/api/profile-image";
+import type { Store } from "@/lib/api/store";
+import { uploadStoreLogo } from "@/lib/api/profile-image";
 
 const schema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -27,19 +27,19 @@ const schema = z.object({
   status: z.enum(["ACTIVE", "INACTIVE"]),
 });
 
-export type SellerDetailsFormValues = z.infer<typeof schema>;
+export type StoreDetailsFormValues = z.infer<typeof schema>;
 
-type SellerDetailsFormProps = {
-  seller: Seller;
-  onSubmit: (values: SellerDetailsFormValues) => void;
+type StoreDetailsFormProps = {
+  store: Store;
+  onSubmit: (values: StoreDetailsFormValues) => void;
   isPending?: boolean;
 };
 
-export function SellerDetailsForm({
-  seller,
+export function StoreDetailsForm({
+  store,
   onSubmit,
   isPending = false,
-}: SellerDetailsFormProps) {
+}: StoreDetailsFormProps) {
   const [isLogoUploading, setIsLogoUploading] = useState(false);
   const {
     register,
@@ -47,13 +47,13 @@ export function SellerDetailsForm({
     setValue,
     watch,
     formState: { errors },
-  } = useForm<SellerDetailsFormValues>({
+  } = useForm<StoreDetailsFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      name: seller.name,
-      description: seller.description ?? "",
-      logo: seller.logo ?? "",
-      status: (seller.status === "ACTIVE" || seller.status === "INACTIVE" ? seller.status : "ACTIVE") as "ACTIVE" | "INACTIVE",
+      name: store.name,
+      description: store.description ?? "",
+      logo: store.logo ?? "",
+      status: (store.status === "ACTIVE" || store.status === "INACTIVE" ? store.status : "ACTIVE") as "ACTIVE" | "INACTIVE",
     },
   });
 
@@ -94,9 +94,9 @@ export function SellerDetailsForm({
           id="logo"
           label="Logo"
           shape="square"
-          placeholderIcon={Store}
-          entityId={seller.id}
-          onUpload={uploadSellerLogo}
+          placeholderIcon={StoreIcon}
+          entityId={store.id}
+          onUpload={uploadStoreLogo}
           value={logo}
           onChange={(url) => setValue("logo", url, { shouldDirty: true })}
           onUploadingChange={setIsLogoUploading}

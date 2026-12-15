@@ -14,10 +14,10 @@ import {
   formatPrice,
   PublicOffer,
   PublicWorkOfferSummary,
-  readSellerOffers,
+  readStoreOffers,
   VariantKey,
   VariantsConfig,
-  type PublicSellerOffer,
+  type PublicStoreOffer,
 } from "@customer/api";
 import { addToCart, type CartLine } from "@customer/cart";
 import { Button } from "@/components/ui/button";
@@ -100,15 +100,15 @@ function OfferAddToCart({
     qty: number,
   ): CartLine {
     return {
-      sellerInventoryId: offer.id ?? null,
+      storeInventoryId: offer.id ?? null,
       unitPrice: offer.price,
       title: offer.publication.title || offer.work.title || "",
       image:
         firstImage(offer.images) ||
         firstImage(offer.publication.images) ||
         firstImage(offer.work.images),
-      sellerId: offer.seller.id,
-      sellerName: offer.seller.name,
+      storeId: offer.store.id,
+      storeName: offer.store.name,
       configLabel: formatOfferConfig(selectedVariants),
       quantity: qty,
     };
@@ -222,7 +222,7 @@ type OfferAccordionItemProps = {
   offer: PublicWorkOfferSummary;
   expanded: boolean;
   onToggle: () => void;
-  sellerOffer: PublicSellerOffer | null | undefined;
+  storeOffer: PublicStoreOffer | null | undefined;
   isLoading: boolean;
 };
 
@@ -230,10 +230,10 @@ function OfferAccordionItem({
   offer,
   expanded,
   onToggle,
-  sellerOffer,
+  storeOffer,
   isLoading,
 }: OfferAccordionItemProps) {
-  const panelId = `offer-panel-${offer.seller.id}`;
+  const panelId = `offer-panel-${offer.store.id}`;
   const [selectedPrice, setSelectedPrice] = useState<number | null>(null);
 
   useEffect(() => {
@@ -255,7 +255,7 @@ function OfferAccordionItem({
     <li className="overflow-hidden border border-border bg-card">
       <button
         type="button"
-        id={`offer-trigger-${offer.seller.id}`}
+        id={`offer-trigger-${offer.store.id}`}
         aria-expanded={expanded}
         aria-controls={panelId}
         onClick={onToggle}
@@ -268,12 +268,12 @@ function OfferAccordionItem({
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2">
             <span className="font-display text-md font-semibold">
-              {offer.seller.name}
+              {offer.store.name}
             </span>
             <Link
-              href={`/shops/${offer.seller.id}`}
+              href={`/stores/${offer.store.id}`}
               className="inline-flex shrink-0 rounded-sm text-accent transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/25"
-              aria-label={`Visit ${offer.seller.name} storefront`}
+              aria-label={`Visit ${offer.store.name} storefront`}
               title="Visit storefront"
               onClick={(e) => e.stopPropagation()}
             >
@@ -309,16 +309,16 @@ function OfferAccordionItem({
         <div
           id={panelId}
           role="region"
-          aria-labelledby={`offer-trigger-${offer.seller.id}`}
+          aria-labelledby={`offer-trigger-${offer.store.id}`}
           className="border-t border-border px-4 pb-5 pt-4 sm:px-5"
         >
           {isLoading ? (
             <p className="text-sm text-muted-foreground">Loading offers…</p>
-          ) : sellerOffer ? (
+          ) : storeOffer ? (
             <OfferAddToCart
-              variants={sellerOffer.variants}
+              variants={storeOffer.variants}
               onSelectedChange={handleSelectedChange}
-              offers={sellerOffer.offers}
+              offers={storeOffer.offers}
             />
           ) : (
             <p className="text-sm text-muted-foreground">
@@ -334,17 +334,17 @@ function OfferAccordionItem({
 export function Marketplace({ workId, offers }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const selectedSellerId =
-    searchParams.get("seller") ?? searchParams.get("listing");
+  const selectedStoreId =
+    searchParams.get("store") ?? searchParams.get("listing");
 
-    const setSelectedSeller = useCallback(
-    (sellerId: string | null) => {
+    const setSelectedStore = useCallback(
+    (storeId: string | null) => {
       const params = new URLSearchParams(searchParams.toString());
       params.delete("listing");
-      if (sellerId) {
-        params.set("seller", sellerId);
+      if (storeId) {
+        params.set("store", storeId);
       } else {
-        params.delete("seller");
+        params.delete("store");
       }
       const qs = params.toString();
       router.replace(qs ? `/books/${workId}?${qs}#buy` : `/books/${workId}#buy`, {
@@ -354,23 +354,23 @@ export function Marketplace({ workId, offers }: Props) {
     [workId, router, searchParams],
   );
 
-  const { data: sellerOffer, isLoading } = useQuery({
-    queryKey: ["customer-offer", selectedSellerId],
+  const { data: storeOffer, isLoading } = useQuery({
+    queryKey: ["customer-offer", selectedStoreId],
     queryFn: async () => {
-      if (!selectedSellerId) return null;
-      const res = await apiFetch<BaseResponse<PublicSellerOffer>>(
-        readSellerOffers(workId, selectedSellerId),
+      if (!selectedStoreId) return null;
+      const res = await apiFetch<BaseResponse<PublicStoreOffer>>(
+        readStoreOffers(workId, selectedStoreId),
       );
       return res.data ?? null;
     },
-    enabled: Boolean(selectedSellerId),
+    enabled: Boolean(selectedStoreId),
   });
 
   useEffect(() => {
-    if (offers.length === 1 && !selectedSellerId) {
-      setSelectedSeller(offers[0]!.seller.id);
+    if (offers.length === 1 && !selectedStoreId) {
+      setSelectedStore(offers[0]!.store.id);
     }
-  }, [offers, selectedSellerId, setSelectedSeller]);
+  }, [offers, selectedStoreId, setSelectedStore]);
 
   const lowestPrice = offers.reduce<number | null>((min, offer) => {
     if (offer.minPrice == null) return min;
@@ -420,16 +420,16 @@ export function Marketplace({ workId, offers }: Props) {
       <ul className="mt-8 space-y-3">
         {offers.map((offer) => (
           <OfferAccordionItem
-            key={offer.seller.id}
+            key={offer.store.id}
             offer={offer}
-            expanded={selectedSellerId === offer.seller.id}
+            expanded={selectedStoreId === offer.store.id}
             onToggle={() =>
-              setSelectedSeller(
-                selectedSellerId === offer.seller.id ? null : offer.seller.id,
+              setSelectedStore(
+                selectedStoreId === offer.store.id ? null : offer.store.id,
               )
             }
-            sellerOffer={selectedSellerId === offer.seller.id ? sellerOffer : null}
-            isLoading={selectedSellerId === offer.seller.id && isLoading}
+            storeOffer={selectedStoreId === offer.store.id ? storeOffer : null}
+            isLoading={selectedStoreId === offer.store.id && isLoading}
           />
         ))}
       </ul>

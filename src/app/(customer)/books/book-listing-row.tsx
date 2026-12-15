@@ -12,14 +12,14 @@ import { BookGenreTag } from "./book-genre-tag";
 
 type BookListingRowProps = {
   book: CatalogWork;
-  sellerCount?: number;
+  storeCount?: number;
   fromPrice?: number | null;
   className?: string;
 };
 
 export function BookListingRow({
   book,
-  sellerCount,
+  storeCount,
   fromPrice,
   className,
 }: BookListingRowProps) {
@@ -28,7 +28,7 @@ export function BookListingRow({
   const genres = book.genres ?? [];
   const lines = catalogWorkLines(book);
   const meta = bookListingMeta(book, {
-    sellerCount,
+    storeCount,
     fromPrice,
     includeGenres: false,
   });

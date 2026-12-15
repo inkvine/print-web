@@ -17,18 +17,18 @@ import { Label } from "@/components/ui/label";
 import type { HttpMethod } from "@/lib/api";
 import { apiFetch, apiErrorToast } from "@/lib/api";
 import {
-  createSellerAddress,
-  readSellerAddresses,
-  updateSellerAddress,
-  type SellerAddress,
-  type SellerAddressCreatePayload,
+  createStoreAddress,
+  readStoreAddresses,
+  updateStoreAddress,
+  type StoreAddress,
+  type StoreAddressCreatePayload,
 } from "@/lib/api/address";
 import {
-  sellerLocationFormSchema,
-  type SellerLocationFormValues,
+  storeLocationFormSchema,
+  type StoreLocationFormValues,
 } from "@/lib/address/nigeria";
 
-function emptyFormValues(): SellerLocationFormValues {
+function emptyFormValues(): StoreLocationFormValues {
   return {
     label: "",
     phoneNumber: "",
@@ -42,21 +42,21 @@ function emptyFormValues(): SellerLocationFormValues {
   };
 }
 
-function toFormValues(address: SellerAddress): SellerLocationFormValues {
+function toFormValues(address: StoreAddress): StoreLocationFormValues {
   return {
     label: address.label,
     phoneNumber: address.phoneNumber ?? "",
     line1: address.line1,
     line2: address.line2 ?? "",
     city: address.city,
-    state: address.state as SellerLocationFormValues["state"],
+    state: address.state as StoreLocationFormValues["state"],
     lga: address.lga ?? "",
     postalCode: address.postalCode ?? "",
     pickupEnabled: address.pickupEnabled,
   };
 }
 
-function toPayload(values: SellerLocationFormValues): SellerAddressCreatePayload {
+function toPayload(values: StoreLocationFormValues): StoreAddressCreatePayload {
   return {
     label: values.label,
     phoneNumber: values.phoneNumber || null,
@@ -71,15 +71,15 @@ function toPayload(values: SellerLocationFormValues): SellerAddressCreatePayload
   };
 }
 
-export function SellerLocationForm({
+export function StoreLocationForm({
   editing,
   onCancel,
 }: {
-  editing: SellerAddress | null;
+  editing: StoreAddress | null;
   onCancel: () => void;
 }) {
   const queryClient = useQueryClient();
-  const listKey = [readSellerAddresses({ page: 1, size: 20 })];
+  const listKey = [readStoreAddresses({ page: 1, size: 20 })];
 
   const {
     register,
@@ -87,19 +87,19 @@ export function SellerLocationForm({
     setValue,
     watch,
     formState: { errors },
-  } = useForm<SellerLocationFormValues>({
-    resolver: zodResolver(sellerLocationFormSchema),
+  } = useForm<StoreLocationFormValues>({
+    resolver: zodResolver(storeLocationFormSchema),
     defaultValues: editing ? toFormValues(editing) : emptyFormValues(),
   });
 
   const mutation = useMutation({
-    mutationFn: async (values: SellerLocationFormValues) => {
+    mutationFn: async (values: StoreLocationFormValues) => {
       const payload = toPayload(values);
       if (editing) {
-        const { endpoint, method, body } = updateSellerAddress(editing.id, payload);
+        const { endpoint, method, body } = updateStoreAddress(editing.id, payload);
         return apiFetch(endpoint, { method: method as HttpMethod, body });
       }
-      const { endpoint, method, body } = createSellerAddress(payload);
+      const { endpoint, method, body } = createStoreAddress(payload);
       return apiFetch(endpoint, { method: method as HttpMethod, body });
     },
     onSuccess: () => {
