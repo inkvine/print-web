@@ -44,9 +44,9 @@ const SELLER_ROUTES: Record<string, RouteRule> = {
   "/reset-password": PUBLIC,
   // Store invitations: the page handles signed-in and signed-out visitors.
   "/invite": PUBLIC,
-  "/users": { privileges: ["READ_SELLER_USER"] },
-  "/inventory": { privileges: ["READ_SELLER_INVENTORY"] },
-  "/inventory/*": { privileges: ["READ_SELLER_INVENTORY"] },
+  "/users": { privileges: ["READ_STORE_USER"] },
+  "/inventory": { privileges: ["READ_STORE_INVENTORY"] },
+  "/inventory/*": { privileges: ["READ_STORE_INVENTORY"] },
   "/orders": { privileges: ["READ_ORDER"] },
   "/orders/*": { privileges: ["READ_ORDER"] },
 };

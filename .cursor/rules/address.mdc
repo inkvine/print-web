@@ -24,9 +24,9 @@ addresses:
     copy: Store locations
 
     privileges:
-      READ_SELLER:
+      READ_STORE:
         context: SELLER
-      UPDATE_SELLER:
+      UPDATE_STORE:
         context: SELLER
 
     invariants:

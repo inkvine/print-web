@@ -138,8 +138,8 @@ function NoZones({
 export default function DeliveryPage() {
   const confirm = useConfirm();
   const queryClient = useQueryClient();
-  const canRead = usePrivilege("READ_SELLER");
-  const canManage = usePrivilege("UPDATE_SELLER");
+  const canRead = usePrivilege("READ_STORE");
+  const canManage = usePrivilege("UPDATE_STORE");
   // Only the three-fee starter opens in a dialog; zones get their own page (/delivery/create).
   const [startingOut, setStartingOut] = useState(false);
 

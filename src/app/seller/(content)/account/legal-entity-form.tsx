@@ -70,7 +70,7 @@ type FormValues = z.infer<typeof schema>;
 
 export function LegalEntityForm() {
   const queryClient = useQueryClient();
-  const canRead = usePrivilege("READ_SELLER");
+  const canRead = usePrivilege("READ_STORE");
   const isOwner = useIsOwner();
   const currentKey = readCurrentLegalEntity();
 

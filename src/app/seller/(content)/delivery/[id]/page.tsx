@@ -12,7 +12,7 @@ import { ZoneForm } from "../zone-form";
 
 export default function EditDeliveryZonePage() {
   const { id } = useParams<{ id: string }>();
-  const canManage = usePrivilege("UPDATE_SELLER");
+  const canManage = usePrivilege("UPDATE_STORE");
   const primary = usePrimaryLocation();
   // A store has a handful of zones, so the list doubles as the lookup and shares its cache.
   const zones = useQuery({

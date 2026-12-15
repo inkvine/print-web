@@ -16,8 +16,8 @@ import type { BaseResponse } from "@/lib/model";
  */
 export function DeliverySetupBanner() {
   const pathname = usePathname();
-  const canRead = usePrivilege("READ_SELLER");
-  const canManage = usePrivilege("UPDATE_SELLER");
+  const canRead = usePrivilege("READ_STORE");
+  const canManage = usePrivilege("UPDATE_STORE");
   const onDeliveryPage = pathname === "/delivery" || pathname.startsWith("/delivery/");
   const zones = useQuery({
     queryKey: deliveryZoneKeys.all,

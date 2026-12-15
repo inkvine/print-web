@@ -8,7 +8,7 @@ import type { PaginatedResponse } from "@/lib/model";
 
 /** The store's primary location, which delivery zones start from. Shares the Account page's cache. */
 export function usePrimaryLocation(): SellerAddress | null {
-  const canRead = usePrivilege("READ_SELLER");
+  const canRead = usePrivilege("READ_STORE");
   const locations = useQuery({
     queryKey: [readSellerAddresses({ page: 1, size: 10 })],
     queryFn: () =>

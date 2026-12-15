@@ -84,7 +84,7 @@ export function InventoryTable({
   const { drawer, openDrawer, closeDrawer } = useFormDrawer();
   // Staff onboarding a store edit drafts only and can't remove offers.
   const onboarding = useOnboardingGrantId() != null;
-  const canRemove = usePrivilege("DELETE_SELLER_INVENTORY");
+  const canRemove = usePrivilege("DELETE_STORE_INVENTORY");
   const router = useRouter();
   const queryClient = useQueryClient();
 

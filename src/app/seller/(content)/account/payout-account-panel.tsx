@@ -35,8 +35,8 @@ import type { BaseResponse } from "@/lib/model";
 
 export function PayoutAccountPanel() {
   const queryClient = useQueryClient();
-  const canRead = usePrivilege("READ_SELLER");
-  const canManage = usePrivilege("UPDATE_SELLER");
+  const canRead = usePrivilege("READ_STORE");
+  const canManage = usePrivilege("UPDATE_STORE");
 
   const currentKey = readCurrentPayoutAccount();
   const banksKey = readBanks();

@@ -41,11 +41,11 @@ sellers:
         Card opens the work with this seller’s offers selected.
 
   privileges:
-    READ_SELLER:
+    READ_STORE:
       context: SELLER
-    UPDATE_SELLER:
+    UPDATE_STORE:
       context: SELLER
-    DELETE_SELLER:
+    DELETE_STORE:
       context: SELLER
       owner_only: true
 

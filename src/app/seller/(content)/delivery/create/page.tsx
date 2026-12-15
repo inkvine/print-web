@@ -11,7 +11,7 @@ import { ZoneForm } from "../zone-form";
 import { MAX_ZONES_PER_SELLER } from "../zone-places";
 
 export default function CreateDeliveryZonePage() {
-  const canManage = usePrivilege("UPDATE_SELLER");
+  const canManage = usePrivilege("UPDATE_STORE");
   const primary = usePrimaryLocation();
   const zones = useQuery({
     queryKey: deliveryZoneKeys.all,

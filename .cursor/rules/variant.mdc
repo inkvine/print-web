@@ -5,10 +5,10 @@ alwaysApply: true
     visibility:
       SELLER:
         allowed:
-          - READ_SELLER_INVENTORY
-          - CREATE_SELLER_INVENTORY
-          - UPDATE_SELLER_INVENTORY
-          - DELETE_SELLER_INVENTORY
+          - READ_STORE_INVENTORY
+          - CREATE_STORE_INVENTORY
+          - UPDATE_STORE_INVENTORY
+          - DELETE_STORE_INVENTORY
 
     notes: >
       Seller workspace copy uses Inventory. The sellable unit is a seller_inventory

@@ -9,7 +9,7 @@ legal_entities:
   copy: Legal profile
 
   privileges:
-    READ_SELLER:
+    READ_STORE:
       context: SELLER
     owner:
       mutations: true

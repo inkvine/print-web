@@ -143,8 +143,8 @@ function LocationCard({
 export function SellerLocationsList() {
   const confirm = useConfirm();
   const queryClient = useQueryClient();
-  const canRead = usePrivilege("READ_SELLER");
-  const canManage = usePrivilege("UPDATE_SELLER");
+  const canRead = usePrivilege("READ_STORE");
+  const canManage = usePrivilege("UPDATE_STORE");
   const listKey = [readSellerAddresses({ page: 1, size: 20 })];
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<SellerAddress | null>(null);

@@ -75,9 +75,9 @@ function useAssignableRoles() {
 export default function TeamPage() {
   const queryClient = useQueryClient();
   const confirm = useConfirm();
-  const canInvite = usePrivilege("CREATE_SELLER_USER");
-  const canChangeRole = usePrivilege("UPDATE_SELLER_USER");
-  const canRemove = usePrivilege("DELETE_SELLER_USER");
+  const canInvite = usePrivilege("CREATE_STORE_USER");
+  const canChangeRole = usePrivilege("UPDATE_STORE_USER");
+  const canRemove = usePrivilege("DELETE_STORE_USER");
   const [inviting, setInviting] = useState(false);
   const roles = useAssignableRoles();
 

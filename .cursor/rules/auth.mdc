@@ -77,7 +77,7 @@ rules:
       require_flag:
         field: seller.is_owner
         for_actions:
-          - DELETE_SELLER
+          - DELETE_STORE
           - TRANSFER_OWNERSHIP
 
   backend_middleware:
