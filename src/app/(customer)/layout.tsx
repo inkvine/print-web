@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <SectionAuthProvider section="store">
+    <SectionAuthProvider section="customer">
       <div className={`storefront ${libreBaskerville.variable} ${dmSans.variable}`}>
         <Header />
         <main>{children}</main>

@@ -7,7 +7,7 @@ import type { Section } from "@/lib/sections";
 
 /** Each section signs in against its own API endpoint, on its own host. */
 const LOGIN_ENDPOINT: Record<Section, string> = {
-  store: "/auth/login",
+  customer: "/auth/login",
   seller: "/seller/auth/login",
   admin: "/admin/auth/login",
 };

@@ -5,7 +5,7 @@
  * provider, so a page only ever sees the session of the section it is in.
  *
  * Rules:
- * - One section per provider (store, seller or admin), never mixed
+ * - One section per provider (customer, seller or admin), never mixed
  * - Token-based hydration (token stored HttpOnly cookie, never exposed to client)
  * - No authority inference
  */

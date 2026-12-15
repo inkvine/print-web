@@ -8,22 +8,22 @@
 
 import type { TokenContext } from "./auth/token";
 
-export type Section = "store" | "seller" | "admin";
+export type Section = "customer" | "seller" | "admin";
 
-export const SECTIONS: readonly Section[] = ["store", "seller", "admin"];
+export const SECTIONS: readonly Section[] = ["customer", "seller", "admin"];
 
 /** Request header the middleware sets to the section a request belongs to. */
 export const SECTION_HEADER = "x-print-section";
 
 /** The token context each section issues. */
 export const SECTION_CONTEXT: Record<Section, TokenContext> = {
-  store: "CUSTOMER",
+  customer: "CUSTOMER",
   seller: "SELLER",
   admin: "PLATFORM",
 };
 
 export function isSection(value: unknown): value is Section {
-  return value === "store" || value === "seller" || value === "admin";
+  return value === "customer" || value === "seller" || value === "admin";
 }
 
 function requiredOrigin(name: string, url: string | undefined): string {
@@ -38,7 +38,7 @@ function requiredOrigin(name: string, url: string | undefined): string {
  */
 // Literal process.env reads, so Next inlines them into browser code.
 const ORIGINS: Record<Section, string> = {
-  store: requiredOrigin("NEXT_PUBLIC_STORE_URL", process.env.NEXT_PUBLIC_STORE_URL),
+  customer: requiredOrigin("NEXT_PUBLIC_CUSTOMER_URL", process.env.NEXT_PUBLIC_CUSTOMER_URL),
   seller: requiredOrigin("NEXT_PUBLIC_SELLER_URL", process.env.NEXT_PUBLIC_SELLER_URL),
   admin: requiredOrigin("NEXT_PUBLIC_ADMIN_URL", process.env.NEXT_PUBLIC_ADMIN_URL),
 };
@@ -56,13 +56,13 @@ export function sectionForHost(host: string | null | undefined): Section | null 
  * src/app/seller/.../orders), so URLs and links never include this folder.
  */
 export const PAGES_FOLDER: Record<Section, string> = {
-  store: "",
+  customer: "",
   seller: "/seller",
   admin: "/admin",
 };
 
 export const HOME_PATH: Record<Section, string> = {
-  store: "/",
+  customer: "/",
   seller: "/dashboard",
   admin: "/books",
 };
@@ -71,15 +71,15 @@ export const HOME_PATH: Record<Section, string> = {
 export const LOGIN_PATH = "/login";
 
 export const SECTION_NAME: Record<Section, string> = {
-  store: "PRINT",
+  customer: "PRINT",
   seller: "PRINT for Sellers",
   admin: "PRINT Admin",
 };
 
 /** The section of the page running in this browser tab. */
 export function currentSection(): Section {
-  if (typeof window === "undefined") return "store";
-  return sectionForHost(window.location.host) ?? "store";
+  if (typeof window === "undefined") return "customer";
+  return sectionForHost(window.location.host) ?? "customer";
 }
 
 /**

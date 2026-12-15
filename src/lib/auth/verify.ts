@@ -7,7 +7,7 @@ import type { TokenContext } from "./token";
  * the one that section issues. Mirrors SECTION_AUDIENCE in the API.
  */
 export const CONTEXT_AUDIENCE: Record<TokenContext, string> = {
-  CUSTOMER: "print-store",
+  CUSTOMER: "print-customer",
   SELLER: "print-seller",
   PLATFORM: "print-admin",
 };

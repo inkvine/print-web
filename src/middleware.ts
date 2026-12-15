@@ -61,7 +61,7 @@ export async function middleware(request: NextRequest) {
   }
 
   if (isPagesFolder(pathname)) return new NextResponse("Not found", { status: 404 });
-  if (pathname === "/" && section !== "store") {
+  if (pathname === "/" && section !== "customer") {
     return NextResponse.redirect(new URL(HOME_PATH[section], request.url));
   }
 

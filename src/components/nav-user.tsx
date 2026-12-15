@@ -99,9 +99,9 @@ export function NavUser({
                 <IconUserCircle />
                 Account
               </DropdownMenuItem>
-              {section !== "store" && (
+              {section !== "customer" && (
                 <DropdownMenuItem asChild>
-                  <a href={sectionUrl("store", "/")} target="_blank" rel="noopener">
+                  <a href={sectionUrl("customer", "/")} target="_blank" rel="noopener">
                     <IconShoppingBag />
                     Visit storefront
                   </a>

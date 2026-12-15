@@ -33,7 +33,7 @@ export interface SellerTokenData {
 
 export interface CustomerToken extends BaseTokenFields {
   ctx: "CUSTOMER";
-  /** True if the user is on a store's team; the storefront then links to the seller portal. */
+  /** True if the user is on a store's team; the customer section then links to the seller portal. */
   has_seller?: boolean;
   // Customer tokens must NOT have: seller (object), privileges, role
 }

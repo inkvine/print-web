@@ -17,7 +17,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       </CardHeader>
       <CardContent>
         <LoginForm
-          section="store"
+          section="customer"
           reason={reason}
           redirect={redirect}
           forgotPasswordHref="/forgot-password"

@@ -5,7 +5,7 @@ token audience, and a page only ever sees the session of its own section.
 
 | Section | Host | Pages folder | Token context | Token audience |
 |---|---|---|---|---|
-| store | `NEXT_PUBLIC_STORE_URL` | `src/app` (outside the two below) | `CUSTOMER` | `print-store` |
+| customer | `NEXT_PUBLIC_CUSTOMER_URL` | `src/app` (outside the two below) | `CUSTOMER` | `print-customer` |
 | seller | `NEXT_PUBLIC_SELLER_URL` | `src/app/seller` | `SELLER` | `print-seller` |
 | admin | `NEXT_PUBLIC_ADMIN_URL` | `src/app/admin` | `PLATFORM` | `print-admin` |
 

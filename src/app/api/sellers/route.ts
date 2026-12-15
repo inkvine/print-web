@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
     });
     const { token: newToken, ...rest } = data;
     const response = NextResponse.json(rest);
-    if (typeof newToken === "string" && section === "store") {
+    if (typeof newToken === "string" && section === "customer") {
       return applyAuthCookie(response, newToken, request);
     }
     return response;

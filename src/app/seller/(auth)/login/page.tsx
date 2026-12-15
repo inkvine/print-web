@@ -37,7 +37,7 @@ export default async function SellerLoginPage({
       <CardFooter className="flex flex-col gap-2 text-center text-sm mt-6">
         <div className="text-muted-foreground">
           Want to start selling?{" "}
-          <a href={sectionUrl("store", "/account")} className="underline underline-offset-4">
+          <a href={sectionUrl("customer", "/account")} className="underline underline-offset-4">
             Open a store from your account
           </a>
         </div>

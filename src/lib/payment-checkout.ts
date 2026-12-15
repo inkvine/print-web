@@ -9,10 +9,10 @@ import {
 import type { BaseResponse } from "@/lib/model";
 import { sectionUrl } from "@/lib/sections";
 
-/** Payment returns to the storefront's host. */
+/** Payment returns to the customer host. */
 function buildPublicAppUrl(path: string): string {
   const normalized = path.startsWith("/") ? path : `/${path}`;
-  return sectionUrl("store", normalized);
+  return sectionUrl("customer", normalized);
 }
 
 /** Customer return URL after Flutterwave redirect checkout (must be HTTPS in sandbox/live). */

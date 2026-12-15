@@ -20,7 +20,7 @@ export interface RouteRule {
 const PUBLIC: RouteRule = { public: true };
 const SIGNED_IN: RouteRule = {};
 
-const STORE_ROUTES: Record<string, RouteRule> = {
+const CUSTOMER_ROUTES: Record<string, RouteRule> = {
   "/": PUBLIC,
   "/login": PUBLIC,
   "/register": PUBLIC,
@@ -60,7 +60,7 @@ const ADMIN_ROUTES: Record<string, RouteRule> = {
 };
 
 const TABLES: Record<Section, Record<string, RouteRule>> = {
-  store: STORE_ROUTES,
+  customer: CUSTOMER_ROUTES,
   seller: SELLER_ROUTES,
   admin: ADMIN_ROUTES,
 };

@@ -13,10 +13,10 @@ const remotePatterns: NonNullable<NextConfig["images"]>["remotePatterns"] = cdnH
     ]
   : [];
 
-// Each section has its own host (store, seller., admin.), and the host decides
+// Each section has its own host (customer, seller., admin.), and the host decides
 // the section. Refuse to start without all three.
 const SECTION_URL_VARS = [
-  "NEXT_PUBLIC_STORE_URL",
+  "NEXT_PUBLIC_CUSTOMER_URL",
   "NEXT_PUBLIC_SELLER_URL",
   "NEXT_PUBLIC_ADMIN_URL",
 ] as const;

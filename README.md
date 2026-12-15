@@ -77,7 +77,7 @@ JWT_SECRET=secret
 Each section runs on its own host. All three are required; the app won't start without them:
 
 ```bash
-NEXT_PUBLIC_STORE_URL=http://localhost:3000
+NEXT_PUBLIC_CUSTOMER_URL=http://localhost:3000
 NEXT_PUBLIC_SELLER_URL=http://seller.localhost:3000
 NEXT_PUBLIC_ADMIN_URL=http://admin.localhost:3000
 ```
@@ -86,9 +86,9 @@ NEXT_PUBLIC_ADMIN_URL=http://admin.localhost:3000
 | --- | --- |
 | `NEXT_PUBLIC_API_BASE_URL` | FastAPI base URL |
 | `JWT_SECRET` | HMAC secret for middleware JWT verification — must match the API |
-| `NEXT_PUBLIC_STORE_URL`, `NEXT_PUBLIC_SELLER_URL`, `NEXT_PUBLIC_ADMIN_URL` | Each section's origin. The host a request arrives on decides its section; any other host gets a 404. Payment returns go to the store URL. |
+| `NEXT_PUBLIC_CUSTOMER_URL`, `NEXT_PUBLIC_SELLER_URL`, `NEXT_PUBLIC_ADMIN_URL` | Each section's origin. The host a request arrives on decides its section; any other host gets a 404. Payment returns go to the customer URL. |
 
-The API's `STORE_APP_BASE_URL`, `SELLER_APP_BASE_URL` and `ADMIN_APP_BASE_URL` should match, so emailed links open the right host.
+The API's `CUSTOMER_APP_BASE_URL`, `SELLER_APP_BASE_URL` and `ADMIN_APP_BASE_URL` should match, so emailed links open the right host.
 
 Chrome and Firefox resolve `*.localhost` on their own. For Safari or curl, add this line to `/etc/hosts`:
 
@@ -98,7 +98,7 @@ Chrome and Firefox resolve `*.localhost` on their own. For Safari or curl, add t
 
 Behind a CDN or proxy, forward the original `Host` header (on CloudFront, add it to the origin request policy).
 
-To reach the storefront through a tunnel (for example for payment returns, which need HTTPS), set `NEXT_PUBLIC_STORE_URL` to the tunnel's URL and the API's `STORE_APP_BASE_URL` to match.
+To reach the customer section through a tunnel (for example for payment returns, which need HTTPS), set `NEXT_PUBLIC_CUSTOMER_URL` to the tunnel's URL and the API's `CUSTOMER_APP_BASE_URL` to match.
 
 In production, set a strong `JWT_SECRET` and serve the app over HTTPS so the auth cookie can use `Secure`.
 

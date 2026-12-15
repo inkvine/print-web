@@ -8,7 +8,7 @@ import {
 
 /** Shoppers sign up on the storefront. Store teams join by invite; staff are invited. */
 export async function POST(request: Request) {
-  if ((await getSection()) !== "store") {
+  if ((await getSection()) !== "customer") {
     return NextResponse.json({ detail: "Not found" }, { status: 404 });
   }
   try {
