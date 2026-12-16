@@ -7,7 +7,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -26,57 +25,79 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { StatusBadge } from "@/components/status-badge";
 import type { HttpMethod } from "@/lib/api";
 import { apiFetch, apiErrorToast } from "@/lib/api";
 import {
+  CAC_NUMBER_PATTERN,
+  NIN_PATTERN,
   createLegalEntity,
+  findIdentifier,
+  normalizeCacNumber,
   readCurrentLegalEntity,
   updateLegalEntity,
   type LegalEntity,
+  type LegalEntityPayload,
 } from "@/lib/api/legal-entity";
+import { legalEntityKeys, payoutAccountKeys } from "@/lib/api/query-keys";
 import { useIsOwner, usePrivilege } from "@/lib/auth/context";
 import { useApiQuery } from "@/lib/hooks/useApiQuery";
-import { getStatusDisplay } from "@/lib/status-display";
+import {
+  ENTITY_TYPE_LABELS,
+  GUIDANCE_TONE_CLASSES,
+  IDENTIFIER_STATUS_LABELS,
+  identifierLabel,
+  legalEntityGuidance,
+} from "@/lib/kyc-display";
 import type { BaseResponse } from "@/lib/model";
+import { cn } from "@/lib/utils";
 
 const schema = z
   .object({
-    entityType: z.enum(["INDIVIDUAL", "COMPANY"]),
-    legalName: z.string().min(1, "Legal name is required").max(128),
-    bvn: z.string().optional(),
-    cacNumber: z.string().optional(),
+    entityType: z.enum(["INDIVIDUAL", "BUSINESS"]),
+    legalName: z.string().trim().min(1, "Enter a name").max(64, "Keep it to 64 characters"),
+    // Blank keeps the NIN already saved; the API never sends it back.
+    nin: z.string().trim(),
+    cacNumber: z.string(),
   })
   .superRefine((values, ctx) => {
-    if (values.entityType === "INDIVIDUAL" && !/^\d{11}$/.test(values.bvn ?? "")) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["bvn"],
-        message: "BVN must be 11 digits",
-      });
+    if (values.nin && !NIN_PATTERN.test(values.nin)) {
+      ctx.addIssue({ code: "custom", path: ["nin"], message: "A NIN is 11 digits" });
     }
     if (
-      values.entityType === "COMPANY" &&
-      (values.cacNumber ?? "").replace(/\s+/g, "").length < 5
+      values.entityType === "BUSINESS" &&
+      !CAC_NUMBER_PATTERN.test(normalizeCacNumber(values.cacNumber))
     ) {
       ctx.addIssue({
         code: "custom",
         path: ["cacNumber"],
-        message: "CAC number is required",
+        message: "Start with RC, BN, IT, LP or LLP, then the digits",
       });
     }
   });
 
 type FormValues = z.infer<typeof schema>;
 
+function toPayload(values: FormValues): LegalEntityPayload {
+  return {
+    entityType: values.entityType,
+    legalName: values.legalName,
+    ...(values.nin ? { nin: values.nin } : {}),
+    // Sent each time: the API skips numbers the registry has already answered for.
+    ...(values.entityType === "BUSINESS"
+      ? { cacNumber: normalizeCacNumber(values.cacNumber) }
+      : {}),
+  };
+}
+
 export function LegalEntityForm() {
   const queryClient = useQueryClient();
   const canRead = usePrivilege("READ_STORE");
   const isOwner = useIsOwner();
-  const currentKey = readCurrentLegalEntity();
 
   const { data, isLoading } = useApiQuery<BaseResponse<LegalEntity> | null>(
-    [currentKey],
-    currentKey,
+    legalEntityKeys.current,
+    readCurrentLegalEntity(),
     {
       enabled: canRead,
       retry: false,
@@ -85,12 +106,14 @@ export function LegalEntityForm() {
   );
 
   const legalEntity = data?.data ?? null;
-  const statusDisplay = legalEntity ? getStatusDisplay(legalEntity.status) : null;
+  const savedNin = findIdentifier(legalEntity, "NIN");
+  const guidance = legalEntityGuidance(legalEntity);
 
   const {
     register,
     handleSubmit,
     setValue,
+    setError,
     watch,
     reset,
     formState: { errors },
@@ -99,7 +122,7 @@ export function LegalEntityForm() {
     defaultValues: {
       entityType: "INDIVIDUAL",
       legalName: "",
-      bvn: "",
+      nin: "",
       cacNumber: "",
     },
   });
@@ -107,10 +130,10 @@ export function LegalEntityForm() {
   useEffect(() => {
     if (!legalEntity) return;
     reset({
-      entityType: legalEntity.cacNumber ? "COMPANY" : "INDIVIDUAL",
+      entityType: legalEntity.entityType ?? "INDIVIDUAL",
       legalName: legalEntity.legalName ?? "",
-      bvn: legalEntity.bvn ?? "",
-      cacNumber: legalEntity.cacNumber ?? "",
+      nin: "",
+      cacNumber: findIdentifier(legalEntity, "CAC")?.cacNumber ?? "",
     });
   }, [legalEntity, reset]);
 
@@ -118,27 +141,37 @@ export function LegalEntityForm() {
 
   const saveMutation = useMutation({
     mutationFn: async (values: FormValues) => {
-      const payload = {
-        legalName: values.legalName,
-        ...(values.entityType === "INDIVIDUAL"
-          ? { bvn: values.bvn }
-          : { cacNumber: values.cacNumber }),
-      };
+      const payload = toPayload(values);
       const request = legalEntity
         ? updateLegalEntity(legalEntity.id, payload)
         : createLegalEntity(payload);
-      return apiFetch(request.endpoint, {
+      return apiFetch<BaseResponse<LegalEntity>>(request.endpoint, {
         method: request.method as HttpMethod,
         body: request.body,
       });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [currentKey] });
-      toast.success("Legal profile saved");
+    onSuccess: (response) => {
+      // A new number can change which payout accounts match, so both are read again.
+      void queryClient.invalidateQueries({ queryKey: legalEntityKeys.current });
+      void queryClient.invalidateQueries({ queryKey: payoutAccountKeys.all });
+      setValue("nin", "");
+      if (response?.data?.status === "REJECTED") {
+        toast.error("The registry has no record of that number");
+      } else {
+        toast.success("Details saved");
+      }
     },
     onError: (err: Error) => {
-      apiErrorToast(err, "Failed to save legal profile");
+      apiErrorToast(err, "Couldn't save your details");
     },
+  });
+
+  const onSubmit = handleSubmit((values) => {
+    if (!values.nin && !savedNin) {
+      setError("nin", { message: "Enter your NIN" });
+      return;
+    }
+    saveMutation.mutate(values);
   });
 
   if (!canRead) {
@@ -160,7 +193,8 @@ export function LegalEntityForm() {
           <div>
             <CardTitle>Legal profile</CardTitle>
             <CardDescription>
-              Identity used for payouts. One profile per account, shared across your storefronts.
+              Who you are, checked with the national registries. One profile covers all
+              your stores.
             </CardDescription>
           </div>
         </div>
@@ -170,19 +204,26 @@ export function LegalEntityForm() {
           <Skeleton className="h-24 w-full" />
         ) : (
           <>
-            {legalEntity ? (
-              <Badge variant={statusDisplay?.variant ?? "outline"}>
-                {statusDisplay?.label ?? legalEntity.status}
-              </Badge>
+            <div className="space-y-2">
+              {legalEntity ? <StatusBadge status={legalEntity.status} /> : null}
+              <p className={cn("text-sm", GUIDANCE_TONE_CLASSES[guidance.tone])}>
+                {guidance.text}
+              </p>
+              {legalEntity?.status !== "VERIFIED" ? (
+                <p className="text-sm text-muted-foreground">
+                  Customers can pay for orders from your stores once you&apos;re verified.
+                </p>
+              ) : null}
+            </div>
+
+            {legalEntity?.identifiers.length ? (
+              <IdentifierList entity={legalEntity} />
             ) : null}
 
             {isOwner ? (
-              <form
-                className="max-w-xl space-y-4"
-                onSubmit={handleSubmit((values) => saveMutation.mutate(values))}
-              >
+              <form className="max-w-xl space-y-4" onSubmit={onSubmit}>
                 <div className="space-y-2">
-                  <Label htmlFor="entity-type">Entity type</Label>
+                  <Label htmlFor="entity-type">You sell as</Label>
                   <Select
                     value={entityType}
                     onValueChange={(value) =>
@@ -195,79 +236,111 @@ export function LegalEntityForm() {
                       <SelectValue placeholder="Select type" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="INDIVIDUAL">Individual</SelectItem>
-                      <SelectItem value="COMPANY">Registered company</SelectItem>
+                      <SelectItem value="INDIVIDUAL">An individual</SelectItem>
+                      <SelectItem value="BUSINESS">A registered business</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="legal-name">Legal name</Label>
-                  <Input
-                    id="legal-name"
-                    {...register("legalName")}
-                    placeholder={
-                      entityType === "COMPANY" ? "Name on CAC documents" : "Name as on BVN"
-                    }
-                  />
+                  <Label htmlFor="legal-name">
+                    {entityType === "BUSINESS" ? "Business name" : "Your name"}
+                  </Label>
+                  <Input id="legal-name" maxLength={64} {...register("legalName")} />
                   {errors.legalName ? (
                     <p className="text-sm text-destructive">{errors.legalName.message}</p>
                   ) : null}
                 </div>
 
-                {entityType === "INDIVIDUAL" ? (
-                  <div className="space-y-2">
-                    <Label htmlFor="bvn">BVN</Label>
-                    <Input
-                      id="bvn"
-                      inputMode="numeric"
-                      maxLength={11}
-                      {...register("bvn")}
-                      placeholder="11-digit BVN"
-                    />
-                    {errors.bvn ? (
-                      <p className="text-sm text-destructive">{errors.bvn.message}</p>
-                    ) : null}
-                  </div>
-                ) : (
+                {entityType === "BUSINESS" ? (
                   <div className="space-y-2">
                     <Label htmlFor="cac-number">CAC number</Label>
                     <Input
                       id="cac-number"
+                      autoCapitalize="characters"
                       {...register("cacNumber")}
                       placeholder="RC123456"
                     />
                     {errors.cacNumber ? (
                       <p className="text-sm text-destructive">{errors.cacNumber.message}</p>
-                    ) : null}
+                    ) : (
+                      <p className="text-xs text-muted-foreground">
+                        Starts with RC, BN, IT, LP or LLP, as on your CAC certificate.
+                      </p>
+                    )}
                   </div>
-                )}
+                ) : null}
+
+                <div className="space-y-2">
+                  <Label htmlFor="nin">
+                    {entityType === "BUSINESS" ? "NIN of the person running the business" : "NIN"}
+                  </Label>
+                  <Input
+                    id="nin"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    maxLength={11}
+                    {...register("nin")}
+                    placeholder={
+                      savedNin?.last4
+                        ? `Leave blank to keep the NIN ending ${savedNin.last4}`
+                        : "11-digit NIN"
+                    }
+                  />
+                  {errors.nin ? (
+                    <p className="text-sm text-destructive">{errors.nin.message}</p>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">
+                      We check it with the national identity registry and keep only the last 4 digits.
+                    </p>
+                  )}
+                </div>
 
                 <Button type="submit" disabled={saveMutation.isPending}>
-                  {saveMutation.isPending ? "Saving…" : "Save legal profile"}
+                  {saveMutation.isPending ? "Checking…" : "Save and verify"}
                 </Button>
               </form>
             ) : (
-              <dl className="grid gap-2 text-sm">
-                <div>
-                  <dt className="font-medium">Type</dt>
-                  <dd>
-                    {legalEntity?.cacNumber
-                      ? "Registered company"
-                      : legalEntity?.bvn
-                        ? "Individual"
+              <div className="space-y-2 text-sm">
+                <dl className="grid gap-2">
+                  <div>
+                    <dt className="font-medium">Sells as</dt>
+                    <dd>
+                      {legalEntity?.entityType
+                        ? ENTITY_TYPE_LABELS[legalEntity.entityType]
                         : "Not provided"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-medium">Legal name</dt>
-                  <dd>{legalEntity?.legalName ?? "Not provided"}</dd>
-                </div>
-              </dl>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-medium">Name</dt>
+                    <dd>{legalEntity?.legalName ?? "Not provided"}</dd>
+                  </div>
+                </dl>
+                <p className="text-muted-foreground">
+                  Only the store owner can change these details.
+                </p>
+              </div>
             )}
           </>
         )}
       </CardContent>
     </Card>
+  );
+}
+
+/** Each number with the registry's answer and the name it gave. */
+function IdentifierList({ entity }: { entity: LegalEntity }) {
+  return (
+    <ul className="divide-y rounded-md border text-sm">
+      {entity.identifiers.map((item) => (
+        <li key={item.kind} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
+          <span className="font-medium">{identifierLabel(item)}</span>
+          <StatusBadge status={item.status} label={IDENTIFIER_STATUS_LABELS[item.status]} />
+          {item.registryName ? (
+            <span className="text-muted-foreground">Registered to {item.registryName}</span>
+          ) : null}
+        </li>
+      ))}
+    </ul>
   );
 }

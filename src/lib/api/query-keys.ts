@@ -17,6 +17,21 @@ export const accessGrantKeys = {
     [...accessGrantKeys.all, "stores", search] as const,
 };
 
+export const legalEntityKeys = {
+  current: ["legal-entity", "current"] as const,
+};
+
+export const payoutAccountKeys = {
+  all: ["payout-accounts"] as const,
+  current: () => [...payoutAccountKeys.all, "current"] as const,
+  list: () => [...payoutAccountKeys.all, "list"] as const,
+  banks: ["banks"] as const,
+};
+
+export const kycKeys = {
+  queue: ["kyc", "queue"] as const,
+};
+
 export const storeOrderKeys = {
   all: ["store-orders"] as const,
   allLists: ["store-orders", "list"] as const,

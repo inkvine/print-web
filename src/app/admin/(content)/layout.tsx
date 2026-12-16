@@ -50,6 +50,11 @@ const sidebarData = {
       icon: "buildingStore",
     },
     {
+      title: "Identity checks",
+      url: "/kyc",
+      icon: "shieldCheck",
+    },
+    {
       title: "Users",
       url: "/users",
       icon: "users",

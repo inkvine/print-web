@@ -11,6 +11,31 @@ legal_entities:
     A merchant is a legal entity that runs stores. The legal entity itself says
     nothing about the role; "merchant" is prose only.
 
+  verification:
+    entity_type: >
+      INDIVIDUAL gives a NIN. BUSINESS gives a CAC number (RC, BN, IT, LP or LLP
+      first) and the NIN of the person running it. The merchant says which;
+      nothing infers it from the numbers.
+    identifiers: >
+      One per kind, each with the registry's answer (FOUND, NOT_FOUND, INACTIVE,
+      UNCHECKED) and registryName. The NIN is never returned: show "NIN ending
+      {last4}". The form leaves the NIN blank and sends it only when typed.
+    status: >
+      Derived by the API. PENDING + AWAITING_BANK_MATCH is the merchant's next
+      step: a payout account in the registry's name finishes verification. Other
+      PENDING reasons wait for staff. lib/kyc-display.ts says what each means.
+    legal_name: What the merchant calls themselves; never matched against anything.
+    helpers: lib/api/legal-entity.ts (payoutName, mayAddPayoutAccount mirror the API)
+
+  staff:
+    ui: /admin/kyc
+    api:
+      - GET /admin/kyc
+      - POST /admin/legal-entities/{id}/review (VERIFY|REJECT, note)
+      - POST /admin/payout-accounts/{id}/review (APPROVE|REJECT, note)
+    privilege: MANAGE_SELLERS
+    notes: Every decision needs a note; the API keeps it.
+
   privileges:
     READ_STORE:
       context: SELLER
@@ -28,4 +53,7 @@ legal_entities:
       assertion: government_ids_not_shown_on_customer_pages
 
     - id: MDC-FE-LEGAL-4
-      assertion: individual_or_company_inferred_from_bvn_or_cac
+      assertion: entity_type_is_chosen_not_inferred
+
+    - id: MDC-FE-LEGAL-5
+      assertion: nin_shown_only_as_last4

@@ -31,6 +31,7 @@ const STATUS_DISPLAY: Record<string, StatusDisplay> = {
   INACTIVE: { label: "Inactive", variant: "outline", icon: PauseCircle },
   DRAFT: { label: "Draft", variant: "secondary", icon: FilePen },
   PENDING: { label: "Pending", variant: "secondary", icon: Clock },
+  PENDING_REVIEW: { label: "Waiting for review", variant: "secondary", icon: Clock },
   PLACED: { label: "Placed", variant: "secondary", icon: Clock },
   CONFIRMED: { label: "Confirmed", variant: "default", icon: CheckCircle2 },
   SHIPPED: { label: "Shipped", variant: "default", icon: CheckCircle2 },
@@ -58,6 +59,10 @@ const STATUS_DISPLAY: Record<string, StatusDisplay> = {
   FAILED: { label: "Failed", variant: "destructive", icon: XCircle },
   UNVERIFIED: { label: "Unverified", variant: "secondary", icon: CircleDashed },
   VERIFIED: { label: "Verified", variant: "default", icon: CheckCircle2 },
+  // A registry's answer for one NIN or CAC number.
+  FOUND: { label: "Found", variant: "default", icon: CheckCircle2 },
+  NOT_FOUND: { label: "Not found", variant: "destructive", icon: XCircle },
+  UNCHECKED: { label: "Not checked", variant: "secondary", icon: CircleDashed },
   NONE: { label: "No online payment", variant: "outline", icon: CircleDashed },
   OPEN: { label: "Open", variant: "secondary", icon: Clock },
   RESOLVED_REFUND: {

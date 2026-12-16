@@ -106,7 +106,7 @@ export default function StoreAccountPage() {
 
       <LegalEntityForm />
 
-      <PayoutAccountPanel />
+      <PayoutAccountPanel storeName={store.name} />
 
       {isOwner ? <OnboardingAccessPanel /> : null}
     </div>

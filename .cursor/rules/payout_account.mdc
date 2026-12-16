@@ -8,6 +8,23 @@ payout_accounts:
     - /seller/account
   copy: Payout account
 
+  scope: >
+    storeId null: shared by every store of the merchant without its own account.
+    storeId set: that store's own (create with scope STORE). A store is paid into
+    its own ACTIVE account, else the shared one; GET /payout-accounts/current says
+    which. GET /payout-accounts lists the shared accounts and this store's own.
+
+  rules:
+    - Adding needs mayAddPayoutAccount (verified, or every number FOUND); else say
+      to verify identity first.
+    - The bank's name must match the registry name (payoutName). One that doesn't
+      is saved as PENDING_REVIEW for staff and never paid into meanwhile.
+    - accountName sent on create is the bank's resolved name, as confirmation only.
+    - POST /payout-accounts/{id}/deactivate is for this store's own ACTIVE account
+      or one waiting for review; the shared account is only replaced.
+
+  statuses: [PENDING, PENDING_REVIEW, ACTIVE, FAILED, REJECTED, INACTIVE]
+
   privileges:
     READ_STORE:
       context: SELLER
@@ -23,3 +40,6 @@ payout_accounts:
 
     - id: MDC-FE-PAYOUT-3
       assertion: psa_tokens_not_shown_to_customers
+
+    - id: MDC-FE-PAYOUT-4
+      assertion: account_numbers_masked_in_the_seller_section
