@@ -32,6 +32,7 @@ const STATUS_DISPLAY: Record<string, StatusDisplay> = {
   DRAFT: { label: "Draft", variant: "secondary", icon: FilePen },
   PENDING: { label: "Pending", variant: "secondary", icon: Clock },
   PENDING_REVIEW: { label: "Waiting for review", variant: "secondary", icon: Clock },
+  SCHEDULED: { label: "Scheduled", variant: "secondary", icon: Clock },
   PLACED: { label: "Placed", variant: "secondary", icon: Clock },
   CONFIRMED: { label: "Confirmed", variant: "default", icon: CheckCircle2 },
   SHIPPED: { label: "Shipped", variant: "default", icon: CheckCircle2 },

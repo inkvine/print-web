@@ -29,6 +29,7 @@ import {
   type LegalEntity,
 } from "@/lib/api/legal-entity";
 import {
+  cancelPayoutAccount,
   createPayoutAccount,
   deactivatePayoutAccount,
   maskAccountNumber,
@@ -41,19 +42,30 @@ import {
   type PayoutAccount,
   type PayoutAccountScope,
   type PayoutAccountStatus,
+  WAITING_STATUSES,
 } from "@/lib/api/payout-account";
 import { legalEntityKeys, payoutAccountKeys } from "@/lib/api/query-keys";
-import { usePrivilege, useStoreId } from "@/lib/auth/context";
+import { useIsOwner, usePrivilege, useStoreId } from "@/lib/auth/context";
 import { useApiQuery } from "@/lib/hooks/useApiQuery";
 import type { BaseResponse, PaginatedResponse } from "@/lib/model";
 
-// The newest account in a scope with one of these didn't go through, so the
-// merchant is told why.
+// The newest account in a scope with one of these isn't in use (yet), so the
+// merchant is told why or when.
 const NEEDS_ATTENTION: ReadonlySet<PayoutAccountStatus> = new Set([
   "PENDING_REVIEW",
+  "SCHEDULED",
   "REJECTED",
   "FAILED",
 ]);
+
+/** "Friday 20 December": when a scheduled account starts being paid into. */
+function formatDay(value: string): string {
+  return new Date(value).toLocaleDateString(undefined, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+}
 
 type Props = {
   /** The store in the session, to say which store an account is for. */
@@ -65,12 +77,14 @@ export function PayoutAccountPanel({ storeName }: Props) {
   const confirm = useConfirm();
   const storeId = useStoreId();
   const canRead = usePrivilege("READ_STORE");
-  const canManage = usePrivilege("UPDATE_STORE");
+  // Only the owner changes where the money goes (the API checks it too).
+  const canManage = useIsOwner();
 
   const [scope, setScope] = useState<PayoutAccountScope>("SHARED");
   const [bankCode, setBankCode] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [resolvedName, setResolvedName] = useState<string | null>(null);
+  const [password, setPassword] = useState("");
 
   const legalEntityQuery = useApiQuery<BaseResponse<LegalEntity> | null>(
     legalEntityKeys.current,
@@ -133,7 +147,7 @@ export function PayoutAccountPanel({ storeName }: Props) {
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: payoutAccountKeys.all });
-    // Adding or withdrawing an account can change the merchant's verification.
+    // Adding or cancelling an account can change the merchant's verification.
     void queryClient.invalidateQueries({ queryKey: legalEntityKeys.current });
   };
 
@@ -157,11 +171,13 @@ export function PayoutAccountPanel({ storeName }: Props) {
   const saveMutation = useMutation({
     mutationFn: async () => {
       if (!resolvedName) throw new Error("Check the account first");
+      if (!password) throw new Error("Enter your password");
       const { endpoint, method, body } = createPayoutAccount({
         bankCode,
         accountNumber,
         accountName: resolvedName,
         scope,
+        password,
       });
       return apiFetch<BaseResponse<PayoutAccount>>(endpoint, {
         method: method as HttpMethod,
@@ -173,11 +189,17 @@ export function PayoutAccountPanel({ storeName }: Props) {
       setAccountNumber("");
       setBankCode("");
       setResolvedName(null);
-      if (response.data.status === "ACTIVE") {
+      setPassword("");
+      const added = response.data;
+      if (added.status === "ACTIVE") {
         toast.success(
           scope === "STORE"
             ? `${storeName} is now paid into this account`
             : "Your stores are now paid into this account",
+        );
+      } else if (added.status === "SCHEDULED" && added.activatesAt) {
+        toast.success(
+          `Saved. It's used from ${formatDay(added.activatesAt)}; until then payouts go where they go now. We've emailed you about it.`,
         );
       } else {
         toast.info(
@@ -193,17 +215,27 @@ export function PayoutAccountPanel({ storeName }: Props) {
       const { endpoint, method } = deactivatePayoutAccount(account.id);
       return apiFetch<BaseResponse<PayoutAccount>>(endpoint, { method });
     },
-    onSuccess: (_response, account) => {
+    onSuccess: () => {
       refresh();
       toast.success(
-        account.status === "PENDING_REVIEW"
-          ? "Account withdrawn"
-          : sharedActive
-            ? `${storeName} is now paid into the shared account`
-            : `${storeName} no longer has a payout account`,
+        sharedActive
+          ? `${storeName} is now paid into the shared account`
+          : `${storeName} no longer has a payout account`,
       );
     },
     onError: (err: Error) => apiErrorToast(err, "Couldn't update the account"),
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: (account: PayoutAccount) => {
+      const { endpoint, method } = cancelPayoutAccount(account.id);
+      return apiFetch<BaseResponse<PayoutAccount>>(endpoint, { method });
+    },
+    onSuccess: () => {
+      refresh();
+      toast.success("Account cancelled");
+    },
+    onError: (err: Error) => apiErrorToast(err, "Couldn't cancel the account"),
   });
 
   const stopUsing = async (account: PayoutAccount) => {
@@ -218,20 +250,25 @@ export function PayoutAccountPanel({ storeName }: Props) {
     if (ok) deactivateMutation.mutate(account);
   };
 
-  const withdraw = async (account: PayoutAccount) => {
+  const cancel = async (account: PayoutAccount) => {
     const ok = await confirm({
-      title: "Withdraw this account?",
-      description: "Our team stops checking it. Payouts keep going where they go now.",
-      confirmLabel: "Withdraw",
+      title: "Cancel this account?",
+      description:
+        account.status === "PENDING_REVIEW"
+          ? "Our team stops checking it. Payouts keep going where they go now."
+          : "It won't be used. Payouts keep going where they go now.",
+      confirmLabel: "Cancel account",
       destructive: true,
     });
-    if (ok) deactivateMutation.mutate(account);
+    if (ok) cancelMutation.mutate(account);
   };
 
   const attentionText = (account: PayoutAccount) => {
     switch (account.status) {
       case "PENDING_REVIEW":
         return `The bank has this account as ${account.accountName}${registryName ? `, not ${registryName}` : ""}, so our team is checking it. It isn't used until they approve it.`;
+      case "SCHEDULED":
+        return `Used from ${account.activatesAt ? formatDay(account.activatesAt) : "a few days after it was added"}. Until then payouts go where they go now. If you didn't add it, cancel it.`;
       case "REJECTED":
         return `Our team didn't approve this account. Add one in ${nameToUse}.`;
       default:
@@ -309,15 +346,15 @@ export function PayoutAccountPanel({ storeName }: Props) {
                 </div>
                 <p className="text-sm text-muted-foreground">{describeBank(account)}</p>
                 <p className="text-sm">{attentionText(account)}</p>
-                {canManage && account.status === "PENDING_REVIEW" && account.storeId ? (
+                {canManage && WAITING_STATUSES.has(account.status) ? (
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    disabled={deactivateMutation.isPending}
-                    onClick={() => void withdraw(account)}
+                    disabled={cancelMutation.isPending}
+                    onClick={() => void cancel(account)}
                   >
-                    Withdraw
+                    Cancel account
                   </Button>
                 ) : null}
               </div>
@@ -327,7 +364,7 @@ export function PayoutAccountPanel({ storeName }: Props) {
 
         {!canManage ? (
           <p className="text-sm text-muted-foreground">
-            You can view the payout account but do not have permission to change it.
+            Only the store owner can change payout accounts.
           </p>
         ) : legalEntityQuery.isLoading ? null : !mayAdd ? (
           <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
@@ -338,7 +375,8 @@ export function PayoutAccountPanel({ storeName }: Props) {
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
               The account must be in {nameToUse}. One in another name waits for our team to
-              check it.
+              check it. To keep your payouts safe, a replacement is only used after a few
+              days, and we email you whenever an account is added.
             </p>
 
             <div className="space-y-2">
@@ -402,9 +440,25 @@ export function PayoutAccountPanel({ storeName }: Props) {
             </div>
 
             {resolvedName ? (
-              <div className="rounded-md border bg-muted/20 px-3 py-2 text-sm">
-                The bank has this account as <span className="font-medium">{resolvedName}</span>.
-              </div>
+              <>
+                <div className="rounded-md border bg-muted/20 px-3 py-2 text-sm">
+                  The bank has this account as{" "}
+                  <span className="font-medium">{resolvedName}</span>.
+                </div>
+                <div className="space-y-2 md:max-w-sm">
+                  <Label htmlFor="payout-password">Your password</Label>
+                  <Input
+                    id="payout-password"
+                    type="password"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    To confirm it&apos;s you changing where your money goes.
+                  </p>
+                </div>
+              </>
             ) : null}
 
             <div className="flex flex-wrap gap-2">
@@ -419,7 +473,7 @@ export function PayoutAccountPanel({ storeName }: Props) {
               <Button
                 type="button"
                 onClick={() => saveMutation.mutate()}
-                disabled={saveMutation.isPending || !resolvedName}
+                disabled={saveMutation.isPending || !resolvedName || !password}
               >
                 {saveMutation.isPending
                   ? "Saving…"

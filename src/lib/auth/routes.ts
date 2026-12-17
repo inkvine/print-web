@@ -44,6 +44,8 @@ const SELLER_ROUTES: Record<string, RouteRule> = {
   "/reset-password": PUBLIC,
   // Store invitations: the page handles signed-in and signed-out visitors.
   "/invite": PUBLIC,
+  // The link emailed when a payout account is added; the owner may be locked out.
+  "/cancel-payout-change": PUBLIC,
   "/users": { privileges: ["READ_STORE_USER"] },
   "/inventory": { privileges: ["READ_STORE_INVENTORY"] },
   "/inventory/*": { privileges: ["READ_STORE_INVENTORY"] },

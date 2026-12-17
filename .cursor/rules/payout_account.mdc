@@ -6,6 +6,7 @@ payout_accounts:
   context: SELLER
   ui:
     - /seller/account
+    - /seller/cancel-payout-change (public; the link emailed when an account is added)
   copy: Payout account
 
   scope: >
@@ -20,23 +21,34 @@ payout_accounts:
     - The bank's name must match the registry name (payoutName). One that doesn't
       is saved as PENDING_REVIEW for staff and never paid into meanwhile.
     - accountName sent on create is the bank's resolved name, as confirmation only.
-    - POST /payout-accounts/{id}/deactivate is for this store's own ACTIVE account
-      or one waiting for review; the shared account is only replaced.
+    - Only the owner (useIsOwner) adds, cancels or deactivates; adding sends their
+      password. A wrong password is a 422 with the API's message.
+    - A merchant's first account is used at once; a later one comes back SCHEDULED
+      and is used from activatesAt, the store keeping its current account meanwhile.
+      Say the date.
+    - POST /payout-accounts/{id}/cancel is for an account not in use yet
+      (WAITING_STATUSES: PENDING_REVIEW or SCHEDULED), in either scope.
+    - POST /payout-accounts/{id}/deactivate is for this store's own ACTIVE account;
+      the shared account is only replaced.
+    - /cancel-payout-change?token= cancels only when the owner presses the button,
+      never on load (mail scanners open links). It signs the owner out everywhere and
+      sends them to reset their password.
 
-  statuses: [PENDING, PENDING_REVIEW, ACTIVE, FAILED, REJECTED, INACTIVE]
+  statuses: [PENDING, PENDING_REVIEW, SCHEDULED, ACTIVE, FAILED, REJECTED, INACTIVE]
 
   privileges:
     READ_STORE:
       context: SELLER
-    UPDATE_STORE:
+    owner:
       context: SELLER
+      notes: store.is_owner in the session; onboarding grants never are
 
   invariants:
     - id: MDC-FE-PAYOUT-1
       assertion: payout_settings_require_seller_context
 
     - id: MDC-FE-PAYOUT-2
-      assertion: payout_mutations_require_update_store
+      assertion: payout_mutations_are_for_the_owner_only
 
     - id: MDC-FE-PAYOUT-3
       assertion: psa_tokens_not_shown_to_customers
