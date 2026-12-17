@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getSessionFromRequest } from "@/lib/auth/session-server";
 import { Search } from "./search";
 import { Actions } from "./actions";
+import { BRAND } from "@/lib/business";
 
 export async function Header() {
   const session = await getSessionFromRequest();
@@ -11,7 +12,7 @@ export async function Header() {
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <Link href="/" className="storefront-logo shrink-0">
           <span className="font-display text-2xl font-bold tracking-tight">
-            PRINT
+            {BRAND}
           </span>
         </Link>
 

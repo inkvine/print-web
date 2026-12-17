@@ -6,6 +6,7 @@ import {
   type LegalEntityIdentifier,
   type ReviewReason,
 } from "@/lib/api/legal-entity";
+import { BUSINESS } from "@/lib/business";
 
 /** Shown in place of the generic status labels for a registry check. */
 export const IDENTIFIER_STATUS_LABELS: Record<IdentifierStatus, string> = {
@@ -72,7 +73,7 @@ export function legalEntityGuidance(entity: LegalEntity | null): Guidance {
           }
         : {
             tone: "error",
-            text: "Our team couldn't verify these details. Contact support to find out why.",
+            text: `Our team couldn't verify these details. Contact us at ${BUSINESS.supportEmail} to find out why.`,
           };
     }
     case "PENDING":

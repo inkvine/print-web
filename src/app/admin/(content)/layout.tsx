@@ -6,10 +6,11 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { getUserProfileCookie } from "@/lib/auth/server-cookie";
 import { SectionAuthProvider } from "@/lib/auth/section-auth-provider";
 import type { Metadata } from "next";
+import { BRAND } from "@/lib/business";
 
 export const metadata: Metadata = {
-  title: "PRINT Admin",
-  description: "Platform administration for PRINT.",
+  title: { absolute: `${BRAND} Admin`, template: `%s · ${BRAND} Admin` },
+  description: `Platform administration for ${BRAND}.`,
 };
 
 const sidebarData = {

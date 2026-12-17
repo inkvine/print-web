@@ -4,6 +4,7 @@ import { DM_Sans, Libre_Baskerville } from "next/font/google";
 import { Header } from "@/app/(customer)/header/index";
 import { Footer } from "@/app/(customer)/footer";
 import { SectionAuthProvider } from "@/lib/auth/section-auth-provider";
+import { BRAND } from "@/lib/business";
 import "./storefront.css";
 
 const libreBaskerville = Libre_Baskerville({
@@ -18,8 +19,8 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "PRINT",
-  description: "Discover and buy books from independent sellers.",
+  title: { absolute: BRAND, template: `%s · ${BRAND}` },
+  description: "New and second-hand books from independent stores across Nigeria.",
 };
 
 export default function Layout({ children }: { children: ReactNode }) {

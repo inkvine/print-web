@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { BRAND } from "@/lib/business";
+import { POLICY_PATHS } from "@/content/policies";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -30,7 +32,7 @@ export default function AccountPage() {
     const confirmed = await confirm({
       title: "Delete your account?",
       description:
-        "This permanently removes your account and profile. Close or hand over any storefront you own before deleting.",
+        "This closes your account and signs you out everywhere. Your orders and payments stay on record as the law requires. Close or hand over any storefront you own before deleting.",
       confirmLabel: "Delete account",
       cancelLabel: "Keep account",
       destructive: true,
@@ -83,7 +85,15 @@ export default function AccountPage() {
                 <CardTitle>Create storefront</CardTitle>
                 <CardDescription>
                   Open a storefront. Additional shops reuse the same legal
-                  profile.
+                  profile. Stores are run under our{" "}
+                  <Link href={POLICY_PATHS.merchantTerms} className="underline underline-offset-4">
+                    Merchant Terms
+                  </Link>
+                  ; see{" "}
+                  <Link href={POLICY_PATHS.sell} className="underline underline-offset-4">
+                    Sell on {BRAND}
+                  </Link>{" "}
+                  for fees and payouts.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -97,7 +107,11 @@ export default function AccountPage() {
               <CardHeader>
                 <CardTitle>Create storefront</CardTitle>
                 <CardDescription>
-                  Fill in the details for this storefront.
+                  Fill in the details for this storefront. By creating it, you agree to the{" "}
+                  <Link href={POLICY_PATHS.merchantTerms} className="underline underline-offset-4">
+                    Merchant Terms
+                  </Link>
+                  .
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -113,8 +127,13 @@ export default function AccountPage() {
             <CardHeader>
               <CardTitle>Delete account</CardTitle>
               <CardDescription>
-                Permanently delete your PRINT account and remove access to your profile.
-                Store owners must close or hand over their storefront first.
+                Close your {BRAND} account and sign out everywhere. Order and payment records
+                are kept as the law requires; the{" "}
+                <Link href={POLICY_PATHS.privacy} className="underline underline-offset-4">
+                  Privacy Notice
+                </Link>{" "}
+                explains what we keep. Store owners must close or hand over their storefront
+                first.
               </CardDescription>
             </CardHeader>
             <CardContent>

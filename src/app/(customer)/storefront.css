@@ -272,3 +272,27 @@ a:hover .book-tag {
     transform: none;
   }
 }
+
+/* Policy and guide pages (src/app/(customer)/(policies)): typography plugin in storefront colours */
+.storefront .policy-prose {
+  --tw-prose-body: var(--foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-counters: var(--muted-foreground);
+  --tw-prose-bullets: var(--muted-foreground);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--foreground);
+  --tw-prose-quote-borders: var(--border);
+  line-height: 1.7;
+}
+
+.storefront .policy-prose :is(h2, h3) {
+  font-family: var(--font-storefront-display), Georgia, serif;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 5rem;
+}
+
+.storefront .policy-prose a {
+  text-underline-offset: 4px;
+}

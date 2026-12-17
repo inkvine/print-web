@@ -15,6 +15,7 @@ import { ApiError } from "@/lib/api";
 import { describeDeliveryWindow } from "@/lib/api/delivery-zone";
 import { checkoutKeys } from "@/lib/api/query-keys";
 import { paymentErrorMessage } from "@/lib/payment-errors";
+import { POLICY_PATHS } from "@/content/policies";
 import {
   createOrder,
   formatPrice,
@@ -301,6 +302,29 @@ export default function CheckoutPage() {
                 errorMessage={quoteError}
                 cartTotal={total}
               />
+
+              <div className="space-y-1 text-sm text-muted-foreground sm:text-right">
+                <p>
+                  We pay the store only after your books arrive.{" "}
+                  <Link
+                    href={POLICY_PATHS.howItWorks}
+                    className="text-foreground underline underline-offset-4"
+                  >
+                    How buying works
+                  </Link>
+                </p>
+                <p>
+                  By placing this order you agree to the{" "}
+                  <Link href={POLICY_PATHS.terms} className="text-foreground underline underline-offset-4">
+                    Terms of Use
+                  </Link>{" "}
+                  and the{" "}
+                  <Link href={POLICY_PATHS.refunds} className="text-foreground underline underline-offset-4">
+                    Refund &amp; Returns Policy
+                  </Link>
+                  .
+                </p>
+              </div>
 
               <div className="flex justify-end">
                 <Button

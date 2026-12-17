@@ -19,6 +19,7 @@ import { Moon, Sun } from "lucide-react";
 import { Fragment } from "react";
 import { resolveHeaderBreadcrumbs } from "@/lib/site-header-titles";
 import { HOME_PATH } from "@/lib/sections";
+import { BRAND } from "@/lib/business";
 
 export function SiteHeader({ section }: { section: "seller" | "admin" }) {
   const pathname = usePathname() ?? "";
@@ -35,7 +36,7 @@ export function SiteHeader({ section }: { section: "seller" | "admin" }) {
           className="flex items-center gap-2 rounded-md px-1.5 py-1.5 text-base font-semibold hover:bg-muted"
         >
           <IconInnerShadowTop className="size-5 shrink-0" />
-          <span>PRINT</span>
+          <span>{BRAND}</span>
         </Link>
         <Separator
           orientation="vertical"

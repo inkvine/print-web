@@ -50,6 +50,9 @@ import {
   legalEntityGuidance,
 } from "@/lib/kyc-display";
 import type { BaseResponse } from "@/lib/model";
+import { OPERATOR } from "@/lib/business";
+import { sectionUrl } from "@/lib/sections";
+import { POLICY_PATHS } from "@/content/policies";
 import { cn } from "@/lib/utils";
 
 const schema = z
@@ -295,6 +298,18 @@ export function LegalEntityForm() {
                     </p>
                   )}
                 </div>
+
+                <p className="text-xs text-muted-foreground">
+                  By saving, you agree to the{" "}
+                  <a
+                    href={sectionUrl("customer", POLICY_PATHS.merchantTerms)}
+                    className="underline underline-offset-4"
+                  >
+                    Merchant Terms
+                  </a>
+                  , including appointing {OPERATOR} to collect your customers&apos; payments and
+                  pay you after delivery.
+                </p>
 
                 <Button type="submit" disabled={saveMutation.isPending}>
                   {saveMutation.isPending ? "Checking…" : "Save and verify"}

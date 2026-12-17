@@ -26,6 +26,7 @@ import {
   type AccessGrant,
 } from "@/lib/api/access-grants";
 import { accessGrantKeys } from "@/lib/api/query-keys";
+import { BRAND, BUSINESS } from "@/lib/business";
 
 const DECISION_TOASTS = {
   approve: "Access approved",
@@ -33,7 +34,7 @@ const DECISION_TOASTS = {
   revoke: "Access revoked",
 } as const;
 
-/** Owner-only: approve, decline or revoke Print's onboarding access to this store. */
+/** Owner-only: approve, decline or revoke Inkvine's onboarding access to this store. */
 export function OnboardingAccessPanel() {
   const queryClient = useQueryClient();
   const grants = useApiQuery<AccessGrant[]>(
@@ -76,7 +77,7 @@ export function OnboardingAccessPanel() {
           Onboarding help
         </CardTitle>
         <CardDescription>
-          Print&apos;s onboarding team can add your books for you. They save
+          {BRAND}&apos;s onboarding team can add your books for you. They save
           everything as drafts; you check prices and publish. Access lasts up to
           14 days and you can end it at any time.
         </CardDescription>
@@ -96,8 +97,8 @@ export function OnboardingAccessPanel() {
                 />
                 <span className="text-muted-foreground text-sm">
                   {grant.status === "ACTIVE" && grant.expiresAt
-                    ? `Print can add drafts until ${new Date(grant.expiresAt).toLocaleString()} (${timeLeft(grant.expiresAt)})`
-                    : `Print is asking for ${grant.durationDays} days of access`}
+                    ? `${BRAND} can add drafts until ${new Date(grant.expiresAt).toLocaleString()} (${timeLeft(grant.expiresAt)})`
+                    : `${BRAND} is asking for ${grant.durationDays} days of access`}
                 </span>
               </div>
               {grant.note ? (
@@ -137,8 +138,11 @@ export function OnboardingAccessPanel() {
           ))
         ) : (
           <p className="text-muted-foreground text-sm">
-            No requests. Contact Print if you&apos;d like help adding a large
-            stock.
+            No requests.{" "}
+            <a href={`mailto:${BUSINESS.supportEmail}`} className="underline underline-offset-4">
+              Email {BRAND}
+            </a>{" "}
+            if you&apos;d like help adding a large stock.
           </p>
         )}
 
@@ -173,13 +177,13 @@ export function OnboardingAccessPanel() {
         onOpenChange={(next) => !next && setClosing(null)}
         title={
           closing?.decision === "revoke"
-            ? "End Print's access now?"
+            ? `End ${BRAND}'s access now?`
             : "Decline this request?"
         }
         description={
           closing?.decision === "revoke"
-            ? "Print's team is signed out of your store straight away. Drafts they added stay in your inventory."
-            : "Print's team will see your reason, if you give one."
+            ? `${BRAND}'s team is signed out of your store straight away. Drafts they added stay in your inventory.`
+            : `${BRAND}'s team will see your reason, if you give one.`
         }
         confirmLabel={closing?.decision === "revoke" ? "End access" : "Decline"}
         reasonRequired={false}

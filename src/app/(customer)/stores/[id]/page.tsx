@@ -9,6 +9,7 @@ import {
 } from "@customer/api";
 import { StoreInventory } from "./store-inventory";
 import type { BaseResponse } from "@/lib/model";
+import { BRAND } from "@/lib/business";
 
 async function getStoreProfile(id: string): Promise<PublicStoreProfile | null> {
   try {
@@ -63,7 +64,7 @@ export default async function StorePage({
               </p>
             ) : (
               <p className="mt-3 text-muted-foreground">
-                Independent seller on Print
+                Independent store on {BRAND}
               </p>
             )}
           </div>

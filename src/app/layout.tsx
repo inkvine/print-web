@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { ConfirmDialogProvider } from "@/components/confirm-dialog-provider";
 import QueryProvider from "../providers/QueryProvider";
 import { Toaster } from "@/components/ui/sonner";
+import { BRAND } from "@/lib/business";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,8 +18,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PRINT",
-  description: "Discover and buy books from independent sellers.",
+  title: BRAND,
+  description: "New and second-hand books from independent stores across Nigeria.",
 };
 
 

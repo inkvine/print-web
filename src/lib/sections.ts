@@ -7,6 +7,7 @@
  */
 
 import type { TokenContext } from "./auth/token";
+import { BRAND } from "./business";
 
 export type Section = "customer" | "seller" | "admin";
 
@@ -71,9 +72,9 @@ export const HOME_PATH: Record<Section, string> = {
 export const LOGIN_PATH = "/login";
 
 export const SECTION_NAME: Record<Section, string> = {
-  customer: "PRINT",
-  seller: "PRINT for Sellers",
-  admin: "PRINT Admin",
+  customer: BRAND,
+  seller: `${BRAND} for Sellers`,
+  admin: `${BRAND} Admin`,
 };
 
 /** The section of the page running in this browser tab. */

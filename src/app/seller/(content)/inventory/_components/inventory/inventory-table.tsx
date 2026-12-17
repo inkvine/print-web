@@ -37,6 +37,7 @@ import { useOnboardingGrantId, usePrivilege } from "@/lib/auth/context";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { InventoryEditOfferForm } from "./inventory-edit-offer-form";
 import { ScannerBar } from "./scanner-bar";
+import { BRAND } from "@/lib/business";
 
 function formatCount(value: number) {
   return value.toLocaleString();
@@ -221,7 +222,7 @@ export function InventoryTable({
               </p>
             ) : null}
             {offer.createdBy?.grantId ? (
-              <p className="text-muted-foreground text-xs">Added by Print</p>
+              <p className="text-muted-foreground text-xs">Added by {BRAND}</p>
             ) : null}
           </div>
         );

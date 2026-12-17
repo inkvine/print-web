@@ -5,6 +5,7 @@ import { CardContent } from "@/components/ui/card";
 import { LoginForm } from "./form";
 import Link from "next/link";
 import { sectionUrl } from "@/lib/sections";
+import { BRAND } from "@/lib/business";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ reason?: string; redirect?: string }> }) {
   const { reason, redirect } = await searchParams;
@@ -34,7 +35,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </Link>
         </div>
         <div className="text-muted-foreground">
-          Selling on PRINT?{" "}
+          Selling on {BRAND}?{" "}
           <a href={sectionUrl("seller", "/login")} className="underline underline-offset-4">
             Sign in to your store
           </a>

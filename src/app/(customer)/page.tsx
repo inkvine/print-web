@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { BRAND } from "@/lib/business";
 import { apiFetch } from "@/lib/api";
 import { CatalogWork, readWorks } from "@customer/api";
 import { BookListingCard } from "./books/book-listing-card";
@@ -57,7 +58,7 @@ export default async function HomePage() {
                 Fresh on the shelf
               </h2>
               <p className="mt-2 text-muted-foreground">
-                Recently listed titles from sellers on PRINT
+                Recently listed titles from stores on {BRAND}
               </p>
             </div>
             <Link

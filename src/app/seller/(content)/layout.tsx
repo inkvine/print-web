@@ -8,10 +8,11 @@ import { DeliverySetupBanner } from "@/components/delivery-setup-banner";
 import { getUserProfileCookie } from "@/lib/auth/server-cookie";
 import { SectionAuthProvider } from "@/lib/auth/section-auth-provider";
 import type { Metadata } from "next";
+import { BRAND } from "@/lib/business";
 
 export const metadata: Metadata = {
-  title: "PRINT for Sellers",
-  description: "Run your store on PRINT.",
+  title: { absolute: `${BRAND} for Sellers`, template: `%s · ${BRAND} for Sellers` },
+  description: `Run your store on ${BRAND}.`,
 };
 
 const sidebarData = {

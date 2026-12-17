@@ -7,7 +7,7 @@ export function isStorePaymentsUnavailableMessage(message: string): boolean {
 
 export function paymentErrorMessage(message: string): string {
   if (isStorePaymentsUnavailableMessage(message)) {
-    return "This store is not ready to accept payments yet. Try again later or contact the seller.";
+    return "This store is not ready to accept payments yet. Try again later, or contact us if it keeps happening.";
   }
   return message;
 }

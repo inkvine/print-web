@@ -114,7 +114,7 @@ export function OrderOpenDisputeButton({ orderId, items }: Props) {
           if (!next) resetForm();
         }}
         title="Report a problem"
-        description="We hold the seller's payment while we look into it."
+        description="The store isn't paid while we look into it."
         onSubmit={handleSubmit}
         confirmLabel={pending ? "Submitting…" : "Submit"}
         confirmDisabled={!canSubmit}
