@@ -23,6 +23,9 @@ alwaysApply: true
     privileges:
       CREATE_ORDER:
         context: CUSTOMER
+        notes: >
+          The backend refuses (422) a buyer who owns or works for a store in the cart;
+          the checkout shows its message.
 
       READ_OWN_ORDER:
         context: CUSTOMER
