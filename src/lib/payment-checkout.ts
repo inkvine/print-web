@@ -2,6 +2,7 @@ import { STORE_PAYMENTS_UNAVAILABLE } from "@/lib/payment-errors";
 import { apiFetch } from "@/lib/api";
 import {
   readOrderById,
+  verifyOrderPayment,
   type OrderDetail,
   type OrderPaymentStatus,
   type PaymentInitiateResponse,
@@ -59,6 +60,21 @@ export async function fetchOrderPaymentStatus(
 ): Promise<OrderPaymentStatus> {
   const res = await apiFetch<BaseResponse<OrderDetail>>(readOrderById(orderId));
   return res.data.paymentStatus;
+}
+
+/**
+ * Have the backend check the order's checkouts with Flutterwave now. Null when it
+ * couldn't; polling carries on, and the escrow job checks again later.
+ */
+export async function confirmOrderPayment(
+  orderId: string,
+): Promise<OrderPaymentStatus | null> {
+  try {
+    const res = await verifyOrderPayment(orderId);
+    return res.data.paymentStatus;
+  } catch {
+    return null;
+  }
 }
 
 export type PollOrderPaymentOptions = {

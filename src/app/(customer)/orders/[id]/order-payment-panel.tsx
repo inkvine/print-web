@@ -11,6 +11,7 @@ import {
   applyPaymentCheckoutStart,
   buildStandardCheckoutPayload,
   buildPaymentReturnUrl,
+  confirmOrderPayment,
   pollOrderPaymentStatus,
   startPaymentCheckout,
 } from "@/lib/payment-checkout";
@@ -18,65 +19,84 @@ import { initiateOrderPayment, type OrderPaymentStatus } from "@customer/api";
 
 type Props = {
   orderId: string;
+  orderStatus: string;
   paymentStatus: OrderPaymentStatus;
   totalAmount: number;
   currency: string;
 };
 
+/**
+ * CONFIRMING: back from Flutterwave and checking, so there's no "Pay now" to press twice.
+ * UNCONFIRMED: still not confirmed after that; "Pay now" comes back with a note.
+ */
+type ReturnPhase = "NONE" | "CONFIRMING" | "UNCONFIRMED";
+
 export function OrderPaymentPanel({
   orderId,
+  orderStatus,
   paymentStatus,
   totalAmount,
   currency,
 }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  // Read once: the URL is cleaned up below, and that mustn't restart the check.
+  const fromReturn = useRef(searchParams.get("payment") === "return").current;
   const [paying, setPaying] = useState(false);
-  const returnPollStarted = useRef(false);
+  const [phase, setPhase] = useState<ReturnPhase>(fromReturn ? "CONFIRMING" : "NONE");
+  const returnUrlCleaned = useRef(false);
+  const cancelled = orderStatus === "CANCELLED";
 
   useEffect(() => {
-    if (paymentStatus !== "PENDING") {
+    if (paymentStatus !== "PENDING" || cancelled) {
       return;
     }
 
     const controller = new AbortController();
-    const fromReturn = searchParams.get("payment") === "return";
-
-    if (fromReturn && !returnPollStarted.current) {
-      returnPollStarted.current = true;
+    if (fromReturn && !returnUrlCleaned.current) {
+      returnUrlCleaned.current = true;
       router.replace(`/orders/${orderId}`);
-      toast.message("Confirming payment…");
     }
 
-    void pollOrderPaymentStatus(
-      orderId,
-      {
-        maxAttempts: fromReturn ? 5 : 10,
-        intervalMs: fromReturn ? 4000 : 8000,
-        onPaid: () => {
-          toast.success("Payment confirmed.");
-          router.refresh();
+    const onPaid = () => {
+      toast.success("Payment confirmed.");
+      router.refresh();
+    };
+    const onRefunded = () => {
+      toast.error("Payment could not be completed and was refunded.");
+      router.refresh();
+    };
+
+    void (async () => {
+      if (fromReturn) {
+        // Settle it now rather than wait for Flutterwave's webhook.
+        const status = await confirmOrderPayment(orderId);
+        if (controller.signal.aborted) return;
+        if (status === "PAID") return onPaid();
+        if (status === "REFUNDED") return onRefunded();
+      }
+      await pollOrderPaymentStatus(
+        orderId,
+        {
+          maxAttempts: fromReturn ? 5 : 10,
+          intervalMs: fromReturn ? 4000 : 8000,
+          onPaid,
+          onRefunded,
+          onTimeout: () => {
+            if (fromReturn) {
+              setPhase("UNCONFIRMED");
+              router.refresh();
+            }
+          },
         },
-        onRefunded: () => {
-          toast.error("Payment could not be completed and was refunded.");
-          router.refresh();
-        },
-        onTimeout: () => {
-          if (fromReturn) {
-            toast.message(
-              "Payment is still processing. This page will update when it clears.",
-            );
-            router.refresh();
-          }
-        },
-      },
-      controller.signal,
-    );
+        controller.signal,
+      );
+    })();
 
     return () => {
       controller.abort();
     };
-  }, [orderId, paymentStatus, router, searchParams]);
+  }, [orderId, paymentStatus, cancelled, fromReturn, router]);
 
   if (paymentStatus === "PAID" || paymentStatus === "NONE") {
     return null;
@@ -90,6 +110,22 @@ export function OrderPaymentPanel({
     );
   }
 
+  // A cancelled order that was never paid takes no payment.
+  if (cancelled) {
+    return null;
+  }
+
+  if (phase === "CONFIRMING") {
+    return (
+      <div className="rounded-lg border border-border/70 bg-muted/30 px-4 py-4">
+        <p className="font-medium">Confirming your payment…</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          This usually takes a few seconds. Please don&apos;t pay again.
+        </p>
+      </div>
+    );
+  }
+
   async function handlePay() {
     setPaying(true);
     try {
@@ -97,6 +133,12 @@ export function OrderPaymentPanel({
         orderId,
         buildStandardCheckoutPayload(buildPaymentReturnUrl(orderId)),
       );
+      if (!res) {
+        // An earlier payment went through; the backend has just confirmed it.
+        toast.success("This order is already paid.");
+        router.refresh();
+        return;
+      }
       const start = startPaymentCheckout(res.data);
 
       if (start.type === "redirect") {
@@ -128,6 +170,13 @@ export function OrderPaymentPanel({
           to confirm this order. You will choose your payment method on the
           secure Flutterwave checkout page.
         </p>
+        {phase === "UNCONFIRMED" ? (
+          <p className="mt-2 text-sm text-muted-foreground">
+            Already paid? We haven&apos;t had confirmation yet; this page
+            updates when we do. If you pay twice, the extra payment is refunded
+            automatically.
+          </p>
+        ) : null}
       </div>
       <Button type="button" disabled={paying} onClick={handlePay}>
         {paying ? "Starting checkout…" : "Pay now"}

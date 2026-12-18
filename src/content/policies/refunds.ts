@@ -11,7 +11,8 @@ You can cancel any store's part of your order, or the whole order, from your ord
 You're refunded in full, without asking, when:
 
 - **a book is no longer available**, or the store cancels your order;
-- **it isn't delivered or collected in time:** the store hasn't sent it, or you haven't collected it, within **7 days** of paying (see the [Delivery Policy](/delivery)).
+- **it isn't delivered or collected in time:** the store hasn't sent it, or you haven't collected it, within **7 days** of paying (see the [Delivery Policy](/delivery));
+- **you're charged twice for the same order**, or your payment comes through after you cancelled the order: that payment is refunded in full.
 
 ## 3. Reporting a problem
 

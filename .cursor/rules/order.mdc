@@ -7,6 +7,7 @@ alwaysApply: true
         allowed:
           - CREATE_ORDER
           - READ_OWN_ORDER
+          - PAY_ORDER
           - OPEN_DISPUTE
           - READ_OWN_DISPUTES
       SELLER:
@@ -28,6 +29,15 @@ alwaysApply: true
         notes: >
           can_open_dispute is computed on each item from fulfillment
           status and the escrow dispute window
+
+      PAY_ORDER:
+        context: CUSTOMER
+        endpoints:
+          - POST /orders/{id}/payments (409 = already paid; apiFetch silences it, so null)
+          - POST /orders/{id}/payments/verify (on the return from Flutterwave, before polling)
+        notes: >
+          The backend settles an earlier checkout before starting a new one, and refunds
+          a second charge for the same order in full. The UI still mustn't invite one.
 
       OPEN_DISPUTE:
         context: CUSTOMER
@@ -81,3 +91,14 @@ alwaysApply: true
 
       - id: MDC-ORDER-6
         assertion: seller_workspace_uses_store_order_id
+
+      - id: MDC-ORDER-7
+        assertion: no_pay_now_while_confirming
+        notes: >
+          Back from Flutterwave (?payment=return), the payment panel verifies, then
+          polls, with no "Pay now" on screen. It comes back only if that times out,
+          with a note that a second payment is refunded.
+
+      - id: MDC-ORDER-8
+        assertion: cancelled_orders_take_no_payment
+        notes: an unpaid order that was cancelled shows no payment panel

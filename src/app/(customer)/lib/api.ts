@@ -359,15 +359,32 @@ export type PaymentInitiateResponse = {
   checkoutUrl?: string | null;
 };
 
+/**
+ * Null when the order turns out to be paid already (409): an earlier checkout went
+ * through, and the backend has just settled it.
+ */
 export async function initiateOrderPayment(
   orderId: string,
   payload: PaymentInitiatePayload,
 ) {
-  return apiFetch<BaseResponse<PaymentInitiateResponse>>(
+  return apiFetch<BaseResponse<PaymentInitiateResponse> | null>(
     `/orders/${orderId}/payments`,
     {
       method: "POST",
       body: payload,
+      silentStatuses: [409],
     },
+  );
+}
+
+export type PaymentVerifyResponse = {
+  paymentStatus: OrderPaymentStatus;
+};
+
+/** Back from Flutterwave: the backend checks the order's checkouts now, not when the webhook comes. */
+export async function verifyOrderPayment(orderId: string) {
+  return apiFetch<BaseResponse<PaymentVerifyResponse>>(
+    `/orders/${orderId}/payments/verify`,
+    { method: "POST" },
   );
 }

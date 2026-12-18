@@ -210,6 +210,7 @@ export default async function OrderConfirmationPage({
           <Suspense fallback={null}>
             <OrderPaymentPanel
               orderId={order.id}
+              orderStatus={order.status}
               paymentStatus={order.paymentStatus ?? "NONE"}
               totalAmount={Number(order.totalAmount)}
               currency={order.currency}

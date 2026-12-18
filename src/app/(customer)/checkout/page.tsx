@@ -349,6 +349,11 @@ export default function CheckoutPage() {
                           buildPaymentReturnUrl(orderId),
                         ),
                       );
+                      if (!payment) {
+                        // Already paid: nothing to check out.
+                        router.push(`/orders/${orderId}`);
+                        return;
+                      }
                       const start = startPaymentCheckout(payment.data);
 
                       if (start.type === "redirect") {
