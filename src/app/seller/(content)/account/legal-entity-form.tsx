@@ -39,7 +39,11 @@ import {
   type LegalEntity,
   type LegalEntityPayload,
 } from "@/lib/api/legal-entity";
-import { legalEntityKeys, payoutAccountKeys } from "@/lib/api/query-keys";
+import {
+  legalEntityKeys,
+  payoutAccountKeys,
+  storeReadinessKeys,
+} from "@/lib/api/query-keys";
 import { useIsOwner, usePrivilege } from "@/lib/auth/context";
 import { useApiQuery } from "@/lib/hooks/useApiQuery";
 import {
@@ -157,6 +161,7 @@ export function LegalEntityForm() {
       // A new number can change which payout accounts match, so both are read again.
       void queryClient.invalidateQueries({ queryKey: legalEntityKeys.current });
       void queryClient.invalidateQueries({ queryKey: payoutAccountKeys.all });
+      void queryClient.invalidateQueries({ queryKey: storeReadinessKeys.current });
       setValue("nin", "");
       if (response?.data?.status === "REJECTED") {
         toast.error("The registry has no record of that number");

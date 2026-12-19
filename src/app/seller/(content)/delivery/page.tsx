@@ -27,7 +27,7 @@ import {
   readDeliveryZones,
   type DeliveryZone,
 } from "@/lib/api/delivery-zone";
-import { deliveryZoneKeys } from "@/lib/api/query-keys";
+import { deliveryZoneKeys, storeReadinessKeys } from "@/lib/api/query-keys";
 import { usePrivilege } from "@/lib/auth/context";
 import { formatPrice } from "@/lib/format-price";
 import type { BaseResponse } from "@/lib/model";
@@ -157,6 +157,7 @@ export default function DeliveryPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: deliveryZoneKeys.all });
+      queryClient.invalidateQueries({ queryKey: storeReadinessKeys.current });
       toast.success("Zone deleted");
     },
     onError: (error: Error) => apiErrorToast(error, "Could not delete the zone"),

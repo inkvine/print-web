@@ -43,3 +43,23 @@ export function readStoreById(id: string) {
 export function readStoreByUserId() {
   return generateUrl("/stores/me");
 }
+
+/** What stops customers buying from the store, in the order to fix it. */
+export type StoreReadinessStep =
+  | "STORE_INACTIVE"
+  | "VERIFY_BUSINESS"
+  | "PAYOUT_ACCOUNT"
+  | "DELIVERY";
+
+export type StoreReadiness = {
+  /** Customers can buy the store's books on book pages. */
+  listable: boolean;
+  missing: StoreReadinessStep[];
+  /** UNVERIFIED, PENDING, VERIFIED or REJECTED. */
+  verificationStatus?: string | null;
+};
+
+/** The session's store; worked out live, so it changes as soon as the seller fixes something. */
+export function readStoreReadiness() {
+  return generateUrl("/stores/me/readiness");
+}

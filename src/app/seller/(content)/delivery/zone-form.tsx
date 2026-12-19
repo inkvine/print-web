@@ -18,7 +18,7 @@ import {
   type DeliveryZone,
   type DeliveryZonePayload,
 } from "@/lib/api/delivery-zone";
-import { deliveryZoneKeys } from "@/lib/api/query-keys";
+import { deliveryZoneKeys, storeReadinessKeys } from "@/lib/api/query-keys";
 import { formatPrice } from "@/lib/format-price";
 import type { BaseResponse } from "@/lib/model";
 import {
@@ -73,6 +73,7 @@ export function ZoneForm({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: deliveryZoneKeys.all });
+      queryClient.invalidateQueries({ queryKey: storeReadinessKeys.current });
       toast.success(editing ? "Zone updated" : "Zone added");
       backToZones();
     },

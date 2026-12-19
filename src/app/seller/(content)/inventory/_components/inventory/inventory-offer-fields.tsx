@@ -115,7 +115,7 @@ export function InventoryOfferFields<T extends FieldValues>({
           <p className="text-muted-foreground text-xs">{selectedCondition.description}</p>
         ) : (
           <p className="text-muted-foreground text-xs">
-            Choose the lowest matching tier. Extra notes belong in the description.
+            Choose the lowest matching tier. Put anything else in the notes.
           </p>
         )}
         {errors?.condition?.message ? (
@@ -123,13 +123,17 @@ export function InventoryOfferFields<T extends FieldValues>({
         ) : null}
       </div>
       <div className="space-y-2">
-        <Label htmlFor={`${idPrefix}-description`}>Description</Label>
+        <Label htmlFor={`${idPrefix}-description`}>Notes for customers</Label>
         <Textarea
           id={`${idPrefix}-description`}
           rows={3}
           className={inputClassName}
+          aria-describedby={`${idPrefix}-description-hint`}
           {...register(path("description"))}
         />
+        <p id={`${idPrefix}-description-hint`} className="text-muted-foreground text-xs">
+          Shown with this copy on the book page: wear, markings, anything a buyer should know.
+        </p>
       </div>
       {photos ? <OfferPhotos photos={photos} /> : null}
       <div className="flex flex-wrap justify-end gap-2 mt-8">

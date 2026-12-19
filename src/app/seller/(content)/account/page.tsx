@@ -104,9 +104,14 @@ export default function StoreAccountPage() {
 
       <StoreLocationsList />
 
-      <LegalEntityForm />
+      {/* Ids for the visibility banner's links. */}
+      <section id="business" className="scroll-mt-4">
+        <LegalEntityForm />
+      </section>
 
-      <PayoutAccountPanel storeName={store.name} />
+      <section id="payouts" className="scroll-mt-4">
+        <PayoutAccountPanel storeName={store.name} />
+      </section>
 
       {isOwner ? <OnboardingAccessPanel /> : null}
     </div>

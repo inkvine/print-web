@@ -4,7 +4,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { SiteHeader } from "@/components/site-header";
 import { ApiStatusBanner } from "@/components/api-status-banner";
 import { OnboardingBanner } from "@/components/onboarding-banner";
-import { DeliverySetupBanner } from "@/components/delivery-setup-banner";
+import { StoreVisibilityBanner } from "@/components/store-visibility-banner";
 import { getUserProfileCookie } from "@/lib/auth/server-cookie";
 import { SectionAuthProvider } from "@/lib/auth/section-auth-provider";
 import type { Metadata } from "next";
@@ -86,7 +86,7 @@ export default async function SellerLayout({ children }: { children: ReactNode }
               <div className="container mx-auto flex w-full flex-col gap-4 px-4 py-4 md:gap-6 md:py-6">
                 <ApiStatusBanner />
                 <OnboardingBanner />
-                <DeliverySetupBanner />
+                <StoreVisibilityBanner />
                 {children}
               </div>
             </div>

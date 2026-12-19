@@ -44,7 +44,11 @@ import {
   type PayoutAccountStatus,
   WAITING_STATUSES,
 } from "@/lib/api/payout-account";
-import { legalEntityKeys, payoutAccountKeys } from "@/lib/api/query-keys";
+import {
+  legalEntityKeys,
+  payoutAccountKeys,
+  storeReadinessKeys,
+} from "@/lib/api/query-keys";
 import { useIsOwner, usePrivilege, useStoreId } from "@/lib/auth/context";
 import { useApiQuery } from "@/lib/hooks/useApiQuery";
 import type { BaseResponse, PaginatedResponse } from "@/lib/model";
@@ -149,6 +153,7 @@ export function PayoutAccountPanel({ storeName }: Props) {
     void queryClient.invalidateQueries({ queryKey: payoutAccountKeys.all });
     // Adding or cancelling an account can change the merchant's verification.
     void queryClient.invalidateQueries({ queryKey: legalEntityKeys.current });
+    void queryClient.invalidateQueries({ queryKey: storeReadinessKeys.current });
   };
 
   const resolveMutation = useMutation({

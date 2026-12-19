@@ -52,6 +52,12 @@ export const deliveryZoneKeys = {
   all: ["delivery-zones"] as const,
 };
 
+/** Whether customers can see the session's store. Invalidate it after any change to
+ *  verification, payout accounts or delivery zones. */
+export const storeReadinessKeys = {
+  current: ["store-readiness"] as const,
+};
+
 export const checkoutKeys = {
   allQuotes: ["checkout-quote"] as const,
   quote: (input: unknown) => [...checkoutKeys.allQuotes, input] as const,

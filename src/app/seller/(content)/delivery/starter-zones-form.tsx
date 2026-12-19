@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiErrorToast, apiFetch } from "@/lib/api";
 import { createDeliveryZone, type DeliveryZonePayload } from "@/lib/api/delivery-zone";
-import { deliveryZoneKeys } from "@/lib/api/query-keys";
+import { deliveryZoneKeys, storeReadinessKeys } from "@/lib/api/query-keys";
 
 type Tier = {
   key: string;
@@ -86,7 +86,10 @@ export function StarterZonesForm({
       onDone();
     },
     onError: (error: Error) => apiErrorToast(error, "Could not add every zone"),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: deliveryZoneKeys.all }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: deliveryZoneKeys.all });
+      void queryClient.invalidateQueries({ queryKey: storeReadinessKeys.current });
+    },
   });
 
   const filled = tiers.filter((tier) => (fees[tier.key] ?? "").trim() !== "");
