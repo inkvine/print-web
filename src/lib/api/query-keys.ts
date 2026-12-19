@@ -32,6 +32,15 @@ export const kycKeys = {
   queue: ["kyc", "queue"] as const,
 };
 
+export const disputeKeys = {
+  open: ["disputes", "open"] as const,
+  openPage: (page: number) => ["disputes", "open", page] as const,
+};
+
+export const refundKeys = {
+  stuck: ["refunds", "stuck"] as const,
+};
+
 export const storeOrderKeys = {
   all: ["store-orders"] as const,
   allLists: ["store-orders", "list"] as const,

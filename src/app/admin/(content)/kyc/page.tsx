@@ -29,7 +29,7 @@ import {
   identifierLabel,
 } from "@/lib/kyc-display";
 import type { BaseResponse } from "@/lib/model";
-import { ReviewDialog } from "./review-dialog";
+import { DecisionDialog } from "../_components/decision-dialog";
 
 type Decision =
   | { kind: "entity"; entity: KycEntity; action: LegalEntityReviewAction }
@@ -225,7 +225,7 @@ export default function AdminKycPage() {
       )}
 
       {decision && text ? (
-        <ReviewDialog
+        <DecisionDialog
           key={`${decision.kind}-${decision.kind === "entity" ? decision.entity.id : decision.review.id}-${decision.action}`}
           open
           onOpenChange={(open) => {

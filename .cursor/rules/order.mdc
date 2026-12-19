@@ -19,6 +19,8 @@ alwaysApply: true
         allowed:
           - LIST_OPEN_DISPUTES
           - RESOLVE_DISPUTE
+          - LIST_STUCK_REFUNDS
+          - RESOLVE_STUCK_REFUND
 
     privileges:
       CREATE_ORDER:
@@ -71,10 +73,33 @@ alwaysApply: true
       LIST_OPEN_DISPUTES:
         context: PLATFORM
         privilege: MANAGE_SELLERS
+        page: /disputes (admin section)
+        endpoints:
+          - GET /admin/disputes?page=&size= (oldest first, with order, books, delivery, both emails)
 
       RESOLVE_DISPUTE:
         context: PLATFORM
         privilege: MANAGE_SELLERS
+        endpoints:
+          - POST /admin/disputes/{id}/resolve { action: REFUND | RELEASE, note }
+        notes: >
+          The note is required and kept with the staff member who decided.
+
+      LIST_STUCK_REFUNDS:
+        context: PLATFORM
+        privilege: MANAGE_SELLERS
+        page: /refunds (admin section)
+        endpoints:
+          - GET /admin/refunds
+
+      RESOLVE_STUCK_REFUND:
+        context: PLATFORM
+        privilege: MANAGE_SELLERS
+        endpoints:
+          - POST /admin/refunds/{id}/resolve { action: RETRY | DONE, note }
+        notes: >
+          DONE needs a note saying how it was done. A NO_ANSWER refund may already have
+          gone through: the page warns to check Flutterwave's dashboard before RETRY.
 
     invariants:
       - id: MDC-ORDER-1
@@ -105,3 +130,9 @@ alwaysApply: true
       - id: MDC-ORDER-8
         assertion: cancelled_orders_take_no_payment
         notes: an unpaid order that was cancelled shows no payment panel
+
+      - id: MDC-ORDER-9
+        assertion: staff_money_decisions_go_through_decision_dialog
+        notes: >
+          Disputes, stuck refunds and identity checks confirm in
+          admin/(content)/_components/decision-dialog.tsx, with the note the backend keeps.

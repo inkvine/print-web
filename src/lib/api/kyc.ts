@@ -57,9 +57,6 @@ export type KycQueue = {
 export type LegalEntityReviewAction = "VERIFY" | "REJECT";
 export type PayoutAccountReviewAction = "APPROVE" | "REJECT";
 
-/** Every decision needs a note: it's kept for staff and auditors. */
-export const REVIEW_NOTE_MAX = 512;
-
 export function readKycQueue() {
   return "/admin/kyc";
 }

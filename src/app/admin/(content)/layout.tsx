@@ -56,6 +56,16 @@ const sidebarData = {
       icon: "shieldCheck",
     },
     {
+      title: "Disputes",
+      url: "/disputes",
+      icon: "scale",
+    },
+    {
+      title: "Stuck refunds",
+      url: "/refunds",
+      icon: "receiptRefund",
+    },
+    {
       title: "Users",
       url: "/users",
       icon: "users",
