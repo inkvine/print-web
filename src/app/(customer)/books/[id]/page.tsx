@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { apiFetch, ApiError } from "@/lib/api";
 import {
@@ -12,6 +13,8 @@ import {
 import type { BaseResponse } from "@/lib/model";
 import { firstImage } from "@/lib/cover";
 import { resolveDeliverTo } from "@/lib/deliver-to-server";
+import { sectionUrl } from "@/lib/sections";
+import { bookExcerpt } from "../book-listing-details";
 import { BookCoverFallback } from "@/components/books/book-cover-fallback";
 import {
   Breadcrumb,
@@ -22,10 +25,12 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { BookAbout, BookHeading } from "./book-details";
+import { bookJsonLd, serializeJsonLd } from "./book-json-ld";
 import { BookOffers } from "./book-offers";
 import { BuyerProtection } from "./buyer-protection";
 
-async function getWork(id: string): Promise<CatalogWork | null> {
+/** Shared by the metadata and the page within one request: one fetch. */
+const getWork = cache(async (id: string): Promise<CatalogWork | null> => {
   try {
     const res = await apiFetch<BaseResponse<CatalogWork>>(readWorkById(id));
     return res.data ?? null;
@@ -33,6 +38,47 @@ async function getWork(id: string): Promise<CatalogWork | null> {
     if (err instanceof ApiError && (err.status === 404 || err.status === 400)) return null;
     throw err;
   }
+});
+
+function byline(work: CatalogWork): string | null {
+  const authors = (work.authors ?? [])
+    .filter((author) => author.name && (author.role || "AUTHOR").toUpperCase() === "AUTHOR")
+    .map((author) => author.name);
+  return authors.length > 0 ? authors.join(", ") : null;
+}
+
+function describe(work: CatalogWork): string {
+  return (
+    bookExcerpt(work.description, 160) ??
+    `Buy ${work.title.displayTitle} new or second-hand from independent bookstores in Nigeria.`
+  );
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const work = await getWork(id);
+  if (!work) return { title: "Book not found" };
+  const by = byline(work);
+  const title = by ? `${work.title.displayTitle} by ${by}` : work.title.displayTitle;
+  const description = describe(work);
+  const cover = firstImage(work.images);
+  return {
+    title,
+    description,
+    alternates: { canonical: `/books/${id}` },
+    openGraph: {
+      type: "book",
+      title,
+      description,
+      url: `/books/${id}`,
+      ...(cover ? { images: [{ url: cover, alt: work.title.displayTitle }] } : {}),
+    },
+    twitter: { card: "summary", title, description, ...(cover ? { images: [cover] } : {}) },
+  };
 }
 
 /** Null when the copies couldn't be read: the page says so rather than "no copies". */
@@ -59,9 +105,20 @@ export default async function WorkDetailPage({
 
   const cover = firstImage(work.images);
   const title = work.title.displayTitle;
+  const jsonLd = bookJsonLd({
+    work,
+    offers,
+    url: sectionUrl("customer", `/books/${id}`),
+    description: bookExcerpt(work.description, 500),
+    image: cover,
+  });
 
   return (
     <div className="storefront-paper min-h-[70vh]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-12">
         <Breadcrumb>
           <BreadcrumbList className="text-xs uppercase tracking-[0.14em]">

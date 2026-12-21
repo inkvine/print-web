@@ -9,6 +9,7 @@ import { writeDeliverToCookie, deliverToPlace } from "@/lib/deliver-to";
 import { BuyBox } from "./buy-box";
 import { DELIVER_TO_STATE_INPUT } from "./deliver-to-picker";
 import { DeliveryProvider } from "./delivery";
+import { MobileBuyBar } from "./mobile-buy-bar";
 import {
   applyFilters,
   bestCopy,
@@ -128,6 +129,9 @@ export function BookOffers({
     [changeFilters, filters],
   );
 
+  const best = useMemo(() => bestCopy(scope, hasPlace), [scope, hasPlace]);
+  const watched = useMemo(() => [buyRef, listRef], []);
+
   const delivery = useMemo(
     () => ({ place, refreshing, openPicker, cartCopiesByStore }),
     [place, refreshing, openPicker, cartCopiesByStore],
@@ -137,7 +141,7 @@ export function BookOffers({
     <DeliveryProvider value={delivery}>
       <aside ref={buyRef} className="book-page-buy" aria-label="Buy this book">
         <BuyBox
-          best={bestCopy(scope, hasPlace)}
+          best={best}
           copyCount={scope.length}
           hasCopies={copies.length > 0}
           place={place}
@@ -178,6 +182,7 @@ export function BookOffers({
           />
         </section>
       ) : null}
+      <MobileBuyBar best={best} watch={watched} workTitle={workTitle} workCover={workCover} />
     </DeliveryProvider>
   );
 }

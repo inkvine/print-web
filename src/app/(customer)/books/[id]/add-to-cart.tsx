@@ -20,11 +20,14 @@ export function AddToCart({
   copy,
   workTitle,
   workCover,
+  compact = false,
   className,
 }: {
   copy: Copy;
   workTitle: string;
   workCover: string | null;
+  /** Just the button: one at a time, no stepper or cart note. */
+  compact?: boolean;
   className?: string;
 }) {
   const router = useRouter();
@@ -62,7 +65,7 @@ export function AddToCart({
     <div className={cn("space-y-2", className)}>
       {/* Wraps the button under the stepper rather than overflowing a narrow column. */}
       <div className="flex flex-wrap items-stretch gap-2">
-        {copy.offer.stock > 1 ? (
+        {copy.offer.stock > 1 && !compact ? (
           <div
             className="flex items-center border border-border bg-background"
             role="group"
@@ -100,7 +103,7 @@ export function AddToCart({
           {left === 0 ? "All in your cart" : "Add to cart"}
         </Button>
       </div>
-      {inCart > 0 ? (
+      {inCart > 0 && !compact ? (
         <p className="text-xs text-muted-foreground">
           {inCart} in your{" "}
           <Link href="/cart" className="underline underline-offset-2 hover:text-foreground">

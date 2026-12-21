@@ -338,3 +338,9 @@ a:hover .book-tag {
   }
 }
 
+/* Room for the book page's buy bar, so it never covers the end of the page. */
+@media (max-width: 767px) {
+  html[data-buy-bar] .storefront {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
