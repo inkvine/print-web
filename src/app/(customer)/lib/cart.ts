@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { parseAmount } from "@/lib/format-price";
 
 export type CartLine = {
   storeInventoryId: string;
@@ -33,13 +34,19 @@ export function readCart(): CartLine[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw) as CartLine[];
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (line) =>
-        line &&
-        typeof line.storeInventoryId === "string" &&
-        typeof line.quantity === "number" &&
-        line.quantity > 0,
-    );
+    return parsed.flatMap((line) => {
+      if (
+        !line ||
+        typeof line.storeInventoryId !== "string" ||
+        typeof line.quantity !== "number" ||
+        line.quantity <= 0
+      ) {
+        return [];
+      }
+      // Carts saved before prices were read as numbers hold the API's strings.
+      const unitPrice = parseAmount(line.unitPrice);
+      return unitPrice == null ? [] : [{ ...line, unitPrice }];
+    });
   } catch {
     return [];
   }
@@ -73,18 +80,28 @@ export function cartStoreId(lines: CartLine[] = readCart()): string | null {
   return lines[0]?.storeId ?? null;
 }
 
-export function addToCart(input: CartLine): void {
+export function cartQuantity(storeInventoryId: string, lines: CartLine[] = readCart()): number {
+  return lines.find((line) => line.storeInventoryId === storeInventoryId)?.quantity ?? 0;
+}
+
+/**
+ * Add a copy, or more of one already in the cart. With `max` (the copies in stock), the
+ * cart never holds more than that. Returns how many the cart now holds.
+ */
+export function addToCart(input: CartLine, options: { max?: number } = {}): number {
   const lines = readCart();
-  const quantity = Math.max(1, input.quantity);
   const existing = lines.find((line) => line.storeInventoryId === input.storeInventoryId);
+  const held = existing?.quantity ?? 0;
+  const wanted = held + Math.max(1, input.quantity);
+  const quantity = options.max != null ? Math.min(wanted, Math.max(options.max, held)) : wanted;
   if (existing) {
-    existing.quantity += quantity;
+    existing.quantity = quantity;
     writeCart(lines);
-    return;
+    return quantity;
   }
 
   lines.push({
-    storeInventoryId: input.storeInventoryId ?? null,
+    storeInventoryId: input.storeInventoryId,
     quantity,
     unitPrice: input.unitPrice,
     title: input.title,
@@ -94,6 +111,7 @@ export function addToCart(input: CartLine): void {
     configLabel: input.configLabel ?? null,
   });
   writeCart(lines);
+  return quantity;
 }
 
 export function setCartLineQuantity(storeInventoryId: string, quantity: number) {

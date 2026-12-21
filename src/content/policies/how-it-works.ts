@@ -7,6 +7,8 @@ const howItWorks = `
 
 Each book page lists the stores selling it and their prices. One order can include books from several stores.
 
+Every store on {{brand}} is verified: before it can sell, we check its owner's identity, or its business registration, against the name on its bank account.
+
 ## 2. Check out
 
 Choose delivery or pickup. For each store you see the delivery fee and how long delivery takes. The total is everything you pay: there's no {{brand}} fee.

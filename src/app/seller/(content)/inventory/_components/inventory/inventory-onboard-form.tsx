@@ -34,6 +34,7 @@ import { useOnboardingGrantId } from "@/lib/auth/context";
 import { useOfferPhotos } from "./offer-photos";
 import { InventoryOfferFields } from "./inventory-offer-fields";
 import { INVENTORY_CONDITION_VALUES } from "@/app/seller/lib/inventory-condition";
+import { languageName } from "@/lib/language";
 import { ISBN_ERROR_MESSAGE, ISBN_PATTERN } from "@/app/seller/lib/inventory-isbn";
 import { NewBookAuthorsField, type NewBookAuthor } from "./new-book-authors";
 import { PRODUCT_FORMS, formatProductForm, type ProductForm } from "@/lib/api/publication";
@@ -47,14 +48,6 @@ function workOption(work: CatalogWork) {
       ? work.authors.map((author) => author.name).join(", ")
       : "No authors listed",
   };
-}
-
-function languageName(code: string) {
-  try {
-    return new Intl.DisplayNames(undefined, { type: "language" }).of(code) ?? code;
-  } catch {
-    return code;
-  }
 }
 
 type BookSummaryProps = {

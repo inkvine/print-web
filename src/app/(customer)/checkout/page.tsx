@@ -1,15 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CheckoutAddressPicker } from "@/components/address/checkout-address-picker";
-import {
-  CheckoutPickupLocationDisplay,
-  usePickupAvailable,
-} from "@/components/address/checkout-pickup-location-display";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api";
 import { describeDeliveryWindow } from "@/lib/api/delivery-zone";
@@ -24,7 +20,7 @@ import {
   type OrderQuote,
   type OrderQuotePayload,
 } from "@customer/api";
-import { clearCart, uniqueStoreIds, useCart } from "@customer/cart";
+import { clearCart, useCart } from "@customer/cart";
 import {
   applyPaymentCheckoutStart,
   buildStandardCheckoutPayload,
@@ -36,8 +32,6 @@ function makeReference() {
   const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
   return `PRT-${Date.now()}-${rand}`;
 }
-
-type FulfillmentType = "DELIVERY" | "PICKUP";
 
 function SummaryRow({
   label,
@@ -70,13 +64,11 @@ function SummaryRow({
 /** Items, each store's delivery fee and the total the order will be placed at. */
 function CheckoutSummary({
   quote,
-  fulfillmentType,
   isLoading,
   errorMessage,
   cartTotal,
 }: {
   quote: OrderQuote | undefined;
-  fulfillmentType: FulfillmentType;
   isLoading: boolean;
   errorMessage: string | null;
   cartTotal: number;
@@ -92,9 +84,7 @@ function CheckoutSummary({
           label="Items"
           value={formatPrice(quote ? Number(quote.itemsAmount) : cartTotal)}
         />
-        {fulfillmentType === "PICKUP" ? (
-          <SummaryRow label="Pickup" value="Free" />
-        ) : quote ? (
+        {quote ? (
           delivering.map((store) => (
             <SummaryRow
               key={store.storeId}
@@ -132,47 +122,21 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { lines, ready, total } = useCart();
   const [submitting, setSubmitting] = useState(false);
-  const [fulfillmentType, setFulfillmentType] = useState<FulfillmentType>("DELIVERY");
   const [shippingAddressId, setShippingAddressId] = useState<string | null>(null);
-  const [pickupLocationId, setPickupLocationId] = useState<string | null>(null);
 
-  const storeIds = uniqueStoreIds(lines);
-  const singleStoreId = storeIds.length === 1 ? storeIds[0] : null;
-  const { available: pickupAvailable, isLoading: pickupLoading } =
-    usePickupAvailable(singleStoreId);
-
-  useEffect(() => {
-    if (!singleStoreId && fulfillmentType === "PICKUP") {
-      setFulfillmentType("DELIVERY");
-      setPickupLocationId(null);
-    }
-  }, [fulfillmentType, singleStoreId]);
-
-  const handlePickupLocationLoaded = useCallback((id: string | null) => {
-    setPickupLocationId(id);
-  }, []);
-
-  const hasDestination = useMemo(() => {
-    if (fulfillmentType === "DELIVERY") {
-      return Boolean(shippingAddressId);
-    }
-    return Boolean(singleStoreId && pickupLocationId);
-  }, [fulfillmentType, pickupLocationId, shippingAddressId, singleStoreId]);
-
+  // Every order is delivered for now; pickup comes back later.
   const quoteInput = useMemo<OrderQuotePayload | null>(() => {
-    if (!ready || lines.length === 0 || !hasDestination) return null;
+    if (!ready || lines.length === 0 || !shippingAddressId) return null;
     return {
-      fulfillmentType,
-      ...(fulfillmentType === "DELIVERY"
-        ? { shippingAddressId: shippingAddressId! }
-        : { pickupLocationId: pickupLocationId! }),
+      fulfillmentType: "DELIVERY",
+      shippingAddressId,
       items: lines.map((line) => ({
         storeInventoryId: line.storeInventoryId,
         quantity: line.quantity,
         unitPrice: line.unitPrice,
       })),
     };
-  }, [fulfillmentType, hasDestination, lines, pickupLocationId, ready, shippingAddressId]);
+  }, [lines, ready, shippingAddressId]);
 
   const quoteQuery = useQuery({
     queryKey: checkoutKeys.quote(quoteInput),
@@ -216,57 +180,10 @@ export default function CheckoutPage() {
             </div>
           ) : (
             <div className="space-y-8">
-              <fieldset className="space-y-3">
-                <legend className="text-sm font-medium">Fulfillment</legend>
-                <div className="flex flex-wrap gap-3">
-                  <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border px-4 py-2.5 has-[:checked]:border-primary has-[:checked]:bg-muted/40">
-                    <input
-                      type="radio"
-                      name="fulfillment-type"
-                      value="DELIVERY"
-                      checked={fulfillmentType === "DELIVERY"}
-                      onChange={() => setFulfillmentType("DELIVERY")}
-                    />
-                    <span className="text-sm font-medium">Delivery</span>
-                  </label>
-                  {singleStoreId && pickupAvailable ? (
-                    <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border px-4 py-2.5 has-[:checked]:border-primary has-[:checked]:bg-muted/40">
-                      <input
-                        type="radio"
-                        name="fulfillment-type"
-                        value="PICKUP"
-                        checked={fulfillmentType === "PICKUP"}
-                        onChange={() => setFulfillmentType("PICKUP")}
-                      />
-                      <span className="text-sm font-medium">Pickup</span>
-                    </label>
-                  ) : singleStoreId && pickupLoading ? (
-                    <p className="self-center text-sm text-muted-foreground">
-                      Checking pickup options…
-                    </p>
-                  ) : storeIds.length > 1 ? (
-                    <p className="self-center text-sm text-muted-foreground">
-                      Pickup is available only for carts from one store.
-                    </p>
-                  ) : null}
-                </div>
-              </fieldset>
-
-              {fulfillmentType === "DELIVERY" ? (
-                <CheckoutAddressPicker
-                  selectedId={shippingAddressId}
-                  onSelectedIdChange={setShippingAddressId}
-                />
-              ) : singleStoreId ? (
-                <CheckoutPickupLocationDisplay
-                  storeId={singleStoreId}
-                  onLocationLoaded={handlePickupLocationLoaded}
-                />
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  Pickup is unavailable for this cart.
-                </p>
-              )}
+              <CheckoutAddressPicker
+                selectedId={shippingAddressId}
+                onSelectedIdChange={setShippingAddressId}
+              />
 
               <ul className="divide-y divide-border/70 border-y border-border/70">
                 {lines.map((line) => (
@@ -297,7 +214,6 @@ export default function CheckoutPage() {
 
               <CheckoutSummary
                 quote={quote}
-                fulfillmentType={fulfillmentType}
                 isLoading={quoteInput !== null && quoteQuery.isFetching}
                 errorMessage={quoteError}
                 cartTotal={total}

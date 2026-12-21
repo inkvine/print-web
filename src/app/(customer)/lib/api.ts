@@ -12,7 +12,8 @@ export type CatalogWork = {
   images: string[];
   description: string | null;
   language?: string | null;
-  authors?: { id: string; name: string }[];
+  publishedYear?: number | null;
+  authors?: CatalogWorkAuthor[];
   genres?: { id: string; name: string }[];
   seriesMemberships?: { id: string; title: string; seriesNumber?: string | null }[];
   containedIn?: { id: string; title: string }[];
@@ -26,51 +27,11 @@ export function readWorkById(id: string) {
   return buildRelativeUrl(`/works/${id}`);
 }
 
-export function formatOfferConfig(config: { [key: string]: string }): string {
-  const values = Object.values(config).filter(Boolean);
-  if (!values.length) return "—";
-  return values.join(" · ");
-}
-
-export type VariantKey = "language" | "productForm" | "signed" | "condition" | "volumeNumber" | "edition";
-/** For each variant, offer ids by value. Null when there's nothing to choose:
- *  every offer has the same value, or none has one. */
-export type VariantsConfig = {
-  [K in VariantKey]?: {
-    [key: string]: string[];
-  } | null;
-};
-
-export type StoreRef = {
-  id: string;
-  name: string;
-};
-
-export type PublicOffer = {
-  id: string;
-  store: StoreRef;
-  work: {
-    id: string;
-    title: string;
-    images?: string[] | null;
-    authors?: { id: string; name?: string | null }[];
-  };
-  publication: {
-    id: string;
-    language: string | null;
-    productForm: string;
-    volumeNumber: number | null;
-    edition: string | null;
-    title: string | null;
-    images: string[];
-  };
-  price: number;
-  currency: string;
-  stock: number;
-  images?: string[] | null;
-  description: string | null;
-  condition?: string | null;
-  signed?: boolean | null;
+/** A contributor; `id` is absent for a name staff haven't matched to an author yet. */
+export type CatalogWorkAuthor = {
+  id?: string | null;
+  name?: string | null;
+  role?: string | null;
 };
 
 export type PublicStoreWork = {
@@ -86,19 +47,6 @@ export type PublicStoreWork = {
   isAvailable: boolean;
 };
 
-export type PublicWorkOfferSummary = {
-  workId: string;
-  store: StoreRef;
-  offerCount: number;
-  minPrice?: number | null;
-  totalStock: number;
-};
-
-export type PublicStoreOffer = PublicWorkOfferSummary & {
-  offers: PublicOffer[];
-  variants: VariantsConfig;
-};
-
 export type PublicStoreProfile = {
   id: string;
   name: string;
@@ -106,14 +54,70 @@ export type PublicStoreProfile = {
   logo?: string | null;
 };
 
-export function readOffers(
-  workId: string,
-  params?: ReadParams & { exclude_id?: string },
-) {
-  const query = buildQueryParams(params);
-  if (params?.exclude_id) query.exclude_id = params.exclude_id;
-  return buildRelativeUrl(`/works/${workId}/offers`);
+export type DeliverToPlace = { state: string; lga: string };
 
+/** What the store charges to deliver an order to the chosen place, and how long it takes. */
+export type OfferDelivery = {
+  feeAmount: string;
+  minDays?: number | null;
+  maxDays?: number | null;
+};
+
+/** One copy for sale. Prices are Decimal strings. */
+export type OfferCopy = {
+  id: string;
+  storeId: string;
+  publicationId: string;
+  price: string;
+  currency: string;
+  stock: number;
+  condition?: string | null;
+  signed: boolean;
+  /** The store's own words on this copy. */
+  notes?: string | null;
+  /** The store's photos of this copy; the edition's cover is on its publication. */
+  photos: string[];
+};
+
+export type OfferStore = {
+  id: string;
+  name: string;
+  logo?: string | null;
+  memberSince?: string | null;
+  ordersCompleted: number;
+  /** With a place chosen: null when the store doesn't deliver there. */
+  delivery?: OfferDelivery | null;
+};
+
+export type OfferPublication = {
+  id: string;
+  title?: string | null;
+  productForm: string;
+  language?: string | null;
+  edition?: string | null;
+  volumeNumber?: number | null;
+  isbn13?: string | null;
+  publisher?: string | null;
+  imprint?: string | null;
+  publishedDate?: string | null;
+  pageCount?: number | null;
+  images: string[];
+};
+
+/** The copies customers can buy now, cheapest first; each store and edition once. */
+export type WorkOffers = {
+  workId: string;
+  deliverTo: DeliverToPlace | null;
+  offers: OfferCopy[];
+  stores: OfferStore[];
+  publications: OfferPublication[];
+};
+
+export function readWorkOffers(workId: string, place?: DeliverToPlace | null) {
+  return buildRelativeUrl(
+    `/works/${workId}/offers`,
+    place ? { state: place.state, lga: place.lga } : undefined,
+  );
 }
 
 export function readPublicStoreWorks(
@@ -128,10 +132,6 @@ export function readPublicStoreWorks(
 
 export function readPublicStoreProfile(storeId: string) {
   return buildRelativeUrl(`/stores/${storeId}/public`);
-}
-
-export function readStoreOffers(work_id: string, store_id: string) {
-  return buildRelativeUrl(`/works/${work_id}/stores/${store_id}/offers`);
 }
 
 export type OrderItem = {

@@ -38,6 +38,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { InventoryEditOfferForm } from "./inventory-edit-offer-form";
 import { ScannerBar } from "./scanner-bar";
 import { BRAND } from "@/lib/business";
+import { sectionUrl } from "@/lib/sections";
+import { useStoreReadiness } from "@/components/store-visibility-banner";
 
 function formatCount(value: number) {
   return value.toLocaleString();
@@ -88,6 +90,29 @@ export function InventoryTable({
   const canRemove = usePrivilege("DELETE_STORE_INVENTORY");
   const router = useRouter();
   const queryClient = useQueryClient();
+  const readiness = useStoreReadiness();
+
+  const copyCustomerLink = useCallback(
+    async (offer: StoreInventory) => {
+      // The book page, showing only this store's copies.
+      const link = sectionUrl(
+        "customer",
+        `/books/${offer.work.id}?store=${encodeURIComponent(offer.store.id)}`,
+      );
+      try {
+        await navigator.clipboard.writeText(link);
+      } catch {
+        toast.error("Couldn't copy the link");
+        return;
+      }
+      toast.success(
+        readiness.data && !readiness.data.listable
+          ? "Link copied. Customers can't see it until you finish setup."
+          : "Link copied",
+      );
+    },
+    [readiness.data],
+  );
 
   const deleteMutation = useApiMutation<unknown>({
     onSuccess: () => {
@@ -250,6 +275,11 @@ export function InventoryTable({
             >
               Edit
             </DropdownMenuItem>
+            {row.original.status === "ACTIVE" ? (
+              <DropdownMenuItem onClick={() => void copyCustomerLink(row.original)}>
+                Copy customer link
+              </DropdownMenuItem>
+            ) : null}
             {canRemove ? (
               <DropdownMenuItem
                 variant="destructive"

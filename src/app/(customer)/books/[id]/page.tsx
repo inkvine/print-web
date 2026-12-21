@@ -3,36 +3,47 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { apiFetch, ApiError } from "@/lib/api";
 import {
-  CatalogWork,
-  PublicWorkOfferSummary,
-  readOffers,
   readWorkById,
+  readWorkOffers,
+  type CatalogWork,
+  type DeliverToPlace,
+  type WorkOffers,
 } from "@customer/api";
 import type { BaseResponse } from "@/lib/model";
-import { catalogWorkLines } from "../catalog-lines";
 import { firstImage } from "@/lib/cover";
+import { resolveDeliverTo } from "@/lib/deliver-to-server";
 import { BookCoverFallback } from "@/components/books/book-cover-fallback";
-import { BookGenreTag } from "../book-genre-tag";
-import { Marketplace } from "./marketplace";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { BookAbout, BookHeading } from "./book-details";
+import { BookOffers } from "./book-offers";
+import { BuyerProtection } from "./buyer-protection";
 
 async function getWork(id: string): Promise<CatalogWork | null> {
   try {
     const res = await apiFetch<BaseResponse<CatalogWork>>(readWorkById(id));
     return res.data ?? null;
   } catch (err) {
-    if (err instanceof ApiError && err.status === 404) return null;
+    if (err instanceof ApiError && (err.status === 404 || err.status === 400)) return null;
     throw err;
   }
 }
 
-async function getOffers(workId: string): Promise<PublicWorkOfferSummary[]> {
+/** Null when the copies couldn't be read: the page says so rather than "no copies". */
+async function getOffers(workId: string, place: DeliverToPlace | null): Promise<WorkOffers | null> {
   try {
-    const res = await apiFetch<BaseResponse<PublicWorkOfferSummary[]>>(
-      readOffers(workId),
-    );
-    return res.data ?? [];
-  } catch {
-    return [];
+    const res = await apiFetch<BaseResponse<WorkOffers>>(readWorkOffers(workId, place));
+    return res.data ?? null;
+  } catch (err) {
+    // A place the API won't quote to: show the copies without delivery.
+    if (place && err instanceof ApiError && err.status === 422) return getOffers(workId, null);
+    return null;
   }
 }
 
@@ -42,74 +53,64 @@ export default async function WorkDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const work = await getWork(id);
+  const place = await resolveDeliverTo();
+  const [work, offers] = await Promise.all([getWork(id), getOffers(id, place)]);
   if (!work) notFound();
 
-  const offers = await getOffers(id);
-  const primaryAuthor = work.authors?.[0];
-  const genres = work.genres ?? [];
   const cover = firstImage(work.images);
-  const lines = catalogWorkLines(work);
+  const title = work.title.displayTitle;
 
   return (
     <div className="storefront-paper min-h-[70vh]">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-14">
-        <div className="grid gap-10 md:grid-cols-[minmax(0,240px)_1fr]">
-          <div className="book-cover aspect-[2/3] overflow-hidden bg-muted md:sticky md:top-24 md:self-start">
-            {cover ? (
-              <img
-                src={cover}
-                alt=""
-                className="h-full w-full object-cover"
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-12">
+        <Breadcrumb>
+          <BreadcrumbList className="text-xs uppercase tracking-[0.14em]">
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link href="/books">Books</Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem className="min-w-0">
+              <BreadcrumbPage className="truncate normal-case tracking-normal">{title}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+
+        <div className="book-page mt-6">
+          <div className="book-page-cover">
+            <div className="book-cover aspect-[2/3] overflow-hidden bg-muted">
+              {cover ? (
+                <img src={cover} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <BookCoverFallback />
+              )}
+            </div>
+          </div>
+
+          <BookHeading work={work} />
+          <BookAbout work={work} />
+
+          {offers ? (
+            <Suspense fallback={null}>
+              <BookOffers
+                data={offers}
+                workTitle={title}
+                workCover={cover}
+                workLanguage={work.language}
               />
-            ) : (
-              <BookCoverFallback />
-            )}
-          </div>
-
-          <div>
-            <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
-              <Link href="/books" className="hover:text-foreground">
-                Books
-              </Link>
-            </p>
-            <h1 className="font-display mt-3 text-3xl font-bold leading-tight tracking-tight md:text-4xl">
-              {work.title.displayTitle}
-            </h1>
-            {primaryAuthor ? (
-              <p className="mt-3 text-lg text-muted-foreground">
-                {primaryAuthor.name}
+            </Suspense>
+          ) : (
+            <aside className="book-page-buy border border-border bg-card p-5" aria-live="polite">
+              <p className="font-display text-lg font-bold">Couldn&apos;t load copies</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Something went wrong on our side. Refresh the page to try again.
               </p>
-            ) : null}
-            {lines.map((line) => (
-              <p key={line} className="mt-1 text-sm text-muted-foreground">
-                {line}
-              </p>
-            ))}
+            </aside>
+          )}
 
-            {genres.length > 0 ? (
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {genres.map((genre) => (
-                  <BookGenreTag
-                    key={genre.id}
-                    label={genre.name}
-                    href={`/books?q=${encodeURIComponent(genre.name)}`}
-                  />
-                ))}
-              </div>
-            ) : null}
-
-            {work.description ? (
-              <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground">
-                {work.description}
-              </p>
-            ) : null}
-          </div>
+          <BuyerProtection />
         </div>
-
-        <Suspense fallback={null}>
-          <Marketplace workId={id} offers={offers} />
-        </Suspense>
       </div>
     </div>
   );

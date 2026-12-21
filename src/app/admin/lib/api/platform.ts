@@ -281,7 +281,7 @@ export interface SuperAdminTransferRequest {
 }
 
 export async function readPlatformUserMe() {
-  return apiFetch<BaseResponse<PlatformUser>>("/admin/users/me", { method: "GET" });
+  return apiFetch<BaseResponse<PlatformUser>>("/admin/auth/me", { method: "GET" });
 }
 
 export function transferSuperAdmin(payload: SuperAdminTransferRequest) {

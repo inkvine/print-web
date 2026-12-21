@@ -107,10 +107,6 @@ export function readWorkPublications(workId: string) {
   return generateUrl(`/works/${workId}/publications`);
 }
 
-export function readPublicationOffers(publicationId: string) {
-  return generateUrl(`/publications/${publicationId}/offers`);
-}
-
 export function createPublication(payload: PublicationCreatePayload) {
   return {
     endpoint: "/publications",

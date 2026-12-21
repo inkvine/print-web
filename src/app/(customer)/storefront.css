@@ -296,3 +296,45 @@ a:hover .book-tag {
 .storefront .policy-prose a {
   text-underline-offset: 4px;
 }
+
+/* Book page: cover, heading, buy box, about, copies, protection. On a phone the buy box
+   comes right after the title; from lg it sits beside the book. It doesn't stick: a sticky
+   grid item is held by the whole grid, not its own area, so it slid over the copies. */
+.book-page {
+  display: grid;
+  gap: 1.75rem 2.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "cover" "head" "buy" "about" "offers" "protect";
+}
+.book-page-cover { grid-area: cover; width: 100%; max-width: 11rem; }
+.book-page-head { grid-area: head; }
+.book-page-buy { grid-area: buy; align-self: start; }
+.book-page-about { grid-area: about; }
+.book-page-offers { grid-area: offers; }
+.book-page-protect { grid-area: protect; }
+
+@media (min-width: 768px) {
+  .book-page {
+    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-areas:
+      "cover head"
+      "cover buy"
+      "about about"
+      "offers offers"
+      "protect protect";
+  }
+  .book-page-cover { max-width: none; align-self: start; }
+}
+
+@media (min-width: 1024px) {
+  .book-page {
+    grid-template-columns: 220px minmax(0, 1fr) 300px;
+    grid-template-rows: auto 1fr auto auto;
+    grid-template-areas:
+      "cover head buy"
+      "cover about buy"
+      "offers offers offers"
+      "protect protect protect";
+  }
+}
+
