@@ -1,6 +1,9 @@
 /* Customer storefront — newsprint warmth + bold accent bands (no green) */
 
-.storefront {
+/* .storefront-layer: the same colours and type for what's drawn outside the page, in a
+   portal (a drawer, a dialog); with the font classes from ./fonts.ts. */
+.storefront,
+.storefront-layer {
   /* Original newspaper anchors */
   --tone-newsprint: #f3ece0;
   --tone-paper: #faf6ee;
@@ -49,6 +52,9 @@
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-storefront-sans), system-ui, sans-serif;
+}
+
+.storefront {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -58,7 +64,8 @@
   flex: 1 0 auto;
 }
 
-.storefront .font-display {
+.storefront .font-display,
+.storefront-layer .font-display {
   font-family: var(--font-storefront-display), Georgia, serif;
 }
 
@@ -205,12 +212,6 @@
   transform: translateY(-2px);
 }
 
-.book-listing-meta {
-  font-size: 0.75rem;
-  line-height: 1.4;
-  color: var(--muted-foreground);
-}
-
 .book-tag {
   display: inline-flex;
   padding: 0.2rem 0.55rem;
@@ -245,14 +246,6 @@ a:hover .book-tag {
 
 .book-tag-gold {
   background-color: var(--tag-gold);
-}
-
-.book-listing-row {
-  transition: background-color 0.2s ease;
-}
-
-.book-listing-row:hover {
-  background-color: var(--surface-hover);
 }
 
 .storefront-search-hero {

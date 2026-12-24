@@ -4,7 +4,8 @@ export { formatPrice } from "@/lib/format-price";
 import { ReadParams, buildQueryParams } from "@/lib/api/types";
 import type { OrderShipment } from "@/lib/api/order";
 import type { WorkTitle } from "@/lib/api/work-title";
-import type { BaseResponse } from "@/lib/model";
+import type { ConditionGroup } from "@/lib/condition";
+import type { BaseResponse, PaginatedResponse } from "@/lib/model";
 
 export type CatalogWork = {
   id: string;
@@ -19,9 +20,76 @@ export type CatalogWork = {
   containedIn?: { id: string; title: string }[];
 };
 
-export function readWorks(params?: { page?: number; size?: number; search?: string }) {
-  return buildRelativeUrl("/works", params);
+export type ShelfSort = "listed" | "price" | "title";
+
+/** GET /works/for-sale. Only books with a copy customers can buy now. */
+export type WorksForSaleParams = {
+  search?: string;
+  /** A genre id; its sub-genres are included. */
+  genre?: string;
+  condition?: ConditionGroup;
+  /** A productForm, e.g. PAPERBACK. */
+  format?: string;
+  /** Naira, inclusive. */
+  minPrice?: number;
+  /** Naira, exclusive. */
+  maxPrice?: number;
+  sort?: ShelfSort;
+  /** False skips the counts, when only the books are needed. */
+  facets?: boolean;
+  page?: number;
+  size?: number;
+};
+
+export function readWorksForSale(params: WorksForSaleParams = {}) {
+  return buildRelativeUrl("/works/for-sale", {
+    search: params.search,
+    genre: params.genre,
+    condition: params.condition,
+    format: params.format,
+    min_price: params.minPrice,
+    max_price: params.maxPrice,
+    sort: params.sort === "listed" ? undefined : params.sort,
+    facets: params.facets === false ? "false" : undefined,
+    page: params.page,
+    size: params.size,
+  });
 }
+
+/** A book for sale, as the filters see it: `price` (a Decimal string) is the lowest among the
+ *  copies the condition and format filters allow; `copies`, `conditions` and `formats` count
+ *  those copies. */
+export type ShelfWork = {
+  id: string;
+  /** The display title. */
+  title: string;
+  images: string[];
+  authors: { name: string; role: string }[];
+  price: string;
+  copies: number;
+  conditions: ConditionGroup[];
+  formats: string[];
+};
+
+export type FacetCount = { value: string; count: number };
+
+export type GenreFacet = { id: string; name: string; parentId?: string | null; count: number };
+
+/** Naira as Decimal strings: from (inclusive) and up to (exclusive); null is open. */
+export type PriceBand = { min?: string | null; max?: string | null; count: number };
+
+/** What choosing each value would give: each counts with every filter but its own. */
+export type ShelfFacets = {
+  genres: GenreFacet[];
+  conditions: FacetCount[];
+  formats: FacetCount[];
+  prices: PriceBand[];
+};
+
+export type ShelfResponse = PaginatedResponse<ShelfWork> & {
+  /** Absent when asked for none. */
+  facets?: ShelfFacets | null;
+};
 
 export function readWorkById(id: string) {
   return buildRelativeUrl(`/works/${id}`);

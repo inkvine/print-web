@@ -14,7 +14,7 @@ import type { BaseResponse } from "@/lib/model";
 import { firstImage } from "@/lib/cover";
 import { resolveDeliverTo } from "@/lib/deliver-to-server";
 import { sectionUrl } from "@/lib/sections";
-import { bookExcerpt } from "../book-listing-details";
+import { bookExcerpt } from "../excerpt";
 import { BookCoverFallback } from "@/components/books/book-cover-fallback";
 import {
   Breadcrumb,

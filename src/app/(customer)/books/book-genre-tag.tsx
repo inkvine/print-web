@@ -31,12 +31,9 @@ export function BookGenreTag({ label, href, className }: BookGenreTagProps) {
   );
 
   if (href) {
+    // No click handler: the book page renders this on the server.
     return (
-      <Link
-        href={href}
-        className="inline-block"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <Link href={href} className="inline-block">
         {tag}
       </Link>
     );

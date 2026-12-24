@@ -70,6 +70,8 @@ export const publicationKeys = {
 export const workKeys = {
   catalog: ["works-catalog"] as const,
   search: (query: string) => ["works-search", query] as const,
+  /** Books for sale; `request` is the request without its page. */
+  forSale: (request: string) => ["works-for-sale", request] as const,
 };
 
 export const bookKeys = {

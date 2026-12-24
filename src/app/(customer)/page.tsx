@@ -2,16 +2,15 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BRAND } from "@/lib/business";
 import { apiFetch } from "@/lib/api";
-import { CatalogWork, readWorks } from "@customer/api";
-import { BookListingCard } from "./books/book-listing-card";
+import { readWorksForSale, type ShelfResponse, type ShelfWork } from "@customer/api";
+import { BookCard } from "./books/book-card";
 import { CatalogSearchForm } from "./books/catalog-search-form";
 import { GenreFilterChips } from "./books/genre-filter-chips";
-import type { BaseResponse } from "@/lib/model";
 
-async function getRecentWorks(): Promise<CatalogWork[]> {
+async function getRecentWorks(): Promise<ShelfWork[]> {
   try {
-    const res = await apiFetch<BaseResponse<CatalogWork[]>>(
-      readWorks({ page: 1, size: 12 }),
+    const res = await apiFetch<ShelfResponse>(
+      readWorksForSale({ sort: "listed", facets: false, page: 1, size: 12 }),
     );
     return res.data ?? [];
   } catch {
@@ -86,7 +85,7 @@ export default async function HomePage() {
             <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
               {books.map((book, i) => (
                 <li key={book.id}>
-                  <BookListingCard book={book} animationDelay={i * 50} />
+                  <BookCard book={book} animationDelay={i * 50} />
                 </li>
               ))}
             </ul>

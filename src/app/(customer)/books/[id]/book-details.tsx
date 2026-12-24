@@ -51,7 +51,7 @@ export function BookHeading({ work }: { work: CatalogWork }) {
             <BookGenreTag
               key={genre.id}
               label={genre.name}
-              href={`/books?q=${encodeURIComponent(genre.name)}`}
+              href={`/books?genre=${genre.id}`}
             />
           ))}
         </div>
