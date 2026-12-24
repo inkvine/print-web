@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
+import { BUYER_PROTECTION } from "@/content/buyer-protection";
 import { BRAND } from "@/lib/business";
 
-/** What every order on the page is covered by. The wording follows /how-it-works,
- *  /refunds and /delivery; change them together. */
+/** What every order on the page is covered by (wording in src/content/buyer-protection.ts). */
 export function BuyerProtection() {
   const points = [
-    "We pay the store only after your books arrive.",
-    "Cancel free until it ships.",
-    "Not sent within 7 days of paying? Full refund.",
-    "Something wrong? Report it within 4 days of delivery.",
+    BUYER_PROTECTION.paidOnArrival,
+    BUYER_PROTECTION.cancelFree,
+    BUYER_PROTECTION.sentInSevenDays,
+    BUYER_PROTECTION.reportProblems,
   ];
   return (
     <section

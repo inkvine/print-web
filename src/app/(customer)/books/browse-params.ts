@@ -37,6 +37,16 @@ export type BrowseParams = {
 
 export type SearchParamsRecord = Record<string, string | string[] | undefined>;
 
+/** No search, no filters, the default order: `/books`. */
+export const ALL_BOOKS: BrowseParams = {
+  q: "",
+  genre: null,
+  condition: null,
+  format: null,
+  price: null,
+  sort: "listed",
+};
+
 const GENRE_ID = /^[0-9a-f]{24}$/i;
 const FORMATS: readonly string[] = PRODUCT_FORMS.map((form) => form.value);
 

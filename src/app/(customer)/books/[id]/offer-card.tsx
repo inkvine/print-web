@@ -10,26 +10,8 @@ import { AddToCart } from "./add-to-cart";
 import { ConditionBadge } from "./condition-badge";
 import { DeliveryLine } from "./delivery";
 import { OfferPhotos } from "./offer-photos";
+import { ordersCompletedLabel, storeSince } from "../../stores/store-facts";
 import { editionLine, stockNote, type Copy } from "./offer-list";
-
-// A fixed zone, so the server and the browser agree on the month.
-const SINCE = new Intl.DateTimeFormat("en-NG", {
-  month: "short",
-  year: "numeric",
-  timeZone: "Africa/Lagos",
-});
-
-/** "Since Mar 2025". */
-export function storeSince(memberSince?: string | null): string | null {
-  if (!memberSince) return null;
-  const date = new Date(memberSince);
-  return Number.isNaN(date.getTime()) ? null : `Since ${SINCE.format(date)}`;
-}
-
-export function ordersCompletedLabel(count: number): string | null {
-  if (count <= 0) return null;
-  return `${count.toLocaleString("en-NG")} ${count === 1 ? "order" : "orders"} completed`;
-}
 
 /** One copy for sale: what it is, what state it's in, who sells it, and what it costs to
  *  get it here. */

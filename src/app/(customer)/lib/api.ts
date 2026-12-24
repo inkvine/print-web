@@ -91,6 +91,22 @@ export type ShelfResponse = PaginatedResponse<ShelfWork> & {
   facets?: ShelfFacets | null;
 };
 
+/** A store with books customers can buy now (GET /stores/for-sale). */
+export type StoreForSale = {
+  id: string;
+  name: string;
+  logo?: string | null;
+  memberSince?: string | null;
+  ordersCompleted: number;
+  /** Books with a copy for sale. */
+  books: number;
+};
+
+/** Most orders completed first, then most books; at most 24. */
+export function readStoresForSale(size?: number) {
+  return buildRelativeUrl("/stores/for-sale", { size });
+}
+
 export function readWorkById(id: string) {
   return buildRelativeUrl(`/works/${id}`);
 }

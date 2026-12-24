@@ -19,14 +19,18 @@ export function BookCard({
   book,
   animationDelay,
   eager = false,
+  level = "h2",
   className,
 }: {
   book: ShelfWork;
   animationDelay?: number;
   /** Above the fold: load the cover at once. */
   eager?: boolean;
+  /** The title's heading: h3 under a section's own heading. */
+  level?: "h2" | "h3";
   className?: string;
 }) {
+  const Title = level;
   const cover = firstImage(book.images);
   const author =
     book.authors.find((contributor) => contributor.role.toUpperCase() === "AUTHOR")?.name ??
@@ -49,9 +53,9 @@ export function BookCard({
             <BookCoverFallback />
           )}
         </div>
-        <h2 className="font-display mt-3 line-clamp-2 text-[0.95rem] font-bold leading-snug transition-colors group-hover:text-accent">
+        <Title className="font-display mt-3 line-clamp-2 text-[0.95rem] font-bold leading-snug transition-colors group-hover:text-accent">
           {book.title}
-        </h2>
+        </Title>
         {author ? <p className="mt-0.5 truncate text-sm text-muted-foreground">{author}</p> : null}
         <p className="mt-2 text-sm">
           {book.copies > 1 ? <span className="text-muted-foreground">from </span> : null}

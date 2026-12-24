@@ -1,107 +1,147 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
-import { BRAND } from "@/lib/business";
 import { apiFetch } from "@/lib/api";
-import { readWorksForSale, type ShelfResponse, type ShelfWork } from "@customer/api";
+import { POLICY_PATHS } from "@/content/policies";
+import { BRAND } from "@/lib/business";
+import type { BaseResponse } from "@/lib/model";
+import {
+  readStoresForSale,
+  readWorksForSale,
+  type ShelfResponse,
+  type StoreForSale,
+} from "@customer/api";
 import { BookCard } from "./books/book-card";
-import { CatalogSearchForm } from "./books/catalog-search-form";
-import { GenreFilterChips } from "./books/genre-filter-chips";
+import { ALL_BOOKS, browseHref, toApiParams } from "./books/browse-params";
+import { GenreTiles } from "./_home/genre-tiles";
+import { HomeHero, heroCovers } from "./_home/hero";
+import { SHELF_ITEM, Shelf } from "./_home/shelf";
+import { SHELF_SIZE, fullEnough, pickShelves, topGenres } from "./_home/shelves";
+import { StoreCard } from "./_home/store-card";
+import { TrustStrip } from "./_home/trust-strip";
 
-async function getRecentWorks(): Promise<ShelfWork[]> {
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+const STORES = 12;
+const MIN_GENRE_TILES = 2;
+const MIN_STORES = 2;
+
+/** Null when it fails: that section is left out, not the page. */
+async function read<T>(url: string): Promise<T | null> {
   try {
-    const res = await apiFetch<ShelfResponse>(
-      readWorksForSale({ sort: "listed", facets: false, page: 1, size: 12 }),
-    );
-    return res.data ?? [];
+    return await apiFetch<T>(url);
   } catch {
-    return [];
+    return null;
   }
 }
 
+function SeeAll({ href }: { href: string }) {
+  return (
+    <Link
+      href={href}
+      className="inline-flex items-center gap-1 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+    >
+      See all
+      <ArrowRight className="size-4" aria-hidden />
+    </Link>
+  );
+}
+
+const bookCount = (count: number) =>
+  `${count.toLocaleString("en-NG")} ${count === 1 ? "book" : "books"}`;
+
+/**
+ * Everything here comes from what's for sale, in two rounds: the newest books (with the
+ * counts that decide the rest) and the stores, then the shelves the counts say are worth
+ * showing. Each section leaves itself out when it has nothing to show.
+ */
 export default async function HomePage() {
-  const books = await getRecentWorks();
+  const [latest, stores] = await Promise.all([
+    read<ShelfResponse>(readWorksForSale({ sort: "listed", page: 1, size: SHELF_SIZE })),
+    read<BaseResponse<StoreForSale[]>>(readStoresForSale(STORES)),
+  ]);
+  const newest = latest?.data ?? [];
+  const total = latest?.pagination?.totalResults ?? 0;
+  const genres = latest?.facets ? topGenres(latest.facets.genres) : [];
+  const picked = latest?.facets ? pickShelves(latest.facets, total) : [];
+
+  const shelves = (
+    await Promise.all(
+      picked.map(async (shelf) => {
+        const filters = { ...ALL_BOOKS, ...shelf.filters };
+        const res = await read<ShelfResponse>(
+          readWorksForSale({ ...toApiParams(filters), facets: false, page: 1, size: SHELF_SIZE }),
+        );
+        return { ...shelf, href: browseHref(filters), books: res?.data ?? [] };
+      }),
+    )
+  ).filter((shelf) => fullEnough(shelf.books.length));
+  const storeList = stores?.data ?? [];
 
   return (
     <div>
-      <section className="storefront-hero-accent border-b border-[color-mix(in_srgb,var(--foreground)_18%,transparent)]">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
-          <p className="storefront-rise storefront-hero-label text-sm font-semibold uppercase tracking-[0.2em]">
-            Independent booksellers
-          </p>
-          <h1 className="storefront-rise storefront-rise-delay-1 font-display mt-4 max-w-3xl text-4xl font-bold leading-[1.08] tracking-tight md:text-6xl">
-            Your next favourite book is already on a shelf somewhere
-          </h1>
-          <p className="storefront-rise storefront-rise-delay-2 storefront-hero-muted mt-5 max-w-xl text-base leading-relaxed md:text-lg">
-            Search the catalog, follow a genre, compare seller offers — then
-            choose the copy you actually want to keep.
-          </p>
+      <HomeHero covers={heroCovers(newest)} total={total} genres={genres} />
+      <TrustStrip />
 
-          <div className="storefront-rise storefront-rise-delay-3 mt-8 max-w-xl">
-            <CatalogSearchForm size="hero" />
+      {newest.length > 0 ? (
+        <Shelf
+          id="just-listed"
+          title="Just listed"
+          meta={bookCount(total)}
+          action={<SeeAll href="/books" />}
+          className="storefront-shelf"
+        >
+          {newest.map((book, index) => (
+            <li key={book.id} className={SHELF_ITEM}>
+              <BookCard book={book} level="h3" animationDelay={Math.min(index, 6) * 40} />
+            </li>
+          ))}
+        </Shelf>
+      ) : null}
+
+      {genres.length >= MIN_GENRE_TILES ? <GenreTiles genres={genres} /> : null}
+
+      {shelves.map((shelf) => (
+        <Shelf
+          key={shelf.key}
+          id={shelf.key}
+          title={shelf.title}
+          meta={bookCount(shelf.count)}
+          action={<SeeAll href={shelf.href} />}
+        >
+          {shelf.books.map((book) => (
+            <li key={book.id} className={SHELF_ITEM}>
+              <BookCard book={book} level="h3" />
+            </li>
+          ))}
+        </Shelf>
+      ))}
+
+      {storeList.length >= MIN_STORES ? (
+        <Shelf id="stores" title={`Stores on ${BRAND}`} className="border-t border-border">
+          {storeList.map((store) => (
+            <li key={store.id} className="w-64 shrink-0 snap-start">
+              <StoreCard store={store} />
+            </li>
+          ))}
+        </Shelf>
+      ) : null}
+
+      <section className="storefront-hero-accent">
+        <div className="mx-auto flex max-w-6xl flex-col items-start gap-5 px-4 py-12 sm:px-6 md:flex-row md:items-center md:justify-between md:py-14">
+          <div>
+            <h2 className="font-display text-2xl font-bold tracking-tight md:text-3xl">
+              Have books to sell?
+            </h2>
+            <p className="storefront-hero-muted mt-2">Open a store on {BRAND}.</p>
           </div>
-
-          <div className="storefront-rise storefront-rise-delay-3 mt-6">
-            <p className="storefront-hero-muted mb-3 text-xs font-medium uppercase tracking-wider">
-              Jump in
-            </p>
-            <GenreFilterChips />
-          </div>
-        </div>
-      </section>
-
-      <section className="storefront-shelf py-14 md:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="font-display text-2xl font-bold tracking-tight md:text-3xl">
-                Fresh on the shelf
-              </h2>
-              <p className="mt-2 text-muted-foreground">
-                Recently listed titles from stores on {BRAND}
-              </p>
-            </div>
-            <Link
-              href="/books"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent transition-opacity hover:opacity-80"
-            >
-              Browse all
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          {books.length === 0 ? (
-            <div className="rounded-sm border border-dashed border-border bg-card px-6 py-16 text-center">
-              <p className="text-muted-foreground">
-                No books listed yet. Check back soon, or search the catalog.
-              </p>
-              <Link
-                href="/books"
-                className="mt-4 inline-flex text-sm font-semibold text-accent underline-offset-4 hover:underline"
-              >
-                Go to books
-              </Link>
-            </div>
-          ) : (
-            <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
-              {books.map((book, i) => (
-                <li key={book.id}>
-                  <BookCard book={book} animationDelay={i * 50} />
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {books.length > 0 ? (
-            <div className="mt-12 text-center">
-              <Link
-                href="/books"
-                className="inline-flex items-center gap-2 bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-              >
-                View all books
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          ) : null}
+          <Link
+            href={POLICY_PATHS.sell}
+            className="inline-flex shrink-0 items-center gap-2 bg-[var(--accent-bold-foreground)] px-5 py-3 text-sm font-semibold text-[var(--accent-bold)] transition-opacity hover:opacity-90"
+          >
+            How selling works
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
         </div>
       </section>
     </div>

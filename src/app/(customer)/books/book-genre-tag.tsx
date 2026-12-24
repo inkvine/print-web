@@ -9,7 +9,8 @@ const TAG_VARIANTS = [
   "book-tag-gold",
 ] as const;
 
-function variantForLabel(label: string): (typeof TAG_VARIANTS)[number] {
+/** The tag colour for a name: the same everywhere it's shown. */
+export function variantForLabel(label: string): (typeof TAG_VARIANTS)[number] {
   let hash = 0;
   for (let i = 0; i < label.length; i += 1) {
     hash = (hash + label.charCodeAt(i)) % TAG_VARIANTS.length;

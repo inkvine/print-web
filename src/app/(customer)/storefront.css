@@ -337,3 +337,45 @@ a:hover .book-tag {
     padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 }
+
+/* A sideways shelf (src/app/(customer)/_home/shelf.tsx): arrows on wide screens, swipe on phones */
+.storefront-shelf-track {
+  scrollbar-width: none;
+}
+
+.storefront-shelf-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* The home hero's fanned covers: the one pointed at lifts out of the fan */
+.hero-fan-cover {
+  transition: translate 0.25s ease;
+}
+
+.hero-fan-cover:hover,
+.hero-fan-cover:focus-visible {
+  translate: 0 -12px;
+  z-index: 10 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-fan-cover {
+    transition: none;
+  }
+}
+
+/* The home page's genre tiles, in their tag colours */
+.genre-tile {
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.genre-tile:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .genre-tile:hover {
+    transform: none;
+  }
+}
