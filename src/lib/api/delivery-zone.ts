@@ -6,6 +6,10 @@ export type DeliveryZoneArea = {
   lga: string | null;
 };
 
+/** The longest delivery time a zone can promise: an order not sent within 7 days of payment
+ *  is cancelled. The API refuses more. */
+export const MAX_DELIVERY_DAYS = 7;
+
 export type DeliveryZone = {
   id: string;
   name: string;

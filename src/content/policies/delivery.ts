@@ -22,7 +22,7 @@ Each store sets its own delivery fees, depending on where you are. You see each 
 
 - If the store hasn't shipped by the time it promised, you can cancel that part of your order for a full refund.
 - If it hasn't been sent, or you haven't collected it, within **7 days** of paying, we cancel it and refund you in full.
-- If it has been sent but not marked delivered within 7 days, we treat it as delivered. If it never arrived, report it within **4 days** (see the [Refund & Returns Policy](/refunds)).
+- If it has been sent but not marked delivered within **7 days** of paying, or **10 days** if it's coming from another state, we treat it as delivered. If it never arrived, report it within **4 days** of then (see the [Refund & Returns Policy](/refunds)).
 
 ## 5. Your part
 

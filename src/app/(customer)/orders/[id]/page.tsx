@@ -92,9 +92,7 @@ function OrderSummaryPanel({ order }: { order: OrderDetail }) {
   );
   const statusCopy = getCustomerOrderStatusCopy(order.status);
   const paymentCopy =
-    order.paymentStatus !== "NONE" && order.paymentStatus !== "PAID"
-      ? getCustomerPaymentStatusCopy(order.paymentStatus)
-      : null;
+    order.paymentStatus !== "PAID" ? getCustomerPaymentStatusCopy(order.paymentStatus) : null;
 
   return (
     <div className="overflow-hidden border border-border/70 bg-card shadow-sm">
@@ -211,7 +209,7 @@ export default async function OrderConfirmationPage({
             <OrderPaymentPanel
               orderId={order.id}
               orderStatus={order.status}
-              paymentStatus={order.paymentStatus ?? "NONE"}
+              paymentStatus={order.paymentStatus}
               totalAmount={Number(order.totalAmount)}
               currency={order.currency}
             />

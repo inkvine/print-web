@@ -62,7 +62,7 @@ export function OrdersTable() {
       accessorKey: "paymentStatus",
       header: "Payment",
       cell: ({ row }) => {
-        const paymentStatus = row.original.paymentStatus ?? "NONE";
+        const paymentStatus = row.original.paymentStatus;
         return (
           <StatusBadge
             status={paymentStatus}

@@ -21,7 +21,7 @@ Your store can list books straight away, and it can take payments once your iden
 
 You're paid by bank transfer **4 days after delivery**, or **2 days after the customer confirms** they've received their books. Deliver in 3 days and you're paid by day 7, or by day 5 if the customer confirms.
 
-If a customer reports a problem, we decide within 3 days. However an order goes, your share is never held for more than 11 days after the customer pays, or 14 if there's a problem to look into.
+If a customer reports a problem, we decide within 3 days. However an order goes, your share is never held for more than 11 days after the customer pays, or 14 when you deliver to another state. A reported problem adds at most 3 days.
 
 Only the store owner can change the payout account. Changes need the owner's confirmation and may wait for a period before taking effect.
 

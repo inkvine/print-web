@@ -98,7 +98,7 @@ export function OrderPaymentPanel({
     };
   }, [orderId, paymentStatus, cancelled, fromReturn, router]);
 
-  if (paymentStatus === "PAID" || paymentStatus === "NONE") {
+  if (paymentStatus === "PAID") {
     return null;
   }
 

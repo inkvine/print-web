@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiErrorToast, apiFetch } from "@/lib/api";
 import {
+  MAX_DELIVERY_DAYS,
   createDeliveryZone,
   describeDeliveryWindow,
   readDeliveryZones,
@@ -83,7 +84,13 @@ export function ZoneForm({
   const feeAmount = optionalNumber(fee);
   const deliveryWindow = describeDeliveryWindow(optionalNumber(minDays), optionalNumber(maxDays));
   const areas = areasFromPlaces(places);
-  const problems = placesProblems(places);
+  const tooLong = [minDays, maxDays].some(
+    (days) => (optionalNumber(days) ?? 0) > MAX_DELIVERY_DAYS,
+  );
+  const problems = [
+    ...placesProblems(places),
+    ...(tooLong ? [`Delivery time can be at most ${MAX_DELIVERY_DAYS} days`] : []),
+  ];
   const canSave =
     name.trim() !== "" && feeAmount !== null && areas.length > 0 && problems.length === 0;
 
@@ -170,13 +177,17 @@ export function ZoneForm({
 
             <fieldset className="space-y-2">
               <legend className="text-sm font-medium">Delivery time in days (optional)</legend>
+              <p className="text-sm text-muted-foreground">
+                At most {MAX_DELIVERY_DAYS} days. An order you haven&apos;t sent within{" "}
+                {MAX_DELIVERY_DAYS} days of payment is cancelled and the customer refunded.
+              </p>
               <div className="flex items-center gap-2">
                 <Input
                   aria-label="Earliest, in days"
                   type="number"
                   inputMode="numeric"
                   min={0}
-                  max={60}
+                  max={MAX_DELIVERY_DAYS}
                   className="w-24"
                   placeholder="1"
                   value={minDays}
@@ -188,7 +199,7 @@ export function ZoneForm({
                   type="number"
                   inputMode="numeric"
                   min={0}
-                  max={60}
+                  max={MAX_DELIVERY_DAYS}
                   className="w-24"
                   placeholder="3"
                   value={maxDays}

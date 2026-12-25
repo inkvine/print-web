@@ -24,7 +24,7 @@ Report a problem from your order page if:
 - they **aren't as described**, for example the condition or edition is not what the listing said;
 - **something else** went wrong (tell us what).
 
-**When:** within **4 days** of delivery or collection. If you confirm you've received your books, you have **2 days** from then, so check them before you confirm. If a shipped order hasn't arrived by the date the store promised, you can report it missing straight away.
+**When:** within **4 days** of delivery or collection. If you confirm you've received your books, you have **2 days** from then, so check them before you confirm. If a shipped order hasn't arrived by the date the store promised, you can report it missing straight away. A shipped order nobody has marked delivered counts as delivered **7 days** after you paid, or **10 days** if it's coming from another state.
 
 **What happens next:** we look at what you and the store tell us, and may ask you for photos. We decide within **3 days** of your report; if we haven't decided by then, you're refunded. We tell you our decision and the reasons for it.
 

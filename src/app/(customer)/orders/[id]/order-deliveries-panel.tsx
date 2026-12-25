@@ -85,13 +85,13 @@ function DeliveryProgress({ storeOrder, pickup }: { storeOrder: StoreOrder; pick
             ? "Collected it already? Tell us so the seller is aware. If not, you can cancel it."
             : "Got it already? Tell us so the seller is aware. If not, you can cancel it.",
         );
-        if (storeOrder.autoCancelAt) {
-          lines.push(
-            `If it's still not ${pickup ? "ready" : "shipped"} by ${formatOrderPlacedDate(storeOrder.autoCancelAt)}, we'll cancel it and refund you.`,
-          );
-        }
       } else if (due) {
         lines.push(pickup ? `Ready for pickup by ${due}` : `Expected by ${due}`);
+      }
+      if (storeOrder.autoCancelAt) {
+        lines.push(
+          `If it isn't ${pickup ? "ready" : "sent"} by ${formatOrderPlacedDate(storeOrder.autoCancelAt)}, we'll cancel it and refund you.`,
+        );
       }
       break;
     case "SHIPPED":
@@ -108,6 +108,11 @@ function DeliveryProgress({ storeOrder, pickup }: { storeOrder: StoreOrder; pick
       } else if (due) {
         lines.push(`Expected by ${due}`);
       }
+      if (storeOrder.deliverBy) {
+        lines.push(
+          `If nobody marks it delivered, it counts as delivered on ${formatOrderPlacedDate(storeOrder.deliverBy)}.`,
+        );
+      }
       break;
     case "DELIVERED":
       if (shipment?.deliveredAt) {
@@ -117,6 +122,8 @@ function DeliveryProgress({ storeOrder, pickup }: { storeOrder: StoreOrder; pick
         lines.push("You confirmed it arrived.");
       } else if (shipment?.deliveredConfirmedBy === "SELLER") {
         lines.push(`${storeOrder.storeName} marked it delivered.`);
+      } else if (shipment?.deliveredConfirmedBy === "SYSTEM") {
+        lines.push("It now counts as delivered.");
       }
       break;
     case "CANCELLED":

@@ -64,7 +64,6 @@ const STATUS_DISPLAY: Record<string, StatusDisplay> = {
   FOUND: { label: "Found", variant: "default", icon: CheckCircle2 },
   NOT_FOUND: { label: "Not found", variant: "destructive", icon: XCircle },
   UNCHECKED: { label: "Not checked", variant: "secondary", icon: CircleDashed },
-  NONE: { label: "No online payment", variant: "outline", icon: CircleDashed },
   OPEN: { label: "Open", variant: "secondary", icon: Clock },
   RESOLVED_REFUND: {
     label: "Resolved — refund",

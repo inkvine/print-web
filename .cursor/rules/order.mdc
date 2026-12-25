@@ -150,3 +150,13 @@ alwaysApply: true
         notes: >
           Disputes, stuck refunds and identity checks confirm in
           admin/(content)/_components/decision-dialog.tsx, with the note the backend keeps.
+
+      - id: MDC-ORDER-10
+        assertion: order_pages_show_the_dates_the_documents_promise
+        notes: >
+          Every paid store order carries fulfillBy (the store's promise), autoCancelAt
+          (not sent or collected by then: cancelled and refunded, set at payment) and,
+          for delivery, deliverBy (shipped but not marked delivered by then: counts as
+          delivered; later for another state). Both order pages show them; the numbers
+          in src/content/policies (day 7, day 10 to another state, 4 days, 3 days) match
+          the API settings. Delivery zones promise at most MAX_DELIVERY_DAYS (7).

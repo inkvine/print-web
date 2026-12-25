@@ -7,13 +7,15 @@
  * because the storefront header reads the session. {{tokens}} are filled from
  * src/lib/business.ts when a page renders.
  *
- * The texts state the payment flow submitted to Flutterwave for approval:
- * - delivered or collected by day 7 after payment, or else cancelled and
- *   refunded (or, once shipped, treated as delivered);
+ * The texts state the payment flow Flutterwave reviews at go-live:
+ * - sent or collected by day 7 after payment, or else cancelled and refunded;
+ * - once sent, treated as delivered by day 7, or day 10 when it goes to another
+ *   state than the store's;
  * - 4 days to report a problem after delivery (2 once the customer confirms);
  * - reports decided within 3 days, or else refunded;
- * - the store paid by day 11, or day 14 with a report.
- * Change a number here and in the API settings together.
+ * - the store paid by day 11 (14 to another state), or 3 days later with a report.
+ * Change a number here and in the API settings together (FULFILLMENT_SHIP_BY_DAYS,
+ * FULFILLMENT_DELIVER_BY_DAYS, _OTHER_STATE, ESCROW_RELEASE_DAYS, DISPUTE_DECIDE_DAYS).
  */
 
 import about from "./about";

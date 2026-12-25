@@ -47,10 +47,11 @@ export function isOrderAwaitingPayment(paymentStatus?: string): boolean {
   return paymentStatus?.trim().toUpperCase() === "PENDING";
 }
 
-/** Seller may advance fulfillment only after payment is complete (or not required). */
+/** Seller may advance fulfillment only once the order is paid. A refund to another store
+ *  (PARTIALLY_REFUNDED) doesn't stop this one, as in the API. */
 export function canSellerFulfillOrder(paymentStatus?: string): boolean {
-  const normalized = paymentStatus?.trim().toUpperCase() ?? "NONE";
-  return normalized === "NONE" || normalized === "PAID";
+  const normalized = paymentStatus?.trim().toUpperCase();
+  return normalized === "PAID" || normalized === "PARTIALLY_REFUNDED";
 }
 
 export function canUpdateOrderStatus(
@@ -74,7 +75,7 @@ export function getSellerPaymentStatusBadgeLabel(
 }
 
 export function getSellerPaymentBlockedMessage(paymentStatus?: string): string | null {
-  const normalized = paymentStatus?.trim().toUpperCase() ?? "NONE";
+  const normalized = paymentStatus?.trim().toUpperCase();
   if (normalized === "PENDING") {
     return "This order is awaiting customer payment. Fulfillment updates are disabled until payment is complete.";
   }

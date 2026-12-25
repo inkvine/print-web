@@ -252,7 +252,6 @@ export type OrderFulfillmentAddress = {
 };
 
 export type OrderPaymentStatus =
-  | "NONE"
   | "PENDING"
   | "PAID"
   | "REFUNDED"
@@ -270,8 +269,10 @@ export type StoreOrder = {
   /** Delivered by then, as the seller promised. Not shipped by then, it can be cancelled; shipped
    *  but not arrived, it can be reported missing. */
   fulfillBy?: string | null;
-  /** Set once it's late: still not shipped (or ready) by then, it's cancelled and refunded. */
+  /** Still not shipped (or collected) by then, it's cancelled and refunded. */
   autoCancelAt?: string | null;
+  /** Shipped but not marked delivered by then, it counts as delivered. Null for pickup. */
+  deliverBy?: string | null;
   shipment?: OrderShipment | null;
   /** Paid for and not yet delivered or collected (whatever the seller recorded), or marked
    *  delivered by the seller and not yet confirmed. */

@@ -56,19 +56,21 @@ function statusLabel(status: string): string {
 const DELIVERY_CONFIRMED_BY = {
   CUSTOMER: "Confirmed by the customer",
   SELLER: "Marked by you",
-  SYSTEM: "Settled by support",
+  SYSTEM: "Counted as delivered by Inkvine",
 } as const;
 
-/** What happens if the seller doesn't act by the order's deadline. */
+/** What happens if the seller doesn't act by the order's deadlines. */
 function DeadlineNotice({
   status,
   fulfillBy,
   autoCancelAt,
+  deliverBy,
   pickup,
 }: {
   status: string;
   fulfillBy?: string | null;
   autoCancelAt?: string | null;
+  deliverBy?: string | null;
   pickup: boolean;
 }) {
   if (!fulfillBy) return null;
@@ -86,17 +88,30 @@ function DeadlineNotice({
       lines.push(
         `This order was due by ${due}. ${pickup ? "Mark it ready for pickup" : "Mark it shipped"} as soon as you can; until then the customer can cancel it for a refund.`,
       );
-      if (autoCancelAt) {
-        lines.push(
-          `If it's still not ${pickup ? "ready" : "shipped"} by ${formatDate(autoCancelAt)}, it's cancelled and the customer refunded.`,
-        );
-      }
+    }
+    if (autoCancelAt) {
+      lines.push(
+        `If it's not ${pickup ? "ready" : "shipped"} by ${formatDate(autoCancelAt)}, it's cancelled and the customer refunded.`,
+      );
+    }
+    if (late) {
       lines.push(
         "If the customer already has it, ask them to confirm on their order page so you're paid.",
       );
     }
-  } else if (status === "SHIPPED" && late) {
-    lines.push(`Delivery was due by ${due}. The customer can now report it missing.`);
+  } else if (status === "READY_FOR_PICKUP" && autoCancelAt) {
+    lines.push(
+      `If the customer hasn't collected it by ${formatDate(autoCancelAt)}, it's cancelled and they're refunded.`,
+    );
+  } else if (status === "SHIPPED") {
+    if (late) {
+      lines.push(`Delivery was due by ${due}. The customer can now report it missing.`);
+    }
+    if (deliverBy) {
+      lines.push(
+        `Mark it delivered once it arrives. If nobody does by ${formatDate(deliverBy)}, it counts as delivered then.`,
+      );
+    }
   }
   if (lines.length === 0) return null;
   return (
@@ -288,7 +303,7 @@ export default function OrderDetailPage() {
   const order = query.data?.data;
   const currentStatus = order?.status.trim().toUpperCase() ?? "";
   const fulfillmentType = order?.fulfillmentAddress?.fulfillmentType ?? "DELIVERY";
-  const paymentStatus = order?.paymentStatus ?? "NONE";
+  const paymentStatus = order?.paymentStatus;
   const paymentBlockedMessage = getSellerPaymentBlockedMessage(paymentStatus);
   const canUpdateStatus = order
     ? canUpdateOrderStatus(order.status, fulfillmentType, paymentStatus)
@@ -375,8 +390,8 @@ export default function OrderDetailPage() {
           <p className="text-muted-foreground text-sm">Payment</p>
           <div className="mt-1">
             <StatusBadge
-              status={paymentStatus}
-              label={getSellerPaymentStatusBadgeLabel(paymentStatus)}
+              status={order.paymentStatus}
+              label={getSellerPaymentStatusBadgeLabel(order.paymentStatus)}
               showIcon={false}
             />
           </div>
@@ -393,6 +408,7 @@ export default function OrderDetailPage() {
         status={currentStatus}
         fulfillBy={order.fulfillBy}
         autoCancelAt={order.autoCancelAt}
+        deliverBy={order.deliverBy}
         pickup={fulfillmentType === "PICKUP"}
       />
 

@@ -28,10 +28,10 @@ These terms are the agreement between **{{operator}}** ({{address}}), which runs
 Days are counted from when the customer's payment is confirmed.
 
 1. **You deliver within the time you promised** for the customer's area, at most 7 days, or have pickup orders ready within 3 days.
-2. **Delivery or collection is recorded** when you mark the order delivered or collected, or the customer confirms it. A shipped order that nobody has marked delivered by **day 7** is treated as delivered then.
+2. **Delivery or collection is recorded** when you mark the order delivered or collected, or the customer confirms it. A shipped order that nobody has marked delivered by **day 7** is treated as delivered then, or by **day 10** if it's going to another state than your store's address, or your store has no address.
 3. **The customer has 4 days after delivery** to report a problem, or 2 days once they confirm they've received their books.
-4. **We pay your share** by bank transfer to your payout account when that time ends with no problem reported, so by **day 11** at the latest.
-5. **If a customer reports a problem,** your share for that order stays with us until we decide, within **3 days** of the report. Your share is never kept for more than **14 days** after the customer paid.
+4. **We pay your share** by bank transfer to your payout account when that time ends with no problem reported, so by **day 11** at the latest, or **day 14** for delivery to another state.
+5. **If a customer reports a problem,** your share for that order stays with us until we decide, within **3 days** of the report. Your share is never kept for more than **14 days** after the customer paid, or **17 days** for delivery to another state.
 
 A payout may also wait while your identity or payout account is being reviewed, or if your verification lapses. We pay it as soon as the review is complete.
 

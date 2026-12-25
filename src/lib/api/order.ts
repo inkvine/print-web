@@ -71,8 +71,10 @@ export type StoreOrderSummary = {
   deliveryFeeAmount?: number;
   /** Ship (or make ready for pickup) by then; after that the customer can cancel for a refund. */
   fulfillBy?: string | null;
-  /** Set once the seller is told it's late: still not shipped (or ready) by then, it's cancelled and refunded. */
+  /** Still not shipped (or collected) by then, it's cancelled and refunded. */
   autoCancelAt?: string | null;
+  /** Shipped but not marked delivered by then, it counts as delivered. Null for pickup. */
+  deliverBy?: string | null;
   itemCount: number;
   previewItems: OrderSummaryItemPreview[];
   storeId: string;
