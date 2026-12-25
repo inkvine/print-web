@@ -157,11 +157,16 @@ export default function AdminDisputesPage() {
           confirmLabel={text.confirmLabel}
           destructive={text.destructive}
           pending={resolve.isPending}
-          notePlaceholder="What each side said, what you checked (tracking, photos) and why you decided this."
+          notePlaceholder="What you checked (tracking, photos) and why you decided this."
           onConfirm={(note) =>
             resolve.mutate(resolveDispute(decision.dispute.id, { action: decision.action, note }))
           }
-        />
+        >
+          <p className="text-sm text-muted-foreground">
+            The customer and the store are emailed this note with the decision, and see it on their
+            order pages. Write it for them.
+          </p>
+        </DecisionDialog>
       ) : null}
     </div>
   );

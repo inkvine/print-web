@@ -318,6 +318,8 @@ export type OrderDispute = {
   details?: string | null;
   disputeStatus: DisputeStatus;
   resolvedAt?: string | null;
+  /** Why it was decided that way; the store sees it too. */
+  resolutionNote?: string | null;
   createdAt: string;
   updatedAt: string;
 };

@@ -29,6 +29,7 @@ import { formatPrice } from "@/lib/format-price";
 import { describeDeliveryWindow } from "@/lib/api/delivery-zone";
 import {
   StoreOrderDetail,
+  StoreOrderDispute,
   OrderFulfillmentStatus,
   OrderShipment,
   ShippingDetails,
@@ -163,6 +164,46 @@ function OrderLineItem({
         {formatPrice(lineTotal(item), currency)}
       </p>
     </li>
+  );
+}
+
+const REPORT_REASONS: Record<StoreOrderDispute["reason"], string> = {
+  NOT_RECEIVED: "Didn't arrive",
+  DAMAGED: "Arrived damaged",
+  WRONG_ITEM: "Wrong book",
+  NOT_AS_DESCRIBED: "Not as described",
+  OTHER: "Something else",
+};
+
+/** The customer's report about this order, and what was decided. */
+function DisputePanel({ dispute }: { dispute: StoreOrderDispute }) {
+  const decision =
+    dispute.disputeStatus === "OPEN"
+      ? "We're looking into it and decide within 3 days of the report. We may ask you for the carrier, tracking reference or photos."
+      : dispute.disputeStatus === "RESOLVED_REFUND"
+        ? "Decided for the customer: they were refunded, and you aren't paid for this order."
+        : "Decided for you: your payout for this order goes ahead.";
+  return (
+    <section className="overflow-hidden border border-border/70 bg-card shadow-sm">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border/60 px-4 py-3 sm:px-5">
+        <h2 className="font-display text-lg font-semibold">Customer&apos;s report</h2>
+        <StatusBadge status={dispute.disputeStatus} />
+      </div>
+      <div className="space-y-2 px-4 py-4 text-sm sm:px-5">
+        <p className="font-medium">
+          {REPORT_REASONS[dispute.reason]}
+          <span className="font-normal text-muted-foreground">
+            {" "}
+            · Reported {formatDate(dispute.createdAt)}
+          </span>
+        </p>
+        {dispute.details ? <p className="whitespace-pre-wrap">{dispute.details}</p> : null}
+        <p className="text-muted-foreground">{decision}</p>
+        {dispute.resolutionNote ? (
+          <p className="whitespace-pre-wrap text-muted-foreground">Why: {dispute.resolutionNote}</p>
+        ) : null}
+      </div>
+    </section>
   );
 }
 
@@ -464,6 +505,8 @@ export default function OrderDetailPage() {
           currency={order.currency}
         />
       ) : null}
+
+      {order.dispute ? <DisputePanel dispute={order.dispute} /> : null}
 
       <div className="space-y-3">
         <h2 className="text-lg font-medium">Your items</h2>

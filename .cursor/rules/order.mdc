@@ -86,7 +86,10 @@ alwaysApply: true
         endpoints:
           - POST /admin/disputes/{id}/resolve { action: REFUND | RELEASE, note }
         notes: >
-          The note is required and kept with the staff member who decided.
+          The note is required and kept with the staff member who decided. The customer
+          and the store are emailed it with the decision and see it on their order pages
+          (resolutionNote; the seller's order detail carries the latest dispute), so the
+          dialog says to write it for them.
 
       LIST_STUCK_REFUNDS:
         context: PLATFORM

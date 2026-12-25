@@ -98,9 +98,22 @@ export type OrderShipment = {
   deliveredConfirmedBy?: "CUSTOMER" | "SELLER" | "SYSTEM" | null;
 };
 
+/** The customer's latest report about the store's part, as the store sees it. */
+export type StoreOrderDispute = {
+  reason: "NOT_RECEIVED" | "DAMAGED" | "WRONG_ITEM" | "NOT_AS_DESCRIBED" | "OTHER";
+  /** The customer's own words. */
+  details: string | null;
+  disputeStatus: "OPEN" | "RESOLVED_REFUND" | "RESOLVED_RELEASE";
+  /** Why it was decided that way, as the customer was told. */
+  resolutionNote: string | null;
+  createdAt: string;
+  resolvedAt: string | null;
+};
+
 export type StoreOrderDetail = StoreOrderSummary & {
   items: StoreOrderItem[];
   shipment?: OrderShipment | null;
+  dispute?: StoreOrderDispute | null;
 };
 
 export type OrderFulfillmentStatus =

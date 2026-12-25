@@ -7,6 +7,29 @@ type Props = {
   storeOrders?: StoreOrder[];
 };
 
+/** What was decided, and why, as the customer was emailed it. */
+function Decision({ dispute }: { dispute: OrderDispute }) {
+  if (dispute.disputeStatus === "OPEN") {
+    return (
+      <p className="text-sm text-muted-foreground">
+        We&apos;re looking into it and decide within 3 days of your report. If we haven&apos;t
+        decided by then, you&apos;re refunded.
+      </p>
+    );
+  }
+  const refunded = dispute.disputeStatus === "RESOLVED_REFUND";
+  return (
+    <div className="space-y-1 rounded-md bg-muted/40 px-3 py-2 text-sm">
+      <p className="font-medium">
+        {refunded ? "Decided in your favour: you're refunded and keep the books." : "Not refunded."}
+      </p>
+      {dispute.resolutionNote ? (
+        <p className="whitespace-pre-wrap text-muted-foreground">Why: {dispute.resolutionNote}</p>
+      ) : null}
+    </div>
+  );
+}
+
 export function OrderDisputesPanel({ disputes, storeOrders }: Props) {
   if (disputes.length === 0) {
     return null;
@@ -44,6 +67,7 @@ export function OrderDisputesPanel({ disputes, storeOrders }: Props) {
               {dispute.details ? (
                 <p className="text-sm text-foreground whitespace-pre-wrap">{dispute.details}</p>
               ) : null}
+              <Decision dispute={dispute} />
             </li>
           );
         })}
