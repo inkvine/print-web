@@ -63,6 +63,7 @@ const SELLER_ROUTES: Record<string, RouteRule> = {
   "/inventory/*": { privileges: ["READ_STORE_INVENTORY"] },
   "/orders": { privileges: ["READ_ORDER"] },
   "/orders/*": { privileges: ["READ_ORDER"] },
+  "/payouts": { privileges: ["READ_STORE"] },
 };
 
 const ADMIN_ROUTES: Record<string, RouteRule> = {

@@ -49,6 +49,11 @@ export const balanceKeys = {
   platform: ["balance", "platform"] as const,
 };
 
+export const storePayoutKeys = {
+  summary: ["store-payouts", "summary"] as const,
+  listPage: (page: number) => ["store-payouts", "list", page] as const,
+};
+
 export const storeOrderKeys = {
   all: ["store-orders"] as const,
   allLists: ["store-orders", "list"] as const,

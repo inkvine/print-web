@@ -38,6 +38,11 @@ const sidebarData = {
       icon: "truck",
     },
     {
+      title: "Payouts",
+      url: "/payouts",
+      icon: "cash",
+    },
+    {
       title: "Team",
       url: "/users",
       icon: "users",

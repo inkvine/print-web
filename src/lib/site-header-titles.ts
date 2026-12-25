@@ -17,6 +17,7 @@ const PATH_LABELS: Record<"seller" | "admin", Record<string, string>> = {
     "/orders": "Orders",
     "/delivery": "Delivery",
     "/delivery/create": "Add zone",
+    "/payouts": "Payouts",
     "/users": "Team",
     "/account": "Account",
     "/roles": "Roles",

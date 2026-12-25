@@ -34,6 +34,12 @@ payout_accounts:
       never on load (mail scanners open links). It signs the owner out everywhere and
       sends them to reset their password.
 
+  payouts_page: >
+    /payouts (seller, READ_STORE): GET /payouts/summary (held, due in 7 days, paid in 30,
+    stuck) and GET /payouts (one row per paid order: status, the store's share after
+    commission, when it lands or landed, the transfer reference). A STUCK payout links to
+    the payout account settings, where a new account starts it again.
+
   statuses: [PENDING, PENDING_REVIEW, SCHEDULED, ACTIVE, FAILED, REJECTED, INACTIVE]
   # PENDING and FAILED only on older accounts, from when each got a Flutterwave payout
   # subaccount. Stores are paid from the main balance; reads carry no provider ids.
