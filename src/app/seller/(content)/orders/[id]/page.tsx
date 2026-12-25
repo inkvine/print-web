@@ -27,6 +27,7 @@ import { BookCoverFallback } from "@/components/books/book-cover-fallback";
 import { apiFetch } from "@/lib/api";
 import { formatPrice } from "@/lib/format-price";
 import { describeDeliveryWindow } from "@/lib/api/delivery-zone";
+import { BUSINESS } from "@/lib/business";
 import {
   StoreOrderDetail,
   StoreOrderDispute,
@@ -179,7 +180,7 @@ const REPORT_REASONS: Record<StoreOrderDispute["reason"], string> = {
 function DisputePanel({ dispute }: { dispute: StoreOrderDispute }) {
   const decision =
     dispute.disputeStatus === "OPEN"
-      ? "We're looking into it and decide within 3 days of the report. We may ask you for the carrier, tracking reference or photos."
+      ? `We're looking into it and decide within 3 days of the report. Send anything that helps, such as the carrier, tracking reference or photos, to ${BUSINESS.supportEmail} with the order number.`
       : dispute.disputeStatus === "RESOLVED_REFUND"
         ? "Decided for the customer: they were refunded, and you aren't paid for this order."
         : "Decided for you: your payout for this order goes ahead.";
