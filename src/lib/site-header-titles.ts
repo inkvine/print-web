@@ -35,6 +35,7 @@ const PATH_LABELS: Record<"seller" | "admin", Record<string, string>> = {
     "/kyc": "Identity checks",
     "/disputes": "Disputes",
     "/refunds": "Stuck refunds",
+    "/balance": "Balance",
     "/genres": "Genres",
     "/publishers": "Publishers",
     "/series": "Series",

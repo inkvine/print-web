@@ -11,7 +11,8 @@ export type Bank = {
  * staff decide; it's never paid into meanwhile. SCHEDULED: accepted, and paid into
  * from activatesAt; its scope keeps its current account until then. REJECTED: staff
  * refused it. INACTIVE: replaced by a newer account in its scope, deactivated, or
- * cancelled before it was used (cancelledAt).
+ * cancelled before it was used (cancelledAt). PENDING and FAILED only appear on older
+ * accounts, from when each got a Flutterwave payout subaccount.
  */
 export type PayoutAccountStatus =
   | "PENDING"
@@ -43,9 +44,6 @@ export type PayoutAccount = {
   accountNumber: string;
   /** The bank's name for the account holder. */
   accountName: string;
-  /** Flutterwave payout subaccount reference (PSA…). Escrow wallet. */
-  providerPayoutSubaccountId?: string | null;
-  providerBarterId?: string | null;
   status: PayoutAccountStatus;
   /** The earliest it's paid into; a SCHEDULED account starts then. */
   activatesAt: string | null;

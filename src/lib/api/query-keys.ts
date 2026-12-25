@@ -41,6 +41,10 @@ export const refundKeys = {
   stuck: ["refunds", "stuck"] as const,
 };
 
+export const balanceKeys = {
+  platform: ["balance", "platform"] as const,
+};
+
 export const storeOrderKeys = {
   all: ["store-orders"] as const,
   allLists: ["store-orders", "list"] as const,

@@ -16,8 +16,6 @@ export type StuckRefund = {
   /** Our tx_ref, and Flutterwave's transaction id: how to find the charge in their dashboard. */
   paymentReference: string;
   providerChargeId: string | null;
-  /** CLAWBACK: taking the store's share back. REFUND: giving the customer their money. */
-  step: "CLAWBACK" | "REFUND";
   /** REFUSED: stopped after too many refusals. NO_ANSWER: may have gone through. */
   stuckBecause: "REFUSED" | "NO_ANSWER";
   attempts: number;

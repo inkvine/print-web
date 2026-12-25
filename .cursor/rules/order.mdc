@@ -21,6 +21,7 @@ alwaysApply: true
           - RESOLVE_DISPUTE
           - LIST_STUCK_REFUNDS
           - RESOLVE_STUCK_REFUND
+          - READ_PLATFORM_BALANCE
 
     privileges:
       CREATE_ORDER:
@@ -98,8 +99,21 @@ alwaysApply: true
         endpoints:
           - POST /admin/refunds/{id}/resolve { action: RETRY | DONE, note }
         notes: >
-          DONE needs a note saying how it was done. A NO_ANSWER refund may already have
-          gone through: the page warns to check Flutterwave's dashboard before RETRY.
+          DONE needs a note saying the customer got their money back another way. A
+          NO_ANSWER refund may already have gone through: the page warns to check
+          Flutterwave's dashboard before RETRY. A refund has one step (refunding the
+          charge from the main balance); there's no step to show.
+
+      READ_PLATFORM_BALANCE:
+        context: PLATFORM
+        privilege: MANAGE_SELLERS
+        page: /balance (admin section)
+        endpoints:
+          - GET /admin/balance
+        notes: >
+          Withdrawable is the most to take out in Flutterwave's dashboard. A shortfall is
+          shown as a top-up to make. 503 when Flutterwave can't be asked: said on the
+          page, no toast.
 
     invariants:
       - id: MDC-ORDER-1
@@ -112,7 +126,7 @@ alwaysApply: true
         assertion: refunds_require_owner
 
       - id: MDC-ORDER-4
-        assertion: open_dispute_blocks_psa_bank_release
+        assertion: open_dispute_blocks_the_payout
 
       - id: MDC-ORDER-5
         assertion: platform_only_resolves_disputes

@@ -35,6 +35,8 @@ payout_accounts:
       sends them to reset their password.
 
   statuses: [PENDING, PENDING_REVIEW, SCHEDULED, ACTIVE, FAILED, REJECTED, INACTIVE]
+  # PENDING and FAILED only on older accounts, from when each got a Flutterwave payout
+  # subaccount. Stores are paid from the main balance; reads carry no provider ids.
 
   privileges:
     READ_STORE:

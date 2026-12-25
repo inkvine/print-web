@@ -32,11 +32,6 @@ const REASON_LABELS: Record<RefundReason, string> = {
   WRONG_AMOUNT: "Charged the wrong amount",
 };
 
-const STEP_LABELS: Record<StuckRefund["step"], string> = {
-  CLAWBACK: "Taking the store's share back from its payout subaccount",
-  REFUND: "Refunding the customer's charge",
-};
-
 function money(refund: StuckRefund): string {
   return formatPrice(Number(refund.amount), refund.currency);
 }
@@ -49,21 +44,18 @@ function chargeLabel(refund: StuckRefund): string {
 
 function dialogText(decision: Decision) {
   const { refund } = decision;
-  const step = STEP_LABELS[refund.step].toLowerCase();
   if (decision.action === "RETRY") {
     return {
       title: `Send the ${money(refund)} refund for ${refund.orderReference} again?`,
-      description: `Flutterwave is asked again: ${step}. If it refuses, the refund stays here.`,
+      description:
+        "Flutterwave is asked again to refund the customer's charge. If it refuses, the refund stays here.",
       confirmLabel: "Send again",
       destructive: false,
     };
   }
   return {
-    title: `Mark this step done for ${refund.orderReference}?`,
-    description:
-      refund.step === "CLAWBACK"
-        ? "Records that the store's share was taken back another way. The customer's refund is then sent straight away."
-        : `Records that the customer got their ${money(refund)} back another way, and closes the refund.`,
+    title: `Mark the refund for ${refund.orderReference} done?`,
+    description: `Records that the customer got their ${money(refund)} back another way, and closes the refund.`,
     confirmLabel: "Mark done",
     destructive: false,
   };
@@ -191,7 +183,6 @@ function RefundCard({
 
       <dl className="grid gap-1 text-sm sm:grid-cols-[12rem_1fr]">
         <Row label="Why refunded">{REASON_LABELS[refund.reason]}</Row>
-        <Row label="Stuck at">{STEP_LABELS[refund.step]}</Row>
         <Row label="Charge">{chargeLabel(refund)}</Row>
         {refund.error ? <Row label="Flutterwave said">{refund.error}</Row> : null}
         <Row label="Since">{new Date(refund.since).toLocaleString()}</Row>
