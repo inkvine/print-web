@@ -66,6 +66,11 @@ const sidebarData = {
       icon: "receiptRefund",
     },
     {
+      title: "Stuck payouts",
+      url: "/payouts",
+      icon: "cash",
+    },
+    {
       title: "Balance",
       url: "/balance",
       icon: "buildingBank",

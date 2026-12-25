@@ -21,6 +21,8 @@ alwaysApply: true
           - RESOLVE_DISPUTE
           - LIST_STUCK_REFUNDS
           - RESOLVE_STUCK_REFUND
+          - LIST_STUCK_PAYOUTS
+          - RESOLVE_STUCK_PAYOUT
           - READ_PLATFORM_BALANCE
 
     privileges:
@@ -104,6 +106,23 @@ alwaysApply: true
           Flutterwave's dashboard before RETRY. A refund has one step (refunding the
           charge from the main balance); there's no step to show.
 
+      LIST_STUCK_PAYOUTS:
+        context: PLATFORM
+        privilege: MANAGE_SELLERS
+        page: /payouts (admin section)
+        endpoints:
+          - GET /admin/payouts
+
+      RESOLVE_STUCK_PAYOUT:
+        context: PLATFORM
+        privilege: MANAGE_SELLERS
+        endpoints:
+          - POST /admin/payouts/{id}/resolve { action: RETRY | DONE, note }
+        notes: >
+          DONE needs a note saying how the store was paid. REFERENCE_USED may already have
+          paid: the page warns to check Flutterwave's dashboard before RETRY. Send again is
+          off when the store has no payout account.
+
       READ_PLATFORM_BALANCE:
         context: PLATFORM
         privilege: MANAGE_SELLERS
@@ -148,7 +167,7 @@ alwaysApply: true
       - id: MDC-ORDER-9
         assertion: staff_money_decisions_go_through_decision_dialog
         notes: >
-          Disputes, stuck refunds and identity checks confirm in
+          Disputes, stuck refunds, stuck payouts and identity checks confirm in
           admin/(content)/_components/decision-dialog.tsx, with the note the backend keeps.
 
       - id: MDC-ORDER-10
