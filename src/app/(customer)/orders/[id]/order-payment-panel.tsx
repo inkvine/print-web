@@ -15,7 +15,10 @@ import {
   pollOrderPaymentStatus,
   startPaymentCheckout,
 } from "@/lib/payment-checkout";
+import { cn } from "@/lib/utils";
 import { initiateOrderPayment, type OrderPaymentStatus } from "@customer/api";
+import { BUY_BUTTON } from "../../brand";
+import { PhoneBuyBar } from "../../cart/cart-parts";
 
 type Props = {
   orderId: string;
@@ -23,6 +26,8 @@ type Props = {
   paymentStatus: OrderPaymentStatus;
   totalAmount: number;
   currency: string;
+  /** Who gets the order once it's paid: "Inkwell Market", "the stores". */
+  sendsTo: string;
 };
 
 /**
@@ -37,6 +42,7 @@ export function OrderPaymentPanel({
   paymentStatus,
   totalAmount,
   currency,
+  sendsTo,
 }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -102,23 +108,15 @@ export function OrderPaymentPanel({
     return null;
   }
 
-  if (paymentStatus === "REFUNDED") {
-    return (
-      <div className="rounded-lg border border-border/70 bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
-        Payment was refunded for this order.
-      </div>
-    );
-  }
-
-  // A cancelled order that was never paid takes no payment.
-  if (cancelled) {
+  // A refunded order says so in its summary; a cancelled one that was never paid takes none.
+  if (paymentStatus === "REFUNDED" || cancelled) {
     return null;
   }
 
   if (phase === "CONFIRMING") {
     return (
-      <div className="rounded-lg border border-border/70 bg-muted/30 px-4 py-4">
-        <p className="font-medium">Confirming your payment…</p>
+      <div className="sheet px-5 py-4" role="status">
+        <p className="font-bold">Confirming your payment…</p>
         <p className="mt-1 text-sm text-muted-foreground">
           This usually takes a few seconds. Please don&apos;t pay again.
         </p>
@@ -158,29 +156,48 @@ export function OrderPaymentPanel({
     }
   }
 
+  const amount = formatPrice(totalAmount, currency);
+  const payLabel = paying ? "Starting checkout…" : `Pay ${amount}`;
   return (
-    <div className="space-y-4 rounded-lg border border-amber-500/40 bg-amber-500/5 px-4 py-4">
-      <div>
-        <p className="font-medium">Payment required</p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Complete payment of{" "}
-          <span className="font-medium text-foreground">
-            {formatPrice(totalAmount, currency)}
-          </span>{" "}
-          to confirm this order. You will choose your payment method on the
-          secure Flutterwave checkout page.
-        </p>
-        {phase === "UNCONFIRMED" ? (
-          <p className="mt-2 text-sm text-muted-foreground">
-            Already paid? We haven&apos;t had confirmation yet; this page
-            updates when we do. If you pay twice, the extra payment is refunded
-            automatically.
+    <>
+      <div className="notice flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+        <div className="space-y-1.5">
+          <p className="leading-snug">
+            <strong>Not paid yet.</strong> {sendsTo} gets your order once it&apos;s paid. You
+            choose how to pay on Flutterwave&apos;s secure page.
           </p>
-        ) : null}
+          {phase === "UNCONFIRMED" ? (
+            <p className="text-sm text-muted-foreground">
+              Paid already? We haven&apos;t had confirmation yet; this page updates when we do.
+              If you pay twice, the extra payment is refunded automatically.
+            </p>
+          ) : null}
+        </div>
+        <Button
+          type="button"
+          className={cn(BUY_BUTTON, "worn-btn hidden min-h-[48px] shrink-0 px-6 font-bold md:inline-flex")}
+          disabled={paying}
+          onClick={handlePay}
+        >
+          {payLabel}
+        </Button>
       </div>
-      <Button type="button" disabled={paying} onClick={handlePay}>
-        {paying ? "Starting checkout…" : "Pay now"}
-      </Button>
-    </div>
+      <PhoneBuyBar label="Pay for your order">
+        <div className="flex items-center gap-3">
+          <div className="min-w-0">
+            <p className="text-xs text-muted-foreground">Total</p>
+            <p className="text-lg font-bold tabular-nums">{amount}</p>
+          </div>
+          <Button
+            type="button"
+            className={cn(BUY_BUTTON, "worn-btn min-h-[46px] flex-1 font-bold")}
+            disabled={paying}
+            onClick={handlePay}
+          >
+            {payLabel}
+          </Button>
+        </div>
+      </PhoneBuyBar>
+    </>
   );
 }

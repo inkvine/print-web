@@ -1,166 +1,23 @@
-import Link from "next/link";
-import { Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { ApiError } from "@/lib/api";
-import { formatPrice } from "@/lib/format-price";
-import {
-  formatOrderPlacedDate,
-  getCustomerOrderStatusCopy,
-} from "@/lib/customer-order-display";
+import { serverApiFetch } from "@/lib/api/server";
+import { getAuthTokenFromRequest } from "@/lib/auth/server-cookie";
+import type { BaseResponse } from "@/lib/model";
 import {
   type OrderDetail,
   type OrderDispute,
-  type OrderItem,
   readOrderById,
   readOrderDisputes,
 } from "@customer/api";
-import type { BaseResponse } from "@/lib/model";
-import { serverApiFetch } from "@/lib/api/server";
-import { getAuthTokenFromRequest } from "@/lib/auth/server-cookie";
-import { FulfillmentAddressPanel } from "@/components/address/fulfillment-address-panel";
-import { OrderCancelButton } from "./order-cancel-button";
-import { OrderDeliveriesPanel } from "./order-deliveries-panel";
-import { OrderDisputesPanel } from "./order-disputes-panel";
-import { OrderOpenDisputeButton } from "./order-open-dispute-button";
-import { OrderPaymentPanel } from "./order-payment-panel";
-import { StatusBadge } from "@/components/status-badge";
-import { getCustomerPaymentStatusCopy } from "@/lib/customer-order-display";
-import { BookCoverFallback } from "@/components/books/book-cover-fallback";
+import { OrderView } from "./order-view";
 
-function lineTotal(item: OrderItem): number {
-  return Number(item.unitPrice) * item.quantity;
-}
+export const metadata: Metadata = {
+  title: "Your order",
+  robots: { index: false },
+};
 
-function disputableItems(order: OrderDetail): OrderItem[] {
-  return order.items.filter((item) => item.disputeReasons.length > 0);
-}
-
-function OrderLineItem({
-  item,
-  currency,
-}: {
-  item: OrderItem;
-  currency: string;
-}) {
-  return (
-    <li className="flex flex-col gap-4 border-b border-border/60 py-6 last:border-b-0 sm:flex-row sm:items-start">
-      <div className="h-28 w-20 shrink-0 overflow-hidden rounded-md border border-border/60 bg-muted">
-        {item.image ? (
-          <img
-            src={item.image}
-            alt=""
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <BookCoverFallback />
-        )}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="font-medium leading-snug">
-          {item.bookTitle}
-        </p>
-        {item.authorNames.length > 0 ? (
-          <p className="mt-1 text-sm text-muted-foreground">
-            {item.authorNames.join(", ")}
-          </p>
-        ) : null}
-        {item.storeName ? (
-          <p className="mt-1 text-xs text-muted-foreground">
-            Sold by {item.storeName}
-          </p>
-        ) : null}
-        <p className="mt-1 text-sm text-muted-foreground">
-          {formatPrice(Number(item.unitPrice), currency)} ×{" "}
-          {item.quantity}
-        </p>
-      </div>
-      <p className="shrink-0 text-sm font-semibold sm:text-right">
-        {formatPrice(lineTotal(item), currency)}
-      </p>
-    </li>
-  );
-}
-
-function OrderSummaryPanel({ order }: { order: OrderDetail }) {
-  const itemsSubtotal = order.items.reduce(
-    (sum, item) => sum + lineTotal(item),
-    0,
-  );
-  const deliveryFee = (order.storeOrders ?? []).reduce(
-    (sum, storeOrder) => sum + Number(storeOrder.deliveryFeeAmount ?? 0),
-    0,
-  );
-  const statusCopy = getCustomerOrderStatusCopy(order.status);
-  const paymentCopy =
-    order.paymentStatus !== "PAID" ? getCustomerPaymentStatusCopy(order.paymentStatus) : null;
-
-  return (
-    <div className="overflow-hidden border border-border/70 bg-card shadow-sm">
-      <div className="grid gap-6 border-b border-border/60 bg-muted/40 px-4 py-4 sm:grid-cols-2 sm:px-5">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Order placed
-          </p>
-          <p className="mt-0.5 text-sm font-medium">
-            {formatOrderPlacedDate(order.createdAt)}
-          </p>
-        </div>
-        <div className="sm:text-right">
-          <p className="text-xs text-muted-foreground">
-            Order #{" "}
-            <span className="font-medium text-foreground">{order.reference}</span>
-          </p>
-        </div>
-      </div>
-
-      <div className="grid gap-6 px-4 py-5 sm:grid-cols-2 sm:px-5">
-        <div className="space-y-3">
-          <div>
-            <h2 className="font-display text-lg font-semibold tracking-tight">
-              {statusCopy.headline}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {paymentCopy?.message ?? statusCopy.message}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <StatusBadge status={order.status} />
-            {paymentCopy ? (
-              <span className="inline-flex items-center rounded-full border border-amber-500/50 bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-900 dark:text-amber-100">
-                {paymentCopy.label}
-              </span>
-            ) : null}
-          </div>
-        </div>
-
-        <dl className="space-y-2 text-sm sm:text-right">
-          <div className="flex justify-between gap-4 sm:flex-col sm:items-end">
-            <dt className="text-muted-foreground">Item(s) subtotal</dt>
-            <dd className="font-medium">
-              {formatPrice(itemsSubtotal, order.currency)}
-            </dd>
-          </div>
-          {order.fulfillmentAddress?.fulfillmentType === "DELIVERY" ? (
-            <div className="flex justify-between gap-4 sm:flex-col sm:items-end">
-              <dt className="text-muted-foreground">Delivery</dt>
-              <dd className="font-medium">
-                {deliveryFee > 0 ? formatPrice(deliveryFee, order.currency) : "Free"}
-              </dd>
-            </div>
-          ) : null}
-          <div className="flex justify-between gap-4 border-t border-border/60 pt-2 sm:flex-col sm:items-end">
-            <dt className="font-medium">Order total</dt>
-            <dd className="font-display text-lg font-semibold">
-              {formatPrice(Number(order.totalAmount), order.currency)}
-            </dd>
-          </div>
-        </dl>
-      </div>
-    </div>
-  );
-}
-
-export default async function OrderConfirmationPage({
+export default async function OrderPage({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -188,91 +45,5 @@ export default async function OrderConfirmationPage({
     throw err;
   }
 
-  return (
-    <div className="storefront-grain min-h-[70vh]">
-      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 md:py-14">
-        <Link
-          href="/orders"
-          className="text-sm font-medium text-muted-foreground hover:underline"
-        >
-          ← Your orders
-        </Link>
-
-        <h1 className="mt-6 font-display text-4xl font-bold tracking-tight md:text-5xl">
-          Order details
-        </h1>
-
-        <div className="mt-8 space-y-6">
-          <OrderSummaryPanel order={order} />
-
-          <Suspense fallback={null}>
-            <OrderPaymentPanel
-              orderId={order.id}
-              orderStatus={order.status}
-              paymentStatus={order.paymentStatus}
-              totalAmount={Number(order.totalAmount)}
-              currency={order.currency}
-            />
-          </Suspense>
-
-          {order.fulfillmentAddress ? (
-            <FulfillmentAddressPanel address={order.fulfillmentAddress} />
-          ) : null}
-
-          {order.paymentStatus !== "PENDING" ? (
-            <OrderDeliveriesPanel
-              orderId={order.id}
-              fulfillmentType={order.fulfillmentAddress?.fulfillmentType ?? "DELIVERY"}
-              storeOrders={order.storeOrders ?? []}
-            />
-          ) : null}
-
-          <OrderDisputesPanel
-            disputes={disputes}
-            storeOrders={order.storeOrders}
-          />
-
-          {order.items.length > 0 ? (
-            <section className="overflow-hidden border border-border/70 bg-card shadow-sm">
-              <ul className="px-4 sm:px-5">
-                {order.items.map((item) => (
-                  <OrderLineItem
-                    key={item.id}
-                    item={item}
-                    currency={order.currency}
-                  />
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
-          <div className="flex flex-col items-start gap-4 border-t border-border/70 pt-6">
-            <Link
-              href="/books"
-              className="inline-flex text-sm font-semibold underline-offset-4 hover:underline"
-            >
-              Continue shopping
-            </Link>
-            <div className="flex flex-wrap gap-3">
-              <OrderOpenDisputeButton
-                orderId={order.id}
-                items={disputableItems(order).map((item) => ({
-                  id: item.id,
-                  bookTitle: item.bookTitle,
-                  bookCover: item.image,
-                  authorNames: item.authorNames,
-                  reasons: item.disputeReasons,
-                }))}
-              />
-              <OrderCancelButton
-                orderId={order.id}
-                status={order.status}
-                paymentStatus={order.paymentStatus}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  return <OrderView order={order} disputes={disputes} />;
 }

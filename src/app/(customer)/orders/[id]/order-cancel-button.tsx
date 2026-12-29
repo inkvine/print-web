@@ -7,18 +7,22 @@ import { useConfirm } from "@/components/confirm-dialog-provider";
 import { Button } from "@/components/ui/button";
 import { cancelOrder } from "@customer/api";
 import { ApiError } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import {
   canCustomerCancelOrder,
   getCustomerCancelConfirmDescription,
 } from "@/lib/order-status";
+import { OUTLINE_BUTTON } from "./parcel-actions";
 
 type Props = {
   orderId: string;
   status: string;
   paymentStatus?: string;
+  className?: string;
 };
 
-export function OrderCancelButton({ orderId, status, paymentStatus }: Props) {
+/** Cancel the whole order, while no store has sent anything. */
+export function OrderCancelButton({ orderId, status, paymentStatus, className }: Props) {
   const router = useRouter();
   const confirm = useConfirm();
   const [pending, setPending] = useState(false);
@@ -59,7 +63,7 @@ export function OrderCancelButton({ orderId, status, paymentStatus }: Props) {
       variant="outline"
       disabled={pending}
       onClick={handleCancel}
-      className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+      className={cn(OUTLINE_BUTTON, className)}
     >
       {pending ? "Cancelling…" : "Cancel order"}
     </Button>

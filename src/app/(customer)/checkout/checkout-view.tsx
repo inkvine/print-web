@@ -127,7 +127,7 @@ export function CheckoutView() {
     : 0;
   const blocked =
     unreachable.length === 1 && firstUnreachable
-      ? `Remove ${firstUnreachable.storeName}'s ${unreachableCount === 1 ? "book" : "books"} or change the address to pay.`
+      ? `Remove the ${unreachableCount === 1 ? "book" : "books"} from ${firstUnreachable.storeName} or change the address to pay.`
       : unreachable.length > 1
         ? "Remove the books from stores that can't deliver, or change the address, to pay."
         : !shippingAddressId && ready && lines.length > 0

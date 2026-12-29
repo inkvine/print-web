@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Modal } from "@/components/ui/modal";
@@ -12,6 +11,8 @@ import { openOrderDispute, type DisputeReason } from "@customer/api";
 import { ApiError } from "@/lib/api";
 import { DISPUTE_REASONS, DISPUTE_REASON_LABELS } from "@/lib/customer-order-display";
 import { cn } from "@/lib/utils";
+import { LINK } from "../../cart/cart-parts";
+import { storefrontFonts } from "../../fonts";
 
 const DETAILS_MAX = 512;
 
@@ -26,10 +27,13 @@ export type DisputeSelectableItem = {
 
 type Props = {
   orderId: string;
+  /** The store whose parcel it is: the form covers that parcel's books. */
+  storeName: string;
   items: DisputeSelectableItem[];
 };
 
-export function OrderOpenDisputeButton({ orderId, items }: Props) {
+/** "Report a problem" with one parcel: what went wrong, with which of its books. */
+export function OrderOpenDisputeButton({ orderId, storeName, items }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<DisputeReason | null>(null);
@@ -87,13 +91,13 @@ export function OrderOpenDisputeButton({ orderId, items }: Props) {
         details: trimmed || undefined,
         itemIds: selectedIds,
       });
-      toast.success("Dispute opened");
+      toast.success("Problem reported");
       setOpen(false);
       resetForm();
       router.refresh();
     } catch (err) {
       const message =
-        err instanceof ApiError ? err.message : "Could not open dispute. Try again.";
+        err instanceof ApiError ? err.message : "Could not send your report. Try again.";
       toast.error(message);
     } finally {
       setPending(false);
@@ -102,9 +106,9 @@ export function OrderOpenDisputeButton({ orderId, items }: Props) {
 
   return (
     <>
-      <Button type="button" variant="outline" onClick={() => setOpen(true)}>
+      <button type="button" className={cn(LINK, "text-sm")} onClick={() => setOpen(true)}>
         Report a problem
-      </Button>
+      </button>
 
       <Modal
         open={open}
@@ -113,8 +117,9 @@ export function OrderOpenDisputeButton({ orderId, items }: Props) {
           setOpen(next);
           if (!next) resetForm();
         }}
-        title="Report a problem"
-        description="The store isn't paid while we look into it."
+        title={`Report a problem with the parcel from ${storeName}`}
+        description={`${storeName} isn't paid while we look into it. We decide within 3 days.`}
+        contentClassName={cn("storefront-layer", storefrontFonts)}
         onSubmit={handleSubmit}
         confirmLabel={pending ? "Submitting…" : "Submit"}
         confirmDisabled={!canSubmit}
@@ -127,10 +132,10 @@ export function OrderOpenDisputeButton({ orderId, items }: Props) {
               <label
                 key={option}
                 className={cn(
-                  "flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm",
+                  "field worn-chip flex cursor-pointer items-center gap-2 px-3 py-2.5 text-sm",
                   reason === option
-                    ? "border-primary bg-muted/50"
-                    : "border-border/70 hover:border-primary/40",
+                    ? "border-foreground ring-1 ring-foreground"
+                    : "hover:bg-[var(--surface-hover)]",
                 )}
               >
                 <input
@@ -156,7 +161,7 @@ export function OrderOpenDisputeButton({ orderId, items }: Props) {
                 return (
                   <li
                     key={item.id}
-                    className="flex items-start gap-3 rounded-md border border-border/70 px-3 py-2"
+                    className="field worn-chip flex items-start gap-3 px-3 py-2.5"
                   >
                     <Checkbox
                       id={checkboxId}

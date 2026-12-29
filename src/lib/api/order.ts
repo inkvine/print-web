@@ -20,6 +20,8 @@ export type StoreOrderItem = {
 
 export type OrderSummaryItemPreview = {
   id: string;
+  /** The store's parcel it's in; the orders list names each parcel's books. */
+  storeOrderId?: string | null;
   bookTitle: string;
   image?: string | null;
   quantity: number;
