@@ -344,6 +344,14 @@ export type OrderQuotePayload = {
   items: OrderItemCreatePayload[];
 };
 
+/** The cart priced to a state and LGA, before an address is chosen (POST /orders/estimate,
+ *  open to anyone). */
+export type OrderEstimatePayload = {
+  state: string;
+  lga: string;
+  items: OrderItemCreatePayload[];
+};
+
 export type OrderCreatePayload = OrderQuotePayload & {
   reference: string;
   /** Items plus delivery, as quoted; the API refuses the order if it no longer matches. */
@@ -389,6 +397,17 @@ export async function quoteOrder(payload: OrderQuotePayload) {
   return apiFetch<BaseResponse<OrderQuote>>("/orders/quote", {
     method: "POST",
     body: payload,
+  });
+}
+
+/** The cart's cost with each store's delivery fee to a place: the same answer as
+ *  `quoteOrder` for an address there. Null, with no toast, when it's refused (a book sold
+ *  since it was added): the cart says so in place. */
+export async function estimateOrder(payload: OrderEstimatePayload) {
+  return apiFetch<BaseResponse<OrderQuote> | null>("/orders/estimate", {
+    method: "POST",
+    body: payload,
+    silentStatuses: [422],
   });
 }
 

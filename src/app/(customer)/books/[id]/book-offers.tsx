@@ -21,6 +21,7 @@ import {
   readFilters,
   sortCopies,
   writeFilters,
+  type CopyWork,
   type Filters,
 } from "./offer-list";
 import { OffersSection } from "./offers-section";
@@ -32,17 +33,7 @@ import { OffersSection } from "./offers-section";
  * Filters live in the URL, written with history.replaceState: the page is dynamic, so
  * router.replace would fetch it from the server again on every click.
  */
-export function BookOffers({
-  data,
-  workTitle,
-  workCover,
-  workLanguage,
-}: {
-  data: WorkOffers;
-  workTitle: string;
-  workCover: string | null;
-  workLanguage?: string | null;
-}) {
+export function BookOffers({ data, work }: { data: WorkOffers; work: CopyWork }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -156,9 +147,7 @@ export function BookOffers({
             onSave: savePlace,
             saving: refreshing,
           }}
-          workTitle={workTitle}
-          workCover={workCover}
-          workLanguage={workLanguage}
+          work={work}
         />
       </aside>
       {copies.length > 0 ? (
@@ -178,13 +167,11 @@ export function BookOffers({
             hasPlace={hasPlace}
             storeName={storeCopies[0]?.store.name ?? null}
             onFiltersChange={changeFilters}
-            workTitle={workTitle}
-            workCover={workCover}
-            workLanguage={workLanguage}
+            work={work}
           />
         </section>
       ) : null}
-      <MobileBuyBar best={best} watch={watched} workTitle={workTitle} workCover={workCover} />
+      <MobileBuyBar best={best} watch={watched} work={work} />
     </DeliveryProvider>
   );
 }

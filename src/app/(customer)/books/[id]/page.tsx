@@ -162,9 +162,13 @@ export default async function WorkDetailPage({
             <Suspense fallback={null}>
               <BookOffers
                 data={offers}
-                workTitle={title}
-                workCover={cover}
-                workLanguage={work.language}
+                work={{
+                  id,
+                  title,
+                  cover,
+                  author: byline(work),
+                  language: work.language,
+                }}
               />
             </Suspense>
           ) : (

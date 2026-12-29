@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { firstImage } from "@/lib/cover";
 import { parseAmount } from "@/lib/format-price";
 import { cn } from "@/lib/utils";
-import { describeCopy, type Copy } from "./offer-list";
+import { describeCopy, editionLine, type Copy, type CopyWork } from "./offer-list";
 import { BUY_BUTTON } from "../../brand";
 
 /**
@@ -19,16 +19,14 @@ import { BUY_BUTTON } from "../../brand";
  */
 export function AddToCart({
   copy,
-  workTitle,
-  workCover,
+  work,
   compact = false,
   large = false,
   buy = false,
   className,
 }: {
   copy: Copy;
-  workTitle: string;
-  workCover: string | null;
+  work: CopyWork;
   /** Just the button: one at a time, no stepper or cart note. */
   compact?: boolean;
   /** The buy box's taller button. */
@@ -54,12 +52,18 @@ export function AddToCart({
         storeInventoryId: copy.offer.id,
         quantity: amount,
         unitPrice,
-        title: copy.publication.title || workTitle,
+        title: copy.publication.title || work.title,
         image:
-          firstImage(copy.offer.photos) || firstImage(copy.publication.images) || workCover,
+          firstImage(copy.offer.photos) || firstImage(copy.publication.images) || work.cover,
         storeId: copy.store.id,
         storeName: copy.store.name,
         configLabel: describeCopy(copy),
+        workId: work.id,
+        author: work.author,
+        edition: editionLine(copy, work.language) || null,
+        condition: copy.offer.condition ?? null,
+        used: copy.group === "USED",
+        storeLogo: copy.store.logo ?? null,
       },
       { max: copy.offer.stock },
     );

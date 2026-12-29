@@ -10,7 +10,7 @@ import { ConditionBadge } from "./condition-badge";
 import { CopyPrice } from "./copy-price";
 import { DeliverToPicker } from "./deliver-to-picker";
 import { DeliveryLine } from "./delivery";
-import { editionLine, stockNote, type Copy, type PriceFloor } from "./offer-list";
+import { editionLine, stockNote, type Copy, type CopyWork, type PriceFloor } from "./offer-list";
 import type { ConditionGroup } from "@/lib/condition";
 
 /**
@@ -27,9 +27,7 @@ export function BuyBox({
   floors,
   onShortcut,
   picker,
-  workTitle,
-  workCover,
-  workLanguage,
+  work,
 }: {
   best: Copy | null;
   /** The copies `best` was chosen from; "Lowest price" only means something with two or more. */
@@ -48,9 +46,7 @@ export function BuyBox({
     onSave: (place: { state: string; lga: string }) => void;
     saving: boolean;
   };
-  workTitle: string;
-  workCover: string | null;
-  workLanguage?: string | null;
+  work: CopyWork;
 }) {
   if (!hasCopies) {
     return (
@@ -70,7 +66,7 @@ export function BuyBox({
   }
 
   const left = best ? stockNote(best) : null;
-  const edition = best ? editionLine(best, workLanguage) : null;
+  const edition = best ? editionLine(best, work.language) : null;
   const shortcuts = (["NEW", "USED"] as const).flatMap((group) => {
     const floor = floors[group];
     return floor ? [{ group, floor }] : [];
@@ -105,7 +101,7 @@ export function BuyBox({
           </p>
           <DeliveryLine copy={best} prompt={false} />
           {left ? <p className="text-[13px] text-muted-foreground">{left}</p> : null}
-          <AddToCart copy={best} workTitle={workTitle} workCover={workCover} large buy />
+          <AddToCart copy={best} work={work} large buy />
         </>
       ) : place ? (
         <div>

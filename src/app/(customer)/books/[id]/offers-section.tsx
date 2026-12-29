@@ -4,7 +4,14 @@ import { Button } from "@/components/ui/button";
 import { STAMP_TILTS } from "../../brand";
 import { OfferCard } from "./offer-card";
 import { OfferFilters } from "./offer-filters";
-import { NO_FILTERS, type Copy, type Facets, type Filters, type Sort } from "./offer-list";
+import {
+  NO_FILTERS,
+  type Copy,
+  type CopyWork,
+  type Facets,
+  type Filters,
+  type Sort,
+} from "./offer-list";
 
 /** Every copy for sale, one card each, with filters and an order. */
 export function OffersSection({
@@ -16,9 +23,7 @@ export function OffersSection({
   hasPlace,
   storeName,
   onFiltersChange,
-  workTitle,
-  workCover,
-  workLanguage,
+  work,
 }: {
   copies: Copy[];
   /** `copies` filtered and sorted. */
@@ -29,9 +34,7 @@ export function OffersSection({
   hasPlace: boolean;
   storeName: string | null;
   onFiltersChange: (next: Filters) => void;
-  workTitle: string;
-  workCover: string | null;
-  workLanguage?: string | null;
+  work: CopyWork;
 }) {
   return (
     <>
@@ -61,9 +64,7 @@ export function OffersSection({
               key={copy.offer.id}
               copy={copy}
               tilt={STAMP_TILTS[index % STAMP_TILTS.length]}
-              workTitle={workTitle}
-              workCover={workCover}
-              workLanguage={workLanguage}
+              work={work}
             />
           ))}
         </ul>

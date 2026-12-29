@@ -191,6 +191,14 @@
   box-shadow: inset 0 0 26px var(--stain);
 }
 
+/* A warning, such as a store that can't deliver to the address: ochre, as warnings are.
+   Never amber, and never the error red. */
+.notice {
+  background: var(--grain), var(--tint-ochre);
+  border: 1.5px solid var(--ochre);
+  border-radius: 8px 6px 9px 7px;
+}
+
 /* The same sheet for a new copy: square-cut, unstained. */
 .sheet-clean {
   background: var(--grain), var(--sheet);
@@ -596,7 +604,8 @@
   }
 }
 
-/* Room for the book page's buy bar, so it never covers the end of the page. */
+/* Room for a phone's buy bar (the book page's, the cart's, checkout's), so it never covers
+   the end of the page. */
 @media (max-width: 767px) {
   html[data-buy-bar] .storefront {
     padding-bottom: calc(5rem + env(safe-area-inset-bottom));

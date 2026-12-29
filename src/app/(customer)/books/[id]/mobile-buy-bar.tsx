@@ -3,7 +3,7 @@
 import { useEffect, useState, type RefObject } from "react";
 import { AddToCart } from "./add-to-cart";
 import { CopyPrice } from "./copy-price";
-import type { Copy } from "./offer-list";
+import type { Copy, CopyWork } from "./offer-list";
 
 /** Set on <html> while the bar shows, so the storefront leaves room for it (storefront.css). */
 const SHOWN_ATTRIBUTE = "data-buy-bar";
@@ -16,14 +16,12 @@ const SHOWN_ATTRIBUTE = "data-buy-bar";
 export function MobileBuyBar({
   best,
   watch,
-  workTitle,
-  workCover,
+  work,
 }: {
   best: Copy | null;
   /** The buy box and the copies list. */
   watch: RefObject<HTMLElement | null>[];
-  workTitle: string;
-  workCover: string | null;
+  work: CopyWork;
 }) {
   const [inView, setInView] = useState<boolean | null>(null);
 
@@ -63,7 +61,7 @@ export function MobileBuyBar({
             {[best.offer.condition, best.store.name].filter(Boolean).join(" · ")}
           </p>
         </div>
-        <AddToCart copy={best} workTitle={workTitle} workCover={workCover} compact buy />
+        <AddToCart copy={best} work={work} compact buy />
       </div>
     </div>
   );

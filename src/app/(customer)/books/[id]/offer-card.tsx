@@ -13,7 +13,7 @@ import { CopyPrice } from "./copy-price";
 import { DeliveryLine } from "./delivery";
 import { OfferPhotos } from "./offer-photos";
 import { ordersCompletedLabel, storeSince } from "../../stores/store-facts";
-import { editionLine, stockNote, type Copy } from "./offer-list";
+import { editionLine, stockNote, type Copy, type CopyWork } from "./offer-list";
 
 /** One copy for sale: what it is, what state it's in, who sells it, and what it costs to
  *  get it here. A pre-loved copy shows its wear: a stained sheet, a stamped grade, and its
@@ -21,21 +21,17 @@ import { editionLine, stockNote, type Copy } from "./offer-list";
 export function OfferCard({
   copy,
   tilt,
-  workTitle,
-  workCover,
-  workLanguage,
+  work,
 }: {
   copy: Copy;
   /** Its grade stamp's turn, so neighbouring stamps lean differently. */
   tilt?: number;
-  workTitle: string;
-  workCover: string | null;
-  workLanguage?: string | null;
+  work: CopyWork;
 }) {
   const { offer, store, publication } = copy;
-  const cover = firstImage(publication.images) || workCover;
-  const label = `${publication.title || workTitle}, ${offer.condition ?? "copy"} from ${store.name}`;
-  const edition = editionLine(copy, workLanguage);
+  const cover = firstImage(publication.images) || work.cover;
+  const label = `${publication.title || work.title}, ${offer.condition ?? "copy"} from ${store.name}`;
+  const edition = editionLine(copy, work.language);
   const left = stockNote(copy);
   const used = copy.group === "USED";
 
@@ -54,7 +50,7 @@ export function OfferCard({
             className={cn(
               "cover aspect-[2/3]",
               used && ["cover-worn", wornCorners(offer.id)],
-              !cover && tintFor(workTitle),
+              !cover && tintFor(work.title),
             )}
           >
             {cover ? (
@@ -78,7 +74,7 @@ export function OfferCard({
         <CopyPrice copy={copy} size="md" />
         <DeliveryLine copy={copy} />
         {left ? <p className="text-[13px] text-muted-foreground">{left}</p> : null}
-        <AddToCart copy={copy} workTitle={workTitle} workCover={workCover} />
+        <AddToCart copy={copy} work={work} />
       </div>
     </li>
   );

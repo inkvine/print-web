@@ -18,6 +18,16 @@ import {
 import { languageName } from "@/lib/language";
 import { toKobo } from "@/lib/format-price";
 
+/** The book its copies are of, as the page shows it: for each copy's card and the cart. */
+export type CopyWork = {
+  id: string;
+  title: string;
+  cover: string | null;
+  /** Its authors, as the page's byline gives them. */
+  author: string | null;
+  language?: string | null;
+};
+
 export type Copy = {
   offer: OfferCopy;
   store: OfferStore;

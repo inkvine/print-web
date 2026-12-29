@@ -74,6 +74,8 @@ export const storeReadinessKeys = {
 export const checkoutKeys = {
   allQuotes: ["checkout-quote"] as const,
   quote: (input: unknown) => [...checkoutKeys.allQuotes, input] as const,
+  /** The cart priced to a place, before checkout. */
+  estimate: (input: unknown) => ["cart-estimate", input] as const,
 };
 
 export const publicationKeys = {
