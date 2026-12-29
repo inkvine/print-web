@@ -19,10 +19,10 @@ function Chip({
       aria-pressed={pressed}
       onClick={onClick}
       className={cn(
-        "border px-3 py-1.5 text-sm transition-colors",
+        "worn-chip min-h-10 border-[1.5px] px-3.5 text-sm font-bold transition-colors",
         pressed
           ? "border-primary bg-primary text-primary-foreground"
-          : "border-border bg-card hover:border-primary/50",
+          : "border-[var(--field-edge)] bg-card text-foreground hover:border-foreground",
       )}
     >
       {children}
@@ -60,7 +60,7 @@ export function OfferFilters({
       <select
         value={sort}
         onChange={(event) => set({ sort: event.target.value as Sort })}
-        className="border border-border bg-card px-2 py-1.5 text-sm"
+        className="field worn-chip min-h-10 px-2.5 text-sm"
       >
         <option value="price">Price</option>
         <option value="total" disabled={!hasPlace}>
@@ -75,7 +75,7 @@ export function OfferFilters({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Condition">
           <Chip pressed={filters.condition === "ALL"} onClick={() => set({ condition: "ALL" })}>
             All ({total})
@@ -121,7 +121,7 @@ export function OfferFilters({
         <button
           type="button"
           onClick={() => set({ store: null })}
-          className="inline-flex items-center gap-1.5 border border-accent bg-accent/10 px-3 py-1.5 text-sm"
+          className="worn-chip inline-flex min-h-10 items-center gap-1.5 border-[1.5px] border-accent bg-[var(--tint-slate)] px-3.5 text-sm font-bold"
           aria-label={`Show copies from every store, not only ${storeName}`}
         >
           From {storeName}

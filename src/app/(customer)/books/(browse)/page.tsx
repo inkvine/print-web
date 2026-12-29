@@ -53,7 +53,7 @@ export default async function BooksPage({ searchParams }: Props) {
   const initial = await getFirstPage(firstPageUrl(params));
   return (
     <div className="storefront-paper min-h-[70vh]">
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-12">
+      <div className="mx-auto max-w-6xl px-4 pb-12 pt-7 sm:px-6">
         <Browse params={params} initial={initial} sellHref={POLICY_PATHS.sell} />
       </div>
     </div>

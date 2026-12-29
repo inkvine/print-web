@@ -1,55 +1,62 @@
-/* Customer storefront — newsprint warmth + bold accent bands (no green) */
+/* Customer storefront: calm uli, second life. Uli's pigments, dusted down, on aged paper:
+   slate ink for words, lines and everything you click, quiet tints, clay only for one
+   highlighted word and small drawn marks. Worn details
+   (stamps, pencilled prices, uneven corners, stains) belong to pre-loved copies only.
+   The identity canvas: https://claude.ai/artifact/8xwpCSqedtqaaJtMTKDUzY */
 
 /* .storefront-layer: the same colours and type for what's drawn outside the page, in a
    portal (a drawer, a dialog); with the font classes from ./fonts.ts. */
 .storefront,
 .storefront-layer {
-  /* Original newspaper anchors */
-  --tone-newsprint: #f3ece0;
-  --tone-paper: #faf6ee;
-  --tone-warm: #e6ddd0;
+  /* The palette */
+  --ink: #2f3247; /* Uli, slate indigo: words, lines, the mark, dark grounds */
+  --ground: #f2ece0; /* aged paper */
+  --sheet: #faf6ee; /* cards and fields, a shade lighter */
+  --clay: #9a4e3b; /* Ufie: one highlighted word, the mark’s dot, small drawn marks and every
+                     stamp. Never a button, link or status message. */
+  --ochre: #c9a464; /* Odo: dots, small marks and the one buy button on a screen (ink type
+                      on it, 5.4:1); never text */
+  --sage: #6e8b74; /* Akwụkwọ ndụ: leaves */
+  --sage-ink: #4f6e58; /* sage dark enough for text */
+  --pencil: #6b6a70; /* pencilled prices and notes */
+  --tint-clay: #eddcd3;
+  --tint-slate: #dfe0e6;
+  --tint-ochre: #efe3c8;
+  --tint-sage: #dee5dc;
+  --rule: #cfc6b6; /* double rules and shelves */
+  --rule-soft: #d3c9b8; /* dashed rules */
+  --edge: #d8cfbf; /* a card's edge */
+  --field-edge: #bfb5a3; /* a field's edge */
+  --stain: rgba(120, 90, 50, 0.1);
 
-  --background: var(--tone-newsprint);
-  --foreground: #1a1814;
-  --card: var(--tone-paper);
-  --card-foreground: #1a1814;
+  /* Paper grain: a small tile of noise, drawn over the ground and every sheet. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .34 0 0 0 0 .22 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* The shared component tokens */
+  --background: var(--ground);
+  --foreground: var(--ink);
+  --card: var(--sheet);
+  --card-foreground: var(--ink);
   --paper: var(--background);
-  --paper-foreground: #1a1814;
-  --popover: var(--card);
-  --popover-foreground: #1a1814;
-  --primary: #1a1814;
-  --primary-foreground: var(--tone-paper);
-  --secondary: var(--tone-warm);
-  --secondary-foreground: #1a1814;
-  --muted: #ebe3d6;
-  --muted-foreground: #5c5348;
-  --surface-hover: color-mix(in srgb, var(--accent) 8%, var(--card));
+  --paper-foreground: var(--ink);
+  --popover: var(--sheet);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--sheet);
+  --secondary: var(--tint-slate);
+  --secondary-foreground: var(--ink);
+  --muted: #e9e2d4;
+  --muted-foreground: #5e5d66;
+  --surface-hover: color-mix(in srgb, var(--ink) 6%, var(--sheet));
+  --accent: var(--ink); /* buttons and links: ink, so nothing you can click looks like an error */
+  --accent-foreground: var(--sheet);
+  --destructive: #8f2a3a; /* deeper and cooler than clay */
+  --destructive-foreground: var(--sheet);
+  --border: var(--edge);
+  --input: var(--field-edge);
+  --ring: var(--ink);
+  --radius: 0.5rem;
 
-  /* Ink terracotta — hero band, links, focus */
-  --accent: #6b3a2a;
-  --accent-foreground: #faf6ee;
-  --accent-bold: #6b3a2a;
-  --accent-bold-foreground: #faf6ee;
-
-  /* Warm espresso — footer band (same family as accent, not cool slate) */
-  --accent-band: #3a2822;
-  --accent-band-foreground: #f3ece0;
-
-  --destructive: #9b2c2c;
-  --destructive-foreground: #fafafa;
-  --border: #c8b9a6;
-  --input: #e6ddd0;
-  --ring: var(--accent);
-  --radius: 0.125rem;
-
-  --tag-ruby: #6b3a2a;
-  --tag-sapphire: #2a4a6b;
-  --tag-emerald: #2a5c4a;
-  --tag-amethyst: #5c3a6b;
-  --tag-gold: #8a6b2a;
-  --tag-coral: #6b3a2a;
-
-  background: var(--background);
   color: var(--foreground);
   font-family: var(--font-storefront-sans), system-ui, sans-serif;
 }
@@ -58,79 +65,411 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: var(--grain), var(--ground);
+  /* Nothing drawn past the page's edge (a stain's blur, say) adds a sideways scroll. Clip,
+     not hidden, so the sticky header and filter rail still stick. */
+  overflow-x: clip;
 }
 
 .storefront > main {
   flex: 1 0 auto;
 }
 
+/* Pages once set their own ground; the storefront's, with its grain, now shows through. */
+.storefront-paper {
+  background: transparent;
+}
+
+@layer base {
+  .storefront :focus-visible,
+  .storefront-layer :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
+
+/* Type */
+
 .storefront .font-display,
 .storefront-layer .font-display {
-  font-family: var(--font-storefront-display), Georgia, serif;
+  font-family: var(--font-storefront-sans), system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
 
-.storefront-paper {
-  background-color: var(--background);
+.storefront .font-wordmark,
+.storefront-layer .font-wordmark {
+  font-family: var(--font-storefront-wordmark), system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
-/* Bold terracotta hero */
-.storefront-hero-accent {
-  background:
-    radial-gradient(
-      ellipse 80% 60% at 15% 0%,
-      color-mix(in srgb, #ffffff 14%, transparent),
-      transparent 55%
-    ),
-    radial-gradient(
-      ellipse 55% 45% at 92% 15%,
-      color-mix(in srgb, #000000 12%, transparent),
-      transparent 50%
-    ),
-    var(--accent-bold);
-  color: var(--accent-bold-foreground);
+.storefront .font-typed,
+.storefront-layer .font-typed {
+  font-family: var(--font-storefront-typed), ui-monospace, monospace;
 }
 
-.storefront-hero-accent .storefront-hero-muted {
-  color: color-mix(in srgb, var(--accent-bold-foreground) 76%, transparent);
+/* A typed label: section kickers, filter headings, the breadcrumb. */
+.typed-label {
+  font-family: var(--font-storefront-typed), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
 }
 
-.storefront-hero-accent .storefront-hero-label {
-  color: color-mix(in srgb, var(--accent-bold-foreground) 90%, var(--tone-warm));
+/* A smaller label, spaced wider: filter headings, the breadcrumb, the buy box. */
+.typed-small {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
 }
 
-/* Warm paper shelf between accent bands */
-.storefront-shelf {
-  background: linear-gradient(
-    180deg,
-    var(--tone-paper) 0%,
-    var(--background) 100%
-  );
+/* The smallest typed line: a card's genre and copies. */
+.typed-caption {
+  font-family: var(--font-storefront-typed), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
 }
 
-/* Optional mid-page warm band */
-.storefront-band-warm {
-  background: var(--tone-warm);
-  border-block: 1px solid var(--border);
+/* Pencil: a pre-loved copy's price, the store's note on it, and asides. */
+.pencil {
+  font-family: var(--font-storefront-pencil), cursive;
+  font-weight: 400;
+  color: var(--pencil);
 }
 
-/* Footer — warm ink, pairs with terracotta hero */
+/* Ink on paper: the page's headline bleeds a little (the filter is in ./brand.tsx). */
+.ink {
+  filter: url(#iv-ink);
+}
+
+/* Stamps: a pre-loved copy's grade and the facts of buying, in ufie, as rubber stamps are
+   (the hero drawing's "Second life" is drawn the same way). Set --tilt to turn one. */
+.stamp {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border: 1.5px solid var(--clay);
+  border-radius: 3px;
+  color: var(--clay);
+  font-family: var(--font-storefront-typed), ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(var(--tilt, -2deg));
+  filter: url(#iv-stamp);
+}
+
+/* The promises (on arrival, 7 days…): a bigger stamp, like a parcel's. */
+.stamp-fact {
+  padding: 0.25rem 0.625rem;
+  border-width: 2px;
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+}
+
+/* A new copy's grade: printed, not stamped. */
+.badge-new {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--sheet);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* Surfaces */
+
+/* A sheet of paper: the cards, the filter rail, the buy box. Its corners are a little uneven. */
+.sheet {
+  background: var(--grain), var(--sheet);
+  border: 1px solid var(--edge);
+  border-radius: 7px 12px 9px 6px;
+  box-shadow: inset 0 0 26px var(--stain);
+}
+
+/* The same sheet for a new copy: square-cut, unstained. */
+.sheet-clean {
+  background: var(--grain), var(--sheet);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+
+.sheet-2 {
+  border-radius: 6px 10px 7px 12px;
+}
+
+.sheet-3 {
+  border-radius: 10px 6px 9px 7px;
+}
+
+.sheet-4 {
+  border-radius: 7px 10px 6px 11px;
+}
+
+/* A book's cover. Its edge (and, worn, its stain) is drawn over the picture. */
+.cover {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--tint-slate);
+}
+
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(47, 50, 71, 0.1);
+}
+
+.cover-worn::after {
+  box-shadow:
+    inset 0 0 0 1px rgba(47, 50, 71, 0.1),
+    inset 0 0 24px rgba(120, 90, 50, 0.18);
+}
+
+/* A book standing on a shelf (books/book-card.tsx). The cover faces out; the page block
+   shows on its right, as thick as the edition's page count (--pages), narrowing as it
+   turns away; a pre-loved book's pages are yellowed. It stands on a ledge that reaches half
+   the shelf's gap each side (--shelf-gap), so a row of books shares one shelf. */
+.book {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  margin-bottom: -6px;
+  transition: translate 0.2s ease;
+}
+
+.group:hover .book {
+  translate: 0 -2px;
+}
+
+.book-face {
+  position: absolute;
+  inset: 0 var(--pages, 10px) 0 0;
+  overflow: hidden;
+  border-radius: 2px 5px 5px 2px;
+  background: var(--tint-slate);
+}
+
+/* The hinge down the spine side, and the cover's edge; a pre-loved one is stained too. */
+.book-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 4px 0 0 rgba(47, 50, 71, 0.1),
+    inset 5px 0 0 rgba(250, 246, 238, 0.3),
+    inset 0 0 0 1px rgba(47, 50, 71, 0.12);
+}
+
+.book-worn .book-face::after {
+  box-shadow:
+    inset 4px 0 0 rgba(47, 50, 71, 0.1),
+    inset 5px 0 0 rgba(250, 246, 238, 0.3),
+    inset 0 0 0 1px rgba(47, 50, 71, 0.12),
+    inset 0 0 22px rgba(120, 90, 50, 0.16);
+}
+
+/* No cover picture: a cloth hardback in ufie, the title stamped on in cream. */
+.book-cloth {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.875rem;
+  padding: 0 0.75rem 0 1.375rem;
+  text-align: center;
+  background: var(--clay);
+  color: #f2e6c8;
+  box-shadow:
+    inset 12px 0 0 #85432f,
+    inset 13px 0 0 rgba(250, 246, 238, 0.18);
+}
+
+.book-pages {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--pages, 10px);
+  clip-path: polygon(0 0, 100% 9px, 100% calc(100% - 5px), 0 100%);
+  background: repeating-linear-gradient(to right, #faf7ef 0 1.5px, #e2dccf 1.5px 2.5px);
+  box-shadow: inset -2px 0 0 rgba(47, 50, 71, 0.35);
+}
+
+.book-worn .book-pages {
+  background: repeating-linear-gradient(to right, #e6d9bb 0 1.5px, #cbb993 1.5px 2.5px);
+}
+
+.book-shadow {
+  position: absolute;
+  left: 6%;
+  right: 0;
+  bottom: -2px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(47, 50, 71, 0.22);
+  filter: blur(2px);
+}
+
+/* A library spine dot for the genre, on the cover's corner. */
+.book-dot {
+  position: absolute;
+  top: 10px;
+  right: calc(var(--pages, 10px) + 9px);
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px rgba(250, 246, 238, 0.9);
+}
+
+.book-ledge {
+  height: 0;
+  margin-inline: calc(var(--shelf-gap, 1.25rem) / -2);
+  border-top: 3px solid var(--rule);
+  box-shadow: 0 3px 0 -1px rgba(47, 50, 71, 0.07);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book {
+    transition: none;
+  }
+
+  .group:hover .book {
+    translate: none;
+  }
+}
+
+/* Older pages' covers (the store page): the plain cover. */
+.book-cover {
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(47, 50, 71, 0.1);
+}
+
+/* Worn corners, one of six for each book (see wornCorners in ./brand.tsx). */
+.worn-1 { border-radius: 4px 10px 6px 9px; }
+.worn-2 { border-radius: 9px 5px 10px 6px; }
+.worn-3 { border-radius: 6px 9px 4px 11px; }
+.worn-4 { border-radius: 10px 6px 8px 5px; }
+.worn-5 { border-radius: 5px 11px 7px 8px; }
+.worn-6 { border-radius: 8px 5px 10px 7px; }
+
+/* Buttons, fields and chips, cut by hand. */
+.worn-btn {
+  border-radius: 9px 7px 10px 6px;
+}
+
+.worn-btn-alt {
+  border-radius: 10px 7px 11px 8px;
+}
+
+.worn-chip {
+  border-radius: 8px 6px 9px 5px;
+}
+
+.field {
+  border: 1.5px solid var(--field-edge);
+  border-radius: 10px 7px 11px 6px;
+  background: var(--sheet);
+  color: var(--ink);
+}
+
+.field::placeholder {
+  color: var(--muted-foreground);
+}
+
+.field:focus {
+  border-color: var(--ink);
+  outline: 2px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  outline-offset: 0;
+}
+
+/* Quiet fills: genre tiles and pills, and covers with no picture. */
+.tint-clay { background-color: var(--tint-clay); }
+.tint-slate { background-color: var(--tint-slate); }
+.tint-ochre { background-color: var(--tint-ochre); }
+.tint-sage { background-color: var(--tint-sage); }
+
+/* Rules */
+
+.rule-double {
+  border-bottom: 3px double var(--rule);
+}
+
+.rule-dashed {
+  border-bottom: 1px dashed var(--rule-soft);
+}
+
+/* Books on shelves: a grid whose every row stands on a shelf line. Each book draws its part
+   of the line, out to the middle of the gaps either side; the grid clips the ends. The
+   grid's own line runs under the last row, partly filled or not. */
+.shelf-grid {
+  --shelf-gap: 1.25rem;
+  position: relative;
+  display: grid;
+  column-gap: var(--shelf-gap);
+  row-gap: 1.75rem;
+  align-items: stretch;
+  overflow-x: clip;
+}
+
+.shelf-grid > li {
+  position: relative;
+}
+
+/* The grid clips sideways, so a book's focus ring is drawn inside its edge. */
+.shelf-grid > li a:focus-visible {
+  outline-offset: -2px;
+}
+
+/* A faint stain on the paper. */
+.stain {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(150, 105, 50, 0.1);
+  filter: blur(14px);
+  pointer-events: none;
+}
+
+/* Header and footer */
+
+.storefront-header {
+  background: var(--grain), var(--ground);
+  border-bottom: 3px double var(--rule);
+}
+
+.storefront-logo {
+  color: var(--ink);
+}
+
 .storefront-footer {
-  background: var(--accent-band);
-  color: var(--accent-band-foreground);
-  border-top: 3px double color-mix(in srgb, var(--accent-band-foreground) 22%, transparent);
+  background: var(--ink);
+  color: var(--ground);
 }
 
 .storefront-footer .storefront-footer-muted {
-  color: color-mix(in srgb, var(--accent-band-foreground) 70%, transparent);
+  color: rgba(242, 236, 224, 0.84);
 }
 
 .storefront-footer a {
-  color: color-mix(in srgb, var(--accent-band-foreground) 86%, transparent);
-  transition: color 0.2s ease;
+  color: var(--ground);
+  text-underline-offset: 4px;
 }
 
 .storefront-footer a:hover {
-  color: var(--accent-band-foreground);
+  text-decoration: underline;
 }
 
 .storefront-hover-surface {
@@ -141,129 +480,54 @@
   background-color: var(--surface-hover);
 }
 
-.storefront-header {
-  border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--tone-paper) 88%, transparent);
+/* Home */
+
+/* The genre tiles, each on its tint. */
+.genre-tile {
+  box-shadow: inset 0 0 26px rgba(120, 90, 50, 0.14);
+  transition: box-shadow 0.2s ease;
 }
 
-.storefront-logo {
-  color: var(--foreground);
-  transition: color 0.2s ease;
-}
-
-.storefront-logo:hover {
-  color: var(--accent);
-}
-
-@keyframes storefront-rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes storefront-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.storefront-rise {
-  animation: storefront-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.storefront-rise-delay-1 {
-  animation-delay: 0.08s;
-}
-
-.storefront-rise-delay-2 {
-  animation-delay: 0.16s;
-}
-
-.storefront-rise-delay-3 {
-  animation-delay: 0.24s;
-}
-
-.storefront-fade {
-  animation: storefront-fade 0.6s ease both;
-}
-
-.book-cover {
-  border: 1px solid var(--border);
+.genre-tile:hover {
   box-shadow:
-    0 1px 2px color-mix(in srgb, var(--foreground) 6%, transparent),
-    0 4px 12px color-mix(in srgb, var(--foreground) 4%, transparent);
-  transition:
-    box-shadow 0.35s ease,
-    transform 0.35s ease;
+    inset 0 0 0 1.5px var(--ink),
+    inset 0 0 26px rgba(120, 90, 50, 0.14);
 }
 
-.group:hover .book-cover {
-  box-shadow:
-    0 2px 4px color-mix(in srgb, var(--foreground) 8%, transparent),
-    0 12px 28px color-mix(in srgb, var(--accent) 14%, transparent);
-  transform: translateY(-2px);
+/* A store as a bookplate: a ruled frame inside its edge. */
+.bookplate {
+  position: relative;
+  background: var(--grain), var(--sheet);
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  box-shadow: inset 0 0 22px var(--stain);
 }
 
-.book-tag {
-  display: inline-flex;
-  padding: 0.2rem 0.55rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  line-height: 1.3;
-  color: var(--accent-foreground);
-  transition: transform 0.15s ease, filter 0.15s ease;
+.bookplate::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(47, 50, 71, 0.5);
+  pointer-events: none;
 }
 
-a:hover .book-tag {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
-}
-
-.book-tag-ruby {
-  background-color: var(--tag-ruby);
-}
-
-.book-tag-sapphire {
-  background-color: var(--tag-sapphire);
-}
-
-.book-tag-emerald {
-  background-color: var(--tag-emerald);
-}
-
-.book-tag-amethyst {
-  background-color: var(--tag-amethyst);
-}
-
-.book-tag-gold {
-  background-color: var(--tag-gold);
-}
-
-.storefront-search-hero {
-  box-shadow:
-    0 1px 2px color-mix(in srgb, var(--foreground) 8%, transparent),
-    0 10px 28px color-mix(in srgb, #000000 18%, transparent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .storefront-rise,
-  .storefront-fade {
-    animation: none;
-  }
-
-  .group:hover .book-cover,
-  a:hover .book-tag {
-    transform: none;
-  }
+/* "Have books to sell?", on a torn sheet of ochre. The tear is cut into the sheet itself
+   (its top 22px), so the paper and its grain run unbroken from the torn edge down. */
+.sell-band {
+  background: var(--grain), var(--tint-ochre);
+  clip-path: polygon(
+    0 9px, 1.667% 5px, 3.333% 11px, 5% 7px, 6.667% 13px, 8.333% 6px,
+    10% 10px, 11.667% 4px, 13.333% 12px, 15% 8px, 16.667% 14px, 18.333% 7px,
+    20% 9px, 21.667% 5px, 23.333% 11px, 25% 6px, 26.667% 12px, 28.333% 9px,
+    30% 4px, 31.667% 10px, 33.333% 7px, 35% 13px, 36.667% 6px, 38.333% 11px,
+    40% 8px, 41.667% 5px, 43.333% 12px, 45% 7px, 46.667% 10px, 48.333% 4px,
+    50% 13px, 51.667% 8px, 53.333% 6px, 55% 11px, 56.667% 9px, 58.333% 5px,
+    60% 12px, 61.667% 7px, 63.333% 14px, 65% 6px, 66.667% 10px, 68.333% 8px,
+    70% 4px, 71.667% 11px, 73.333% 7px, 75% 13px, 76.667% 9px, 78.333% 5px,
+    80% 12px, 81.667% 6px, 83.333% 10px, 85% 8px, 86.667% 13px, 88.333% 5px,
+    90% 11px, 91.667% 7px, 93.333% 9px, 95% 4px, 96.667% 12px, 98.333% 8px,
+    100% 10px, 100% 100%, 0 100%
+  );
 }
 
 /* Policy and guide pages (src/app/(customer)/(policies)): typography plugin in storefront colours */
@@ -281,7 +545,7 @@ a:hover .book-tag {
 }
 
 .storefront .policy-prose :is(h2, h3) {
-  font-family: var(--font-storefront-display), Georgia, serif;
+  font-family: var(--font-storefront-sans), system-ui, sans-serif;
   letter-spacing: -0.01em;
   scroll-margin-top: 5rem;
 }
@@ -321,7 +585,7 @@ a:hover .book-tag {
 
 @media (min-width: 1024px) {
   .book-page {
-    grid-template-columns: 220px minmax(0, 1fr) 300px;
+    grid-template-columns: 220px minmax(0, 1fr) 320px;
     grid-template-rows: auto 1fr auto auto;
     grid-template-areas:
       "cover head buy"
@@ -331,51 +595,15 @@ a:hover .book-tag {
   }
 }
 
+@media (min-width: 1280px) {
+  .book-page {
+    grid-template-columns: 260px minmax(0, 1fr) 340px;
+  }
+}
+
 /* Room for the book page's buy bar, so it never covers the end of the page. */
 @media (max-width: 767px) {
   html[data-buy-bar] .storefront {
     padding-bottom: calc(5rem + env(safe-area-inset-bottom));
-  }
-}
-
-/* A sideways shelf (src/app/(customer)/_home/shelf.tsx): arrows on wide screens, swipe on phones */
-.storefront-shelf-track {
-  scrollbar-width: none;
-}
-
-.storefront-shelf-track::-webkit-scrollbar {
-  display: none;
-}
-
-/* The home hero's fanned covers: the one pointed at lifts out of the fan */
-.hero-fan-cover {
-  transition: translate 0.25s ease;
-}
-
-.hero-fan-cover:hover,
-.hero-fan-cover:focus-visible {
-  translate: 0 -12px;
-  z-index: 10 !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-fan-cover {
-    transition: none;
-  }
-}
-
-/* The home page's genre tiles, in their tag colours */
-.genre-tile {
-  transition: filter 0.2s ease, transform 0.2s ease;
-}
-
-.genre-tile:hover {
-  filter: brightness(1.1);
-  transform: translateY(-2px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .genre-tile:hover {
-    transform: none;
   }
 }

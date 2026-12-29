@@ -1,22 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-
-const TAG_VARIANTS = [
-  "book-tag-ruby",
-  "book-tag-sapphire",
-  "book-tag-emerald",
-  "book-tag-amethyst",
-  "book-tag-gold",
-] as const;
-
-/** The tag colour for a name: the same everywhere it's shown. */
-export function variantForLabel(label: string): (typeof TAG_VARIANTS)[number] {
-  let hash = 0;
-  for (let i = 0; i < label.length; i += 1) {
-    hash = (hash + label.charCodeAt(i)) % TAG_VARIANTS.length;
-  }
-  return TAG_VARIANTS[hash]!;
-}
+import { tintFor, wornCorners } from "../brand";
 
 type BookGenreTagProps = {
   label: string;
@@ -24,21 +8,23 @@ type BookGenreTagProps = {
   className?: string;
 };
 
+/** A genre as a pill on its tint, the same tint as its tile on the home page. */
 export function BookGenreTag({ label, href, className }: BookGenreTagProps) {
-  const tag = (
-    <span className={cn("book-tag", variantForLabel(label), className)}>
-      {label}
-    </span>
+  const classes = cn(
+    "inline-flex px-3 py-1 text-[13px] font-bold leading-snug text-foreground",
+    tintFor(label),
+    wornCorners(label),
+    className,
   );
 
   if (href) {
     // No click handler: the book page renders this on the server.
     return (
-      <Link href={href} className="inline-block">
-        {tag}
+      <Link href={href} className={cn(classes, "underline-offset-4 hover:underline")}>
+        {label}
       </Link>
     );
   }
 
-  return tag;
+  return <span className={classes}>{label}</span>;
 }

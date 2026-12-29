@@ -1,9 +1,10 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import type { ShelfWork } from "@customer/api";
 import { firstImage } from "@/lib/cover";
 import { formatPrice } from "@/lib/format-price";
-import { BookCoverFallback } from "@/components/books/book-cover-fallback";
 import { cn } from "@/lib/utils";
+import { genreDot, pageBlock, wornCorners } from "../brand";
 
 function copiesLine(book: ShelfWork): string {
   const copies = `${book.copies} ${book.copies === 1 ? "copy" : "copies"}`;
@@ -13,17 +14,23 @@ function copiesLine(book: ShelfWork): string {
   return condition ? `${copies} · ${condition}` : copies;
 }
 
-/** A book for sale: cover, title, author and the lowest price the filters allow. The whole
- *  card is one link. */
+/**
+ * A book for sale, standing on a shelf: its cover faces out, its page block shows on the
+ * right (as thick as its page count), and it stands on a ledge that runs on into its
+ * neighbours'. Under the ledge, as a shelf label: genre, title, author and the lowest price
+ * the filters allow. The whole card is one link.
+ *
+ * A book with only pre-loved copies wears it: yellowed pages, a stained cover, uneven
+ * corners and a pencilled price. One with no cover picture is a cloth hardback with its
+ * title stamped on.
+ */
 export function BookCard({
   book,
-  animationDelay,
   eager = false,
   level = "h2",
   className,
 }: {
   book: ShelfWork;
-  animationDelay?: number;
   /** Above the fold: load the cover at once. */
   eager?: boolean;
   /** The title's heading: h3 under a section's own heading. */
@@ -35,33 +42,66 @@ export function BookCard({
   const author =
     book.authors.find((contributor) => contributor.role.toUpperCase() === "AUTHOR")?.name ??
     book.authors[0]?.name;
+  const genre = book.genres?.[0]?.name;
+  const preLoved = book.conditions.includes("USED") && !book.conditions.includes("NEW");
+  const from = book.copies > 1 ? "from " : "";
+  const price = formatPrice(book.price);
+
   return (
-    <article
-      className={cn("storefront-fade group", className)}
-      style={animationDelay != null ? { animationDelay: `${animationDelay}ms` } : undefined}
-    >
-      <Link href={`/books/${book.id}`} className="block">
-        <div className="book-cover aspect-[2/3] overflow-hidden bg-muted" aria-hidden>
-          {cover ? (
-            <img
-              src={cover}
-              alt=""
-              loading={eager ? "eager" : "lazy"}
-              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-            />
-          ) : (
-            <BookCoverFallback />
-          )}
+    <article className={cn("group", className)}>
+      <Link href={`/books/${book.id}`} className="flex flex-col gap-2 text-foreground">
+        <div
+          aria-hidden
+          className={cn("book", preLoved && "book-worn")}
+          style={{ "--pages": `${pageBlock(book.pages)}px` } as CSSProperties}
+        >
+          <span className="book-shadow" />
+          <div className={cn("book-face", preLoved && wornCorners(book.id), !cover && "book-cloth")}>
+            {cover ? (
+              <img
+                src={cover}
+                alt=""
+                loading={eager ? "eager" : "lazy"}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <>
+                <span className="line-clamp-4 text-sm font-bold leading-snug tracking-[0.02em]">
+                  {book.title}
+                </span>
+                {author ? (
+                  <span className="line-clamp-2 text-[11px] font-semibold uppercase tracking-[0.06em] opacity-85">
+                    {author}
+                  </span>
+                ) : null}
+              </>
+            )}
+          </div>
+          <span className="book-pages" />
+          {genre ? <span className="book-dot" style={{ backgroundColor: genreDot(genre) }} /> : null}
         </div>
-        <Title className="font-display mt-3 line-clamp-2 text-[0.95rem] font-bold leading-snug transition-colors group-hover:text-accent">
-          {book.title}
-        </Title>
-        {author ? <p className="mt-0.5 truncate text-sm text-muted-foreground">{author}</p> : null}
-        <p className="mt-2 text-sm">
-          {book.copies > 1 ? <span className="text-muted-foreground">from </span> : null}
-          <span className="font-semibold">{formatPrice(book.price)}</span>
-        </p>
-        <p className="text-xs text-muted-foreground">{copiesLine(book)}</p>
+        <div aria-hidden className="book-ledge" />
+        <div className="flex flex-col gap-0.5 px-0.5 pt-2.5">
+          {genre ? <span className="typed-caption truncate">{genre}</span> : null}
+          <Title className="line-clamp-2 text-[15px] font-bold leading-[1.35] underline-offset-4 group-hover:underline">
+            {book.title}
+          </Title>
+          {author ? <p className="truncate text-[13px] text-muted-foreground">{author}</p> : null}
+        </div>
+        <div className="flex flex-col gap-0.5 px-0.5">
+          {preLoved ? (
+            <p className="pencil text-[21px] leading-[1.1]">
+              {from}
+              {price}
+            </p>
+          ) : (
+            <p className="text-[15px]">
+              {from ? <span className="text-muted-foreground">{from}</span> : null}
+              <strong className="tabular-nums">{price}</strong>
+            </p>
+          )}
+          <p className="typed-caption">{copiesLine(book)}</p>
+        </div>
       </Link>
     </article>
   );

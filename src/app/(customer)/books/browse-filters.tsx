@@ -2,7 +2,7 @@
 
 import { useState, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
+import { Check, ChevronLeft } from "lucide-react";
 import type { ConditionGroup } from "@/lib/condition";
 import type { GenreFacet, ShelfFacets } from "@customer/api";
 import { cn } from "@/lib/utils";
@@ -84,19 +84,19 @@ function Option({
         nofollow={nofollow}
         aria-current={active ? "true" : undefined}
         className={cn(
-          "flex items-center gap-2.5 py-1.5 text-sm transition-colors",
-          active ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground",
+          "flex min-h-[34px] items-center gap-1.5 text-sm text-foreground underline-offset-4",
+          active ? "font-bold" : "hover:underline",
         )}
       >
-        <span
-          aria-hidden
-          className={cn(
-            "size-3 shrink-0 border",
-            active ? "border-primary bg-primary" : "border-border bg-card",
-          )}
-        />
+        {active ? (
+          <Check className="size-4 shrink-0 text-accent" strokeWidth={2.4} aria-hidden />
+        ) : (
+          <span aria-hidden className="w-4 shrink-0" />
+        )}
         <span className="min-w-0 flex-1 truncate">{children}</span>
-        {count != null ? <span className="text-xs tabular-nums text-muted-foreground">{count}</span> : null}
+        {count != null ? (
+          <span className="font-typed text-xs tabular-nums text-muted-foreground">{count}</span>
+        ) : null}
       </FilterLink>
       {nested}
     </li>
@@ -105,10 +105,8 @@ function Option({
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border-t border-border py-4 first:border-t-0 first:pt-0">
-      <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-        {title}
-      </h2>
+    <section className="border-b border-dashed border-[var(--rule-soft)] py-3.5 last:border-b-0">
+      <h2 className="typed-label typed-small mb-1.5">{title}</h2>
       {children}
     </section>
   );
@@ -151,14 +149,15 @@ function GenreFilter({
 }) {
   const [showAll, setShowAll] = useState(false);
   const { selected, trail, options } = genreView(genres, params.genre);
-  const shown = selected || showAll ? options : options.slice(0, TOP_GENRES);
+  // Capped under a chosen genre too, so the rail stays short enough to stick in view.
+  const shown = showAll ? options : options.slice(0, TOP_GENRES);
   const back = (label: string, genre: string | null) => (
     <FilterLink
       href={browseHref(params, { genre })}
       onNavigate={onNavigate}
-      className="flex items-center gap-1 py-1 text-sm text-muted-foreground hover:text-foreground"
+      className="flex min-h-[34px] items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
     >
-      <ChevronLeft className="size-3.5" aria-hidden />
+      <ChevronLeft className="size-4 shrink-0" strokeWidth={2} aria-hidden />
       {label}
     </FilterLink>
   );
@@ -196,7 +195,7 @@ function GenreFilter({
             active
             count={selected.count}
             onNavigate={onNavigate}
-            nested={list("pl-5")}
+            nested={list("pl-[18px]")}
           >
             {selected.name}
           </Option>
@@ -204,13 +203,16 @@ function GenreFilter({
       ) : (
         list()
       )}
-      {!selected && !showAll && options.length > TOP_GENRES ? (
+      {!showAll && options.length > TOP_GENRES ? (
         <button
           type="button"
           onClick={() => setShowAll(true)}
-          className="mt-1 text-sm font-medium text-accent underline-offset-4 hover:underline"
+          className={cn(
+            "mt-1 min-h-[34px] pl-[22px] text-sm font-bold text-accent underline decoration-[1.5px] underline-offset-4 hover:decoration-2",
+            selected && "pl-10",
+          )}
         >
-          All {options.length} genres
+          {selected ? `All ${options.length} in ${selected.name}` : `All ${options.length} genres`}
         </button>
       ) : null}
     </Section>
@@ -253,7 +255,13 @@ export function BrowseFilters({
   return (
     <div>
       {facets.genres.length > 0 || params.genre ? (
-        <GenreFilter params={params} genres={facets.genres} onNavigate={onNavigate} />
+        // Keyed by genre so "show all" starts folded again on each genre.
+        <GenreFilter
+          key={params.genre ?? "all"}
+          params={params}
+          genres={facets.genres}
+          onNavigate={onNavigate}
+        />
       ) : null}
 
       {conditions.length > 1 || params.condition ? (

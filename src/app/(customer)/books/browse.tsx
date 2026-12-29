@@ -51,10 +51,10 @@ function Chip({ href, label, onNavigate }: { href: string; label: string; onNavi
       onNavigate={onNavigate}
       nofollow
       aria-label={`Remove ${label}`}
-      className="inline-flex items-center gap-1.5 border border-border bg-card px-2.5 py-1 text-sm transition-colors hover:border-primary/50"
+      className="worn-chip inline-flex min-h-9 items-center gap-2 border-[1.5px] border-foreground px-3 text-sm font-bold text-foreground transition-colors hover:bg-[var(--surface-hover)]"
     >
       {label}
-      <X className="size-3.5 text-muted-foreground" aria-hidden />
+      <X className="size-3.5" strokeWidth={2.4} aria-hidden />
     </FilterLink>
   );
 }
@@ -64,8 +64,9 @@ function CardSkeletons({ count }: { count: number }) {
     <>
       {Array.from({ length: count }, (_, index) => (
         <li key={index} aria-hidden>
-          <div className="aspect-[2/3] animate-pulse bg-muted" />
-          <div className="mt-3 h-4 w-4/5 animate-pulse bg-muted" />
+          <div className="aspect-[2/3] animate-pulse rounded-lg bg-muted" />
+          <div className="mt-3 h-3 w-1/3 animate-pulse bg-muted" />
+          <div className="mt-2 h-4 w-4/5 animate-pulse bg-muted" />
           <div className="mt-2 h-3 w-1/2 animate-pulse bg-muted" />
           <div className="mt-3 h-4 w-1/3 animate-pulse bg-muted" />
         </li>
@@ -168,26 +169,34 @@ export function Browse({
   return (
     <div>
       <div ref={top} className="scroll-mt-24">
-        <h1 className="font-display text-3xl font-bold tracking-tight md:text-4xl">{heading}</h1>
-        <p className="mt-1 min-h-6 text-muted-foreground" aria-live="polite">
-          {countLine}
+        <h1 className="ink text-[clamp(2rem,3.4vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.02em]">
+          {heading}
+        </h1>
+        <p
+          className="mt-1.5 flex min-h-6 flex-wrap items-baseline gap-x-3.5 gap-y-1 text-muted-foreground"
+          aria-live="polite"
+        >
+          <span>{countLine}</span>
+          {countLine && params.condition === "USED" ? (
+            <span className="pencil text-xl">every one with a past life</span>
+          ) : null}
         </p>
       </div>
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <BrowseSearch query={params.q} onSearch={search} className="sm:max-w-md" />
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+        <BrowseSearch query={params.q} onSearch={search} className="sm:max-w-[520px]" />
         <div className="flex items-center justify-between gap-3 sm:ml-auto">
           {filterPanel ? (
             <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
               <DrawerTrigger asChild>
-                <Button variant="outline" size="sm" className="lg:hidden">
+                <Button variant="outline" className="worn-btn min-h-11 border-[1.5px] border-[var(--field-edge)] bg-card hover:bg-[var(--surface-hover)] hover:text-foreground lg:hidden">
                   <SlidersHorizontal aria-hidden />
                   Filters{filters > 0 ? ` (${filters})` : ""}
                 </Button>
               </DrawerTrigger>
               <DrawerContent className={`storefront-layer ${storefrontFonts}`}>
                 <DrawerHeader className="text-left">
-                  <DrawerTitle className="font-display text-xl">Filters</DrawerTitle>
+                  <DrawerTitle className="font-display text-xl font-bold">Filters</DrawerTitle>
                 </DrawerHeader>
                 <div
                   className={cn(
@@ -203,13 +212,13 @@ export function Browse({
                       href={browseHref(params, { ...CLEARED, q: params.q })}
                       onNavigate={navigate}
                       nofollow
-                      className={cn(buttonVariants({ variant: "outline" }), "flex-1")}
+                      className={cn(buttonVariants({ variant: "outline" }), "worn-btn flex-1 hover:bg-[var(--surface-hover)] hover:text-foreground")}
                     >
                       Clear
                     </FilterLink>
                   ) : null}
                   <DrawerClose asChild>
-                    <Button className="flex-1">
+                    <Button className="worn-btn flex-1">
                       {pending ? "Updating…" : `Show ${plural(total, "book", "books")}`}
                     </Button>
                   </DrawerClose>
@@ -226,7 +235,7 @@ export function Browse({
               onChange={(event) =>
                 navigate(browseHref(params, { sort: event.target.value as ShelfSort }))
               }
-              className="border border-border bg-card px-2 py-1.5 text-sm"
+              className="field worn-chip min-h-11 px-2.5 text-sm"
             >
               {SORT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -252,16 +261,25 @@ export function Browse({
             href={browseHref(params, { ...CLEARED, q: params.q })}
             onNavigate={navigate}
             nofollow
-            className="px-1 text-sm font-medium text-accent underline-offset-4 hover:underline"
+            className="px-1.5 text-sm font-bold text-accent underline decoration-[1.5px] underline-offset-4 hover:decoration-2"
           >
             Clear all
           </FilterLink>
         </div>
       ) : null}
 
-      <div className="mt-8 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10">
-        <aside className="hidden lg:block" aria-label="Filters">
-          <div className={cn("transition-opacity", pending && "opacity-60")}>{filterPanel}</div>
+      <div className="mt-8 lg:grid lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:gap-10">
+        {/* Stays in view while the results scroll, below the sticky header (h-16). A rail
+            taller than the window scrolls on its own instead of losing its last section. */}
+        <aside
+          className="hidden lg:sticky lg:top-[5.5rem] lg:block lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto"
+          aria-label="Filters"
+        >
+          {filterPanel ? (
+            <div className={cn("sheet px-5 py-1.5 transition-opacity", pending && "opacity-60")}>
+              {filterPanel}
+            </div>
+          ) : null}
         </aside>
 
         <section
@@ -270,18 +288,18 @@ export function Browse({
           className={cn("transition-opacity", pending && "opacity-50")}
         >
           {query.isPending ? (
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 xl:grid-cols-4">
+            <ul className="shelf-grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4">
               <CardSkeletons count={8} />
             </ul>
           ) : query.isError && books.length === 0 ? (
-            <div className="border border-dashed border-border bg-card px-6 py-14 text-center">
+            <div className="sheet px-6 py-14 text-center">
               <p className="text-muted-foreground">We couldn&apos;t load the books.</p>
-              <Button variant="outline" size="sm" className="mt-4" onClick={() => query.refetch()}>
+              <Button variant="outline" className="worn-btn mt-4 border-[1.5px] border-foreground bg-card hover:bg-[var(--surface-hover)] hover:text-foreground" onClick={() => query.refetch()}>
                 Try again
               </Button>
             </div>
           ) : books.length === 0 ? (
-            <div className="border border-dashed border-border bg-card px-6 py-14 text-center">
+            <div className="sheet px-6 py-14 text-center">
               {anyFilter ? (
                 <>
                   <p className="font-display text-xl font-bold">No books match</p>
@@ -292,7 +310,7 @@ export function Browse({
                     href={browseHref(params, filters > 0 ? { ...CLEARED, q: params.q } : CLEARED)}
                     onNavigate={navigate}
                     nofollow
-                    className="mt-5 inline-flex bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
+                    className="worn-btn mt-5 inline-flex min-h-11 items-center bg-primary px-5 text-sm font-bold text-primary-foreground hover:opacity-90"
                   >
                     {filters > 0 ? "Clear filters" : "Clear search"}
                   </FilterLink>
@@ -305,7 +323,7 @@ export function Browse({
                   </p>
                   <Link
                     href={sellHref}
-                    className="mt-5 inline-flex text-sm font-semibold text-accent underline-offset-4 hover:underline"
+                    className="mt-5 inline-flex text-sm font-bold text-accent underline decoration-[1.5px] underline-offset-4 hover:decoration-2"
                   >
                     Have books to sell?
                   </Link>
@@ -314,19 +332,15 @@ export function Browse({
             </div>
           ) : (
             <>
-              <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 xl:grid-cols-4">
+              <ul className="shelf-grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4">
                 {books.map((book, index) => (
                   <li key={book.id}>
-                    <BookCard
-                      book={book}
-                      eager={index < 4}
-                      animationDelay={Math.min(index % PAGE_SIZE, 11) * 35}
-                    />
+                    <BookCard book={book} eager={index < 4} />
                   </li>
                 ))}
                 {query.isFetchingNextPage ? <CardSkeletons count={4} /> : null}
               </ul>
-              <div className="mt-12 flex flex-col items-center gap-3">
+              <div className="mt-10 flex flex-col items-center gap-3">
                 {total > books.length ? (
                   <p className="text-sm text-muted-foreground" aria-live="polite">
                     Showing {books.length.toLocaleString("en-NG")} of {plural(total, "book", "books")}
@@ -335,6 +349,7 @@ export function Browse({
                 {query.hasNextPage ? (
                   <Button
                     variant="outline"
+                    className="worn-btn h-auto min-h-[46px] border-[1.5px] border-foreground bg-card px-[22px] text-[15px] font-bold hover:bg-[var(--surface-hover)] hover:text-foreground"
                     onClick={() => query.fetchNextPage()}
                     disabled={query.isFetchingNextPage}
                   >

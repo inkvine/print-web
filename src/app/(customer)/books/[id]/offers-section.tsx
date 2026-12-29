@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { STAMP_TILTS } from "../../brand";
 import { OfferCard } from "./offer-card";
 import { OfferFilters } from "./offer-filters";
 import { NO_FILTERS, type Copy, type Facets, type Filters, type Sort } from "./offer-list";
@@ -34,7 +35,7 @@ export function OffersSection({
 }) {
   return (
     <>
-      <h2 className="font-display text-xl font-bold tracking-tight md:text-2xl">All copies</h2>
+      <h2 className="font-display text-2xl font-bold md:text-[28px]">All copies</h2>
       {/* The filter chips show the counts; this tells a screen reader what a click did. */}
       <p className="sr-only" aria-live="polite">
         {shown.length === copies.length
@@ -42,7 +43,7 @@ export function OffersSection({
           : `${shown.length} of ${copies.length} copies`}
       </p>
 
-      <div className="mt-4">
+      <div className="mt-[18px]">
         <OfferFilters
           filters={filters}
           facets={facets}
@@ -54,11 +55,12 @@ export function OffersSection({
       </div>
 
       {shown.length > 0 ? (
-        <ul className="mt-6 space-y-3">
-          {shown.map((copy) => (
+        <ul className="mt-[18px] space-y-3.5">
+          {shown.map((copy, index) => (
             <OfferCard
               key={copy.offer.id}
               copy={copy}
+              tilt={STAMP_TILTS[index % STAMP_TILTS.length]}
               workTitle={workTitle}
               workCover={workCover}
               workLanguage={workLanguage}
@@ -66,13 +68,12 @@ export function OffersSection({
           ))}
         </ul>
       ) : (
-        <div className="mt-6 border border-dashed border-border p-6 text-center">
+        <div className="sheet mt-[18px] p-6 text-center">
           <p className="text-sm text-muted-foreground">No copies match.</p>
           <Button
             type="button"
             variant="outline"
-            size="sm"
-            className="mt-3"
+            className="worn-btn mt-3 border-[1.5px] border-foreground bg-card font-bold hover:bg-[var(--surface-hover)] hover:text-foreground"
             onClick={() => onFiltersChange({ ...NO_FILTERS, sort: filters.sort })}
           >
             Clear filters

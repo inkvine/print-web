@@ -65,10 +65,16 @@ export type ShelfWork = {
   title: string;
   images: string[];
   authors: { name: string; role: string }[];
+  /** The work's genres, its own order; the card shows the first. Absent from an API that
+   *  doesn't send them yet. */
+  genres?: { id: string; name: string }[];
   price: string;
   copies: number;
   conditions: ConditionGroup[];
   formats: string[];
+  /** Pages in its editions, for how thick the card draws the book. Absent from an API that
+   *  doesn't send it yet. */
+  pages?: number | null;
 };
 
 export type FacetCount = { value: string; count: number };

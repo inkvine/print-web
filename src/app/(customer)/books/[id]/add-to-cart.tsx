@@ -11,6 +11,7 @@ import { firstImage } from "@/lib/cover";
 import { parseAmount } from "@/lib/format-price";
 import { cn } from "@/lib/utils";
 import { describeCopy, type Copy } from "./offer-list";
+import { BUY_BUTTON } from "../../brand";
 
 /**
  * A quantity stepper and Add to cart, for the buy box and each copy. The stepper stops at
@@ -21,6 +22,8 @@ export function AddToCart({
   workTitle,
   workCover,
   compact = false,
+  large = false,
+  buy = false,
   className,
 }: {
   copy: Copy;
@@ -28,6 +31,11 @@ export function AddToCart({
   workCover: string | null;
   /** Just the button: one at a time, no stepper or cart note. */
   compact?: boolean;
+  /** The buy box's taller button. */
+  large?: boolean;
+  /** The page's one buy button, in ochre (the buy box and the phone's buy bar); each copy's
+   *  own button stays ink. */
+  buy?: boolean;
   className?: string;
 }) {
   const router = useRouter();
@@ -67,13 +75,13 @@ export function AddToCart({
       <div className="flex flex-wrap items-stretch gap-2">
         {copy.offer.stock > 1 && !compact ? (
           <div
-            className="flex items-center border border-border bg-background"
+            className="field worn-chip flex items-center"
             role="group"
             aria-label="Quantity"
           >
             <button
               type="button"
-              className="flex h-10 w-9 items-center justify-center disabled:opacity-40"
+              className="flex h-11 w-10 items-center justify-center disabled:opacity-40"
               onClick={() => setQuantity((n) => Math.max(1, n - 1))}
               disabled={amount <= 1}
               aria-label="One fewer"
@@ -85,7 +93,7 @@ export function AddToCart({
             </output>
             <button
               type="button"
-              className="flex h-10 w-9 items-center justify-center disabled:opacity-40"
+              className="flex h-11 w-10 items-center justify-center disabled:opacity-40"
               onClick={() => setQuantity((n) => Math.min(left, n + 1))}
               disabled={amount >= left}
               aria-label="One more"
@@ -96,7 +104,11 @@ export function AddToCart({
         ) : null}
         <Button
           type="button"
-          className="min-w-[7.5rem] flex-1"
+          className={cn(
+            "worn-btn-alt h-auto min-w-[7.5rem] flex-1 text-[15px] font-bold",
+            buy ? BUY_BUTTON : "bg-accent text-accent-foreground hover:bg-accent/90",
+            large ? "min-h-[50px] text-base" : "min-h-[46px]",
+          )}
           onClick={add}
           disabled={!ready || left === 0}
         >
@@ -104,9 +116,9 @@ export function AddToCart({
         </Button>
       </div>
       {inCart > 0 && !compact ? (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           {inCart} in your{" "}
-          <Link href="/cart" className="underline underline-offset-2 hover:text-foreground">
+          <Link href="/cart" className="font-bold text-accent underline decoration-[1.5px] underline-offset-4 hover:decoration-2">
             cart
           </Link>
         </p>

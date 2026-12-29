@@ -6,6 +6,7 @@ import type { WorkOffers } from "@customer/api";
 import { useCart } from "@customer/cart";
 import type { ConditionGroup } from "@/lib/condition";
 import { writeDeliverToCookie, deliverToPlace } from "@/lib/deliver-to";
+import { SectionBreak } from "../../brand";
 import { BuyBox } from "./buy-box";
 import { DELIVER_TO_STATE_INPUT } from "./deliver-to-picker";
 import { DeliveryProvider } from "./delivery";
@@ -164,9 +165,10 @@ export function BookOffers({
         <section
           ref={listRef}
           id="buy"
-          className="book-page-offers scroll-mt-28 border-t border-border pt-8"
+          className="book-page-offers scroll-mt-28"
           aria-label="Copies for sale"
         >
+          <SectionBreak className="mb-5" />
           <OffersSection
             copies={copies}
             shown={shown}

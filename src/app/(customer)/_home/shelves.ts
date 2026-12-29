@@ -6,14 +6,18 @@
 import type { ConditionGroup } from "@/lib/condition";
 import type { GenreFacet, ShelfFacets } from "@customer/api";
 import { bandRange, priceLabel, type BrowseParams } from "../books/browse-params";
+import { SHELF_BOOKS } from "./shelf";
 
-export const SHELF_SIZE = 12;
+/** Books fetched for a shelf: as many as it shows. */
+export const SHELF_SIZE = SHELF_BOOKS;
 const MIN_BOOKS = 4;
 const MAX_SHELVES = 3;
 
 export type HomeShelf = {
   key: string;
   title: string;
+  /** In pencil beside the title. */
+  note?: string;
   /** The browse filters it shows, for its books and its "See all". */
   filters: Partial<BrowseParams>;
   count: number;
@@ -37,6 +41,13 @@ export function pickShelves(facets: ShelfFacets, total: number): HomeShelf[] {
       : null;
 
   const candidates: (HomeShelf | null)[] = [
+    {
+      key: "used",
+      title: "Second-hand finds",
+      note: "graded honestly, flaws and all",
+      filters: { condition: "USED" },
+      count: conditionCount("USED"),
+    },
     cheapest
       ? {
           key: "cheapest",
@@ -45,7 +56,6 @@ export function pickShelves(facets: ShelfFacets, total: number): HomeShelf[] {
           count: cheapest.count,
         }
       : null,
-    { key: "used", title: "Second-hand finds", filters: { condition: "USED" }, count: conditionCount("USED") },
     genreShelf(firstGenre),
     { key: "new", title: "Brand new", filters: { condition: "NEW" }, count: conditionCount("NEW") },
     genreShelf(secondGenre),

@@ -5,6 +5,7 @@ import { Footer } from "@/app/(customer)/footer";
 import { SectionAuthProvider } from "@/lib/auth/section-auth-provider";
 import { BRAND } from "@/lib/business";
 import { sectionUrl } from "@/lib/sections";
+import { InkFilters } from "./brand";
 import { storefrontFonts } from "./fonts";
 import "./storefront.css";
 
@@ -19,6 +20,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <SectionAuthProvider section="customer">
       <div className={`storefront ${storefrontFonts}`}>
+        <InkFilters />
         <Header />
         <main>{children}</main>
         <Footer />

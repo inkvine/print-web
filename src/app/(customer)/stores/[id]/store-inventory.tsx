@@ -138,13 +138,9 @@ export function StoreInventory({ storeId }: StoreInventoryProps) {
         ) : (
           <>
             <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
-              {works.map((listing, i) => (
+              {works.map((listing) => (
                 <li key={listing.work.id}>
-                  <StoreWorkCard
-                    listing={listing}
-                    storeId={storeId}
-                    animationDelay={i * 50}
-                  />
+                  <StoreWorkCard listing={listing} storeId={storeId} />
                 </li>
               ))}
             </ul>

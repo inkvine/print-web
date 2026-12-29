@@ -10,7 +10,16 @@ import { cn } from "@/lib/utils";
  * closes, and focus goes back to the photo that opened it. Built on Radix Dialog for its
  * focus trap, scroll lock and aria-modal, which components/ui/dialog.tsx doesn't have.
  */
-export function OfferPhotos({ photos, label }: { photos: string[]; label: string }) {
+export function OfferPhotos({
+  photos,
+  label,
+  worn = null,
+}: {
+  photos: string[];
+  label: string;
+  /** A pre-loved copy's worn corners (a `.worn-*` class); none for a new one. */
+  worn?: string | null;
+}) {
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
   if (photos.length === 0) return null;
@@ -29,7 +38,10 @@ export function OfferPhotos({ photos, label }: { photos: string[]; label: string
       <Dialog.Trigger asChild>
         <button
           type="button"
-          className="group relative block w-full overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className={cn(
+            "cover group block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+            worn && ["cover-worn", worn],
+          )}
           aria-label={`See the store's ${count === 1 ? "photo" : `${count} photos`} of ${label}`}
         >
           <img
@@ -37,7 +49,7 @@ export function OfferPhotos({ photos, label }: { photos: string[]; label: string
             alt=""
             className="aspect-[3/4] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
-          <span className="absolute inset-x-0 bottom-0 bg-black/60 px-1.5 py-1 text-center text-[11px] font-medium text-white">
+          <span className="absolute inset-x-0 bottom-0 bg-[rgba(47,50,71,0.82)] px-1.5 py-1 text-center text-[11px] font-semibold text-[var(--sheet)]">
             Store&apos;s photo{count > 1 ? ` · ${count}` : ""}
           </span>
         </button>

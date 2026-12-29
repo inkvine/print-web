@@ -8,6 +8,7 @@ import {
   setCartLineQuantity,
   useCart,
 } from "@customer/cart";
+import { BUY_BUTTON } from "../brand";
 
 export default function CartPage() {
   const { lines, ready, total } = useCart();
@@ -104,7 +105,7 @@ export default function CartPage() {
                 <p className="text-lg font-semibold">
                   Total <span className="font-display">{formatPrice(total)}</span>
                 </p>
-                <Button asChild>
+                <Button asChild className={BUY_BUTTON}>
                   <Link href="/checkout">Checkout</Link>
                 </Button>
               </div>

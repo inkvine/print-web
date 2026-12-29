@@ -54,7 +54,7 @@ export function DeliveryLine({
   if (shipsWithCart) {
     return (
       <p className={cn(base, "text-foreground")}>
-        <Truck className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <Truck className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
         <span>Ships with your other {copy.store.name} books</span>
       </p>
     );
@@ -68,7 +68,7 @@ export function DeliveryLine({
         <button
           type="button"
           onClick={openPicker}
-          className="text-left underline underline-offset-2 hover:text-foreground"
+          className="text-left font-bold text-accent underline decoration-[1.5px] underline-offset-4 hover:decoration-2"
         >
           Choose your area to see delivery
         </button>
@@ -93,7 +93,7 @@ export function DeliveryLine({
       : `${formatPrice(delivery.feeAmount)} delivery to ${place.lga}`;
   return (
     <p className={cn(base, "text-foreground")}>
-      <Truck className="mt-0.5 size-4 shrink-0" aria-hidden />
+      <Truck className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
       <span>
         {fee}
         {days ? <span className="text-muted-foreground"> · {days}</span> : null}

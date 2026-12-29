@@ -2,7 +2,6 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type CatalogSearchFormProps = {
@@ -49,15 +48,9 @@ export function CatalogSearchForm({
 
   const isHero = size === "hero";
 
+  // The hero has a Search button; the books page searches as you type and on Enter.
   return (
-    <form onSubmit={onSubmit} className={cn("relative w-full", className)}>
-      <Search
-        className={cn(
-          "pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground",
-          isHero ? "left-4 h-5 w-5" : "left-3 h-4 w-4",
-        )}
-        aria-hidden
-      />
+    <form onSubmit={onSubmit} role="search" className={cn("flex w-full flex-wrap gap-2.5", className)}>
       <input
         type="search"
         value={query}
@@ -65,13 +58,19 @@ export function CatalogSearchForm({
         placeholder={placeholder}
         aria-label="Search books"
         className={cn(
-          "w-full border border-border bg-card text-foreground outline-none transition-shadow placeholder:text-muted-foreground focus:border-accent focus:ring-2 focus:ring-accent/25",
-          isHero
-            ? "storefront-search-hero py-4 pl-12 pr-4 text-base"
-            : "py-2.5 pl-9 pr-3 text-sm",
+          "field min-w-0 flex-[1_1_17.5rem] px-4",
+          isHero ? "min-h-[52px] px-[18px] text-base" : "min-h-12 text-[15px]",
           inputClassName,
         )}
       />
+      {isHero ? (
+        <button
+          type="submit"
+          className="worn-btn min-h-[52px] bg-accent px-6 text-base font-bold text-accent-foreground transition-opacity hover:opacity-90"
+        >
+          Search
+        </button>
+      ) : null}
     </form>
   );
 }

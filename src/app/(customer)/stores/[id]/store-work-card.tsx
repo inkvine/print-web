@@ -6,18 +6,17 @@ import {
 import { firstImage } from "@/lib/cover";
 import { cn } from "@/lib/utils";
 import { BookCoverFallback } from "@/components/books/book-cover-fallback";
+import { tintFor } from "../../brand";
 
 type StoreWorkCardProps = {
   listing: PublicStoreWork;
   storeId: string;
-  animationDelay?: number;
   className?: string;
 };
 
 export function StoreWorkCard({
   listing,
   storeId,
-  animationDelay,
   className,
 }: StoreWorkCardProps) {
   const { work, minPrice } = listing;
@@ -26,21 +25,14 @@ export function StoreWorkCard({
   const href = `/books/${work.id}?store=${storeId}#buy`;
 
   return (
-    <article
-      className={cn("storefront-fade group", className)}
-      style={
-        animationDelay != null
-          ? { animationDelay: `${animationDelay}ms` }
-          : undefined
-      }
-    >
+    <article className={cn("group", className)}>
       <Link href={href} className="block">
-        <div className="book-cover aspect-[2/3] overflow-hidden bg-muted">
+        <div className={cn("cover aspect-[2/3]", !cover && tintFor(work.title))}>
           {cover ? (
             <img
               src={cover}
               alt=""
-              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              className="h-full w-full object-cover"
             />
           ) : (
             <BookCoverFallback />
@@ -50,7 +42,7 @@ export function StoreWorkCard({
 
       <div className="mt-3 space-y-1.5">
         <Link href={href}>
-          <h2 className="font-display text-base font-bold leading-snug transition-colors group-hover:text-accent group-hover:underline">
+          <h2 className="text-[15px] font-bold leading-[1.35] underline-offset-4 group-hover:underline">
             {work.title}
           </h2>
         </Link>
@@ -62,7 +54,7 @@ export function StoreWorkCard({
         )}
 
         {minPrice != null ? (
-          <p className="text-sm font-semibold">{formatPrice(minPrice)}</p>
+          <p className="text-[15px] font-bold tabular-nums">{formatPrice(minPrice)}</p>
         ) : null}
       </div>
     </article>

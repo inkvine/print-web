@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MapPin } from "lucide-react";
 import { StatePicker } from "@/components/address/state-picker";
 import { LgaPicker } from "@/components/address/lga-picker";
 import { Button } from "@/components/ui/button";
@@ -41,16 +40,15 @@ export function DeliverToPicker({
 
   if (!open) {
     return (
-      <div className="flex items-start gap-1.5 text-sm">
-        <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+      <div className="text-sm">
         {place ? (
           <p>
-            Deliver to <span className="font-medium">{describeDeliverTo(place)}</span>
+            Deliver to <strong className="font-bold">{describeDeliverTo(place)}</strong>
             {" · "}
             <button
               type="button"
               onClick={() => onOpenChange(true)}
-              className="text-accent underline underline-offset-2 hover:opacity-80"
+              className="font-bold text-accent underline decoration-[1.5px] underline-offset-4 hover:decoration-2"
             >
               Change
             </button>
@@ -60,7 +58,7 @@ export function DeliverToPicker({
             <button
               type="button"
               onClick={() => onOpenChange(true)}
-              className="font-medium text-accent underline underline-offset-2 hover:opacity-80"
+              className="font-bold text-accent underline decoration-[1.5px] underline-offset-4 hover:decoration-2"
             >
               Choose your area
             </button>{" "}
@@ -73,7 +71,7 @@ export function DeliverToPicker({
 
   return (
     <form
-      className="space-y-3 border border-border bg-background p-3"
+      className="sheet-clean space-y-3 p-3"
       aria-label="Where to deliver"
       onSubmit={(event) => {
         event.preventDefault();
@@ -103,7 +101,13 @@ export function DeliverToPicker({
         <Button type="submit" size="sm" disabled={!chosen || saving}>
           {saving ? "Updating…" : "Save"}
         </Button>
-        <Button type="button" size="sm" variant="ghost" onClick={() => onOpenChange(false)}>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className="hover:bg-[var(--surface-hover)] hover:text-foreground"
+          onClick={() => onOpenChange(false)}
+        >
           Cancel
         </Button>
       </div>

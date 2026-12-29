@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { POLICY_PATHS } from "@/content/policies";
 import { BRAND } from "@/lib/business";
@@ -11,18 +10,19 @@ import {
   type ShelfResponse,
   type StoreForSale,
 } from "@customer/api";
-import { BookCard } from "./books/book-card";
+import { SectionBreak } from "./brand";
 import { ALL_BOOKS, browseHref, toApiParams } from "./books/browse-params";
 import { GenreTiles } from "./_home/genre-tiles";
-import { HomeHero, heroCovers } from "./_home/hero";
-import { SHELF_ITEM, Shelf } from "./_home/shelf";
+import { HomeHero } from "./_home/hero";
+import { KeyFacts } from "./_home/key-facts";
+import { Shelf } from "./_home/shelf";
 import { SHELF_SIZE, fullEnough, pickShelves, topGenres } from "./_home/shelves";
 import { StoreCard } from "./_home/store-card";
-import { TrustStrip } from "./_home/trust-strip";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-const STORES = 12;
+/** Two rows on a wide screen. */
+const STORES = 8;
 const MIN_GENRE_TILES = 2;
 const MIN_STORES = 2;
 
@@ -37,18 +37,35 @@ async function read<T>(url: string): Promise<T | null> {
 
 function SeeAll({ href }: { href: string }) {
   return (
-    <Link
-      href={href}
-      className="inline-flex items-center gap-1 text-sm font-semibold text-accent underline-offset-4 hover:underline"
-    >
+    <Link href={href} className="text-sm font-bold text-accent underline decoration-[1.5px] underline-offset-4 hover:decoration-2">
       See all
-      <ArrowRight className="size-4" aria-hidden />
     </Link>
   );
 }
 
-const bookCount = (count: number) =>
-  `${count.toLocaleString("en-NG")} ${count === 1 ? "book" : "books"}`;
+function SellBand() {
+  return (
+    <section aria-labelledby="sell-heading">
+      <div className="sell-band">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-10 gap-y-5 px-4 pb-12 pt-[52px] sm:px-6">
+          <div className="space-y-1.5">
+            <p className="typed-label">For booksellers</p>
+            <h2 id="sell-heading" className="font-display text-[28px] font-bold leading-tight md:text-[32px]">
+              Have books to sell?
+            </h2>
+            <p className="text-[17px]">Open a store on {BRAND}.</p>
+          </div>
+          <Link
+            href={POLICY_PATHS.sell}
+            className="worn-btn-alt inline-flex min-h-[50px] items-center bg-primary px-6 text-base font-bold text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            How selling works
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 /**
  * Everything here comes from what's for sale, in two rounds: the newest books (with the
@@ -79,24 +96,12 @@ export default async function HomePage() {
   const storeList = stores?.data ?? [];
 
   return (
-    <div>
-      <HomeHero covers={heroCovers(newest)} total={total} genres={genres} />
-      <TrustStrip />
+    <div className="relative">
+      <HomeHero />
+      <KeyFacts />
 
       {newest.length > 0 ? (
-        <Shelf
-          id="just-listed"
-          title="Just listed"
-          meta={bookCount(total)}
-          action={<SeeAll href="/books" />}
-          className="storefront-shelf"
-        >
-          {newest.map((book, index) => (
-            <li key={book.id} className={SHELF_ITEM}>
-              <BookCard book={book} level="h3" animationDelay={Math.min(index, 6) * 40} />
-            </li>
-          ))}
-        </Shelf>
+        <Shelf id="just-listed" title="Just listed" action={<SeeAll href="/books" />} books={newest} />
       ) : null}
 
       {genres.length >= MIN_GENRE_TILES ? <GenreTiles genres={genres} /> : null}
@@ -106,44 +111,37 @@ export default async function HomePage() {
           key={shelf.key}
           id={shelf.key}
           title={shelf.title}
-          meta={bookCount(shelf.count)}
+          note={shelf.note}
           action={<SeeAll href={shelf.href} />}
-        >
-          {shelf.books.map((book) => (
-            <li key={book.id} className={SHELF_ITEM}>
-              <BookCard book={book} level="h3" />
-            </li>
-          ))}
-        </Shelf>
+          books={shelf.books}
+        />
       ))}
 
-      {storeList.length >= MIN_STORES ? (
-        <Shelf id="stores" title={`Stores on ${BRAND}`} className="border-t border-border">
-          {storeList.map((store) => (
-            <li key={store.id} className="w-64 shrink-0 snap-start">
-              <StoreCard store={store} />
-            </li>
-          ))}
-        </Shelf>
-      ) : null}
+      {/* The break only sits between two sections on the same paper. Without stores the sell
+          band follows the shelves, and its torn edge is the break. */}
+      {storeList.length >= MIN_STORES && (
+        <>
+          <SectionBreak />
+          <section id="stores" aria-labelledby="stores-heading" className="relative">
+            <span aria-hidden className="stain right-[6%] top-6 h-14 w-[70px]" />
+            <div className="mx-auto max-w-6xl px-4 pb-[52px] pt-10 sm:px-6">
+              <h2 id="stores-heading" className="font-display text-2xl font-bold md:text-[28px]">
+                Stores on {BRAND}
+              </h2>
+              <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {storeList.map((store) => (
+                  <li key={store.id}>
+                    <StoreCard store={store} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        </>
+      )}
 
-      <section className="storefront-hero-accent">
-        <div className="mx-auto flex max-w-6xl flex-col items-start gap-5 px-4 py-12 sm:px-6 md:flex-row md:items-center md:justify-between md:py-14">
-          <div>
-            <h2 className="font-display text-2xl font-bold tracking-tight md:text-3xl">
-              Have books to sell?
-            </h2>
-            <p className="storefront-hero-muted mt-2">Open a store on {BRAND}.</p>
-          </div>
-          <Link
-            href={POLICY_PATHS.sell}
-            className="inline-flex shrink-0 items-center gap-2 bg-[var(--accent-bold-foreground)] px-5 py-3 text-sm font-semibold text-[var(--accent-bold)] transition-opacity hover:opacity-90"
-          >
-            How selling works
-            <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </div>
-      </section>
+      <SellBand />
     </div>
   );
 }
+

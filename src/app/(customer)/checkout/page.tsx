@@ -27,6 +27,7 @@ import {
   buildPaymentReturnUrl,
   startPaymentCheckout,
 } from "@/lib/payment-checkout";
+import { BUY_BUTTON } from "../brand";
 
 function makeReference() {
   const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
@@ -245,6 +246,7 @@ export default function CheckoutPage() {
               <div className="flex justify-end">
                 <Button
                   type="button"
+                  className={BUY_BUTTON}
                   disabled={submitting || !canPlaceOrder}
                   onClick={async () => {
                     if (lines.length === 0 || !canPlaceOrder || !quote || !quoteInput) return;

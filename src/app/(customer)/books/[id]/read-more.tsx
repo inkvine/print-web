@@ -2,7 +2,8 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 
-/** A long text cut to six lines, with "Read more" only when it's actually cut. */
+/** A long text cut to four lines, so the copies and the buy box stay in view, with "Read
+ *  more" only when it's actually cut. */
 export function ReadMore({ text }: { text: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
   const [open, setOpen] = useState(false);
@@ -17,7 +18,7 @@ export function ReadMore({ text }: { text: string }) {
     <div>
       <p
         ref={ref}
-        className={`max-w-2xl whitespace-pre-line text-base leading-relaxed text-muted-foreground ${open ? "" : "line-clamp-6"}`}
+        className={`max-w-[560px] whitespace-pre-line text-base leading-[1.65] ${open ? "" : "line-clamp-4"}`}
       >
         {text}
       </p>
@@ -26,7 +27,7 @@ export function ReadMore({ text }: { text: string }) {
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
-          className="mt-2 text-sm font-medium text-accent underline underline-offset-2"
+          className="mt-2 text-sm font-bold text-accent underline decoration-[1.5px] underline-offset-4 hover:decoration-2"
         >
           {open ? "Show less" : "Read more"}
         </button>

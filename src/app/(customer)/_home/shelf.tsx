@@ -1,100 +1,48 @@
-"use client";
+import type { ReactNode } from "react";
+import type { ShelfWork } from "@customer/api";
+import { BookCard } from "../books/book-card";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { cn } from "@/lib/utils";
+/** Which books show at each width: two rows of two on a phone, two rows of three on a
+ *  tablet, one row of five on a wide screen. Hidden ones are left out for screen readers
+ *  too. */
+const SHOWN = ["", "", "", "", "hidden sm:block", "hidden sm:block lg:hidden"] as const;
 
-/** An item's width in a shelf: two and a bit to a phone screen. */
-export const SHELF_ITEM = "w-[9.5rem] shrink-0 snap-start md:w-44";
+/** As many books as a shelf ever shows. */
+export const SHELF_BOOKS = SHOWN.length;
 
-/**
- * A titled row that scrolls sideways: swipe on a phone, arrows on a wide screen. `children`
- * are its `<li>` items (see SHELF_ITEM); this part only runs in the browser for the arrows.
- */
+/** A titled row of books, with an optional pencilled aside and an action ("See all"). */
 export function Shelf({
   id,
   title,
-  meta,
+  note,
   action,
-  children,
-  className,
+  books,
 }: {
   id: string;
   title: string;
-  /** A line under the title, e.g. how many books. */
-  meta?: string;
-  /** After the arrows, e.g. "See all". */
+  /** In pencil beside the title. */
+  note?: string;
   action?: ReactNode;
-  children: ReactNode;
-  className?: string;
+  books: ShelfWork[];
 }) {
-  const track = useRef<HTMLUListElement>(null);
-  const [edges, setEdges] = useState({ start: true, end: true });
-
-  const measure = useCallback(() => {
-    const el = track.current;
-    if (!el) return;
-    setEdges({
-      start: el.scrollLeft <= 4,
-      end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4,
-    });
-  }, []);
-
-  useEffect(() => {
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [measure]);
-
-  function page(direction: -1 | 1) {
-    const el = track.current;
-    if (!el) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollBy({ left: direction * el.clientWidth * 0.9, behavior: still ? "auto" : "smooth" });
-  }
-
-  const arrow =
-    "hidden size-9 items-center justify-center border border-border bg-card text-foreground transition-opacity hover:border-primary/50 disabled:pointer-events-none disabled:opacity-0 md:flex";
-
   return (
-    <section aria-labelledby={`${id}-heading`} className={cn("py-8 md:py-10", className)}>
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex items-end justify-between gap-4">
-          <div className="min-w-0">
-            <h2 id={`${id}-heading`} className="font-display text-2xl font-bold tracking-tight md:text-3xl">
+    <section aria-labelledby={`${id}-heading`}>
+      <div className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <h2 id={`${id}-heading`} className="font-display text-2xl font-bold md:text-[28px]">
               {title}
             </h2>
-            {meta ? <p className="mt-1 text-sm text-muted-foreground">{meta}</p> : null}
+            {note ? <p className="pencil text-xl">{note}</p> : null}
           </div>
-          {/* The arrows first: hidden ones then leave their space by the title, not by "See all". */}
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              className={arrow}
-              onClick={() => page(-1)}
-              disabled={edges.start}
-              aria-label={`Scroll ${title} back`}
-            >
-              <ChevronLeft className="size-4" aria-hidden />
-            </button>
-            <button
-              type="button"
-              className={arrow}
-              onClick={() => page(1)}
-              disabled={edges.end}
-              aria-label={`Scroll ${title} on`}
-            >
-              <ChevronRight className="size-4" aria-hidden />
-            </button>
-            {action ? <div className="ml-2">{action}</div> : null}
-          </div>
+          {action}
         </div>
-        <ul
-          ref={track}
-          onScroll={measure}
-          className="storefront-shelf-track -mx-4 mt-5 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-3 pt-1 sm:-mx-6 sm:scroll-px-6 sm:px-6"
-        >
-          {children}
+        <ul className="mt-5 grid grid-cols-2 items-start gap-x-5 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
+          {books.slice(0, SHELF_BOOKS).map((book, index) => (
+            <li key={book.id} className={SHOWN[index]}>
+              <BookCard book={book} level="h3" />
+            </li>
+          ))}
         </ul>
       </div>
     </section>

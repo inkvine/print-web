@@ -12,19 +12,14 @@ import {
 } from "@customer/api";
 import type { BaseResponse } from "@/lib/model";
 import { firstImage } from "@/lib/cover";
+import { conditionGroup } from "@/lib/condition";
 import { resolveDeliverTo } from "@/lib/deliver-to-server";
 import { sectionUrl } from "@/lib/sections";
+import { cn } from "@/lib/utils";
 import { bookExcerpt } from "../excerpt";
 import { BookCoverFallback } from "@/components/books/book-cover-fallback";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
-import { BookAbout, BookHeading } from "./book-details";
+import { tintFor, wornCorners } from "../../brand";
+import { BookAbout, BookHeading, type ShelfCount } from "./book-details";
 import { bookJsonLd, serializeJsonLd } from "./book-json-ld";
 import { BookOffers } from "./book-offers";
 import { BuyerProtection } from "./buyer-protection";
@@ -81,6 +76,12 @@ export async function generateMetadata({
   };
 }
 
+/** New and pre-loved copies for sale, counted as the copies list counts them. */
+function shelfCount(offers: WorkOffers): ShelfCount {
+  const used = offers.offers.filter((offer) => conditionGroup(offer.condition) === "USED").length;
+  return { newCopies: offers.offers.length - used, usedCopies: used };
+}
+
 /** Null when the copies couldn't be read: the page says so rather than "no copies". */
 async function getOffers(workId: string, place: DeliverToPlace | null): Promise<WorkOffers | null> {
   try {
@@ -105,6 +106,7 @@ export default async function WorkDetailPage({
 
   const cover = firstImage(work.images);
   const title = work.title.displayTitle;
+  const shelf = offers ? shelfCount(offers) : null;
   const jsonLd = bookJsonLd({
     work,
     offers,
@@ -119,24 +121,32 @@ export default async function WorkDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-12">
-        <Breadcrumb>
-          <BreadcrumbList className="text-xs uppercase tracking-[0.14em]">
-            <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link href="/books">Books</Link>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem className="min-w-0">
-              <BreadcrumbPage className="truncate normal-case tracking-normal">{title}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+      <div className="mx-auto max-w-6xl px-4 pb-14 pt-6 sm:px-6">
+        <nav aria-label="Breadcrumb" className="typed-label typed-small">
+          <ol className="flex min-w-0 items-baseline gap-1.5">
+            <li className="shrink-0">
+              <Link href="/books" className="underline-offset-4 hover:text-foreground hover:underline">
+                Books
+              </Link>
+            </li>
+            <li aria-hidden className="shrink-0">
+              /
+            </li>
+            <li className="min-w-0 truncate normal-case tracking-normal text-foreground">
+              <span aria-current="page">{title}</span>
+            </li>
+          </ol>
+        </nav>
 
         <div className="book-page mt-6">
           <div className="book-page-cover">
-            <div className="book-cover aspect-[2/3] overflow-hidden bg-muted">
+            <div
+              className={cn(
+                "cover aspect-[2/3]",
+                shelf && shelf.usedCopies > 0 && ["cover-worn", wornCorners(work.id)],
+                !cover && tintFor(title),
+              )}
+            >
               {cover ? (
                 <img src={cover} alt="" className="h-full w-full object-cover" />
               ) : (
@@ -146,7 +156,7 @@ export default async function WorkDetailPage({
           </div>
 
           <BookHeading work={work} />
-          <BookAbout work={work} />
+          <BookAbout work={work} shelf={shelf} />
 
           {offers ? (
             <Suspense fallback={null}>
@@ -158,7 +168,7 @@ export default async function WorkDetailPage({
               />
             </Suspense>
           ) : (
-            <aside className="book-page-buy border border-border bg-card p-5" aria-live="polite">
+            <aside className="book-page-buy sheet px-6 py-[22px]" aria-live="polite">
               <p className="font-display text-lg font-bold">Couldn&apos;t load copies</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Something went wrong on our side. Refresh the page to try again.

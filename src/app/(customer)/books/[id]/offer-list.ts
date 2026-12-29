@@ -216,12 +216,13 @@ export function editionLine(copy: Copy, workLanguage?: string | null): string {
   return parts.join(" · ");
 }
 
-/** "Only 2 left" when few are left. Not for a single second-hand copy: each one is unique,
- *  so saying it on most cards would be noise. */
+/** "2 in stock" when few are left: a plain fact, never a warning, so buyers aren't rushed.
+ *  Not for a single second-hand copy: each one is unique, so saying it on most cards would
+ *  be noise. */
 export function stockNote(copy: Copy): string | null {
   const { stock } = copy.offer;
   if (stock > 3 || (stock === 1 && copy.group === "USED")) return null;
-  return `Only ${stock} left`;
+  return `${stock} in stock`;
 }
 
 /** What the cart calls this copy: "Paperback · Very Good · Signed". */

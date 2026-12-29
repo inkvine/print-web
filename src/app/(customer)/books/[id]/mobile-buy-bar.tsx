@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState, type RefObject } from "react";
-import { formatPrice } from "@/lib/format-price";
 import { AddToCart } from "./add-to-cart";
+import { CopyPrice } from "./copy-price";
 import type { Copy } from "./offer-list";
 
 /** Set on <html> while the bar shows, so the storefront leaves room for it (storefront.css). */
@@ -52,20 +52,18 @@ export function MobileBuyBar({
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t-[3px] border-double border-[var(--rule)] bg-card/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_16px_rgba(47,50,71,0.08)] backdrop-blur md:hidden"
       role="region"
       aria-label="Buy this book"
     >
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="font-display text-lg font-bold leading-tight">
-            {formatPrice(best.offer.price, best.offer.currency)}
-          </p>
-          <p className="truncate text-xs text-muted-foreground">
+          <CopyPrice copy={best} size="sm" />
+          <p className="mt-1 truncate text-xs text-muted-foreground">
             {[best.offer.condition, best.store.name].filter(Boolean).join(" · ")}
           </p>
         </div>
-        <AddToCart copy={best} workTitle={workTitle} workCover={workCover} compact />
+        <AddToCart copy={best} workTitle={workTitle} workCover={workCover} compact buy />
       </div>
     </div>
   );
