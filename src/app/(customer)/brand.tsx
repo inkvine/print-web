@@ -25,8 +25,8 @@ export const INK = {
   tintSlate: "#dfe0e6",
 } as const;
 
-/** The SVG filters the CSS names: ink bleeding into paper (`.ink`) and a rubber stamp's
- *  speckle (`.stamp`). Drawn once, by the layout. */
+/** The SVG filter the CSS names: a rubber stamp's speckle (`.stamp`). Drawn once, by the
+ *  layout. */
 export function InkFilters() {
   return (
     <svg
@@ -36,16 +36,6 @@ export function InkFilters() {
       focusable="false"
       className="pointer-events-none absolute overflow-hidden"
     >
-      <filter id="iv-ink" x="-5%" y="-10%" width="110%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={2} seed={3} result="noise" />
-        <feDisplacementMap
-          in="SourceGraphic"
-          in2="noise"
-          scale={2.2}
-          xChannelSelector="R"
-          yChannelSelector="G"
-        />
-      </filter>
       <filter id="iv-stamp" x="-5%" y="-15%" width="110%" height="130%">
         <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves={1} seed={7} result="noise" />
         <feColorMatrix

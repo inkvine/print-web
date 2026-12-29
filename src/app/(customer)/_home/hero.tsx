@@ -1,9 +1,14 @@
+import { cn } from "@/lib/utils";
+
 import { PencilUnderline } from "../brand";
 import { CatalogSearchForm } from "../books/catalog-search-form";
+import { pressFont } from "./press-font";
 import { WornStack } from "./worn-stack";
 
 /** What the site is, in the brand's line, and a search; beside it the worn stack, with its
- *  "Second life" stamp drawn on one book. */
+ *  "Second life" stamp drawn on one book. The line is set in a type cut from printed pages,
+ *  whose own spread is the ink (./press-font.ts), a size up from other headlines as its
+ *  letters are smaller. */
 export function HomeHero() {
   return (
     <section aria-labelledby="hero-heading" className="relative">
@@ -13,7 +18,10 @@ export function HomeHero() {
           <p className="typed-label">New &amp; pre-loved · Every reader</p>
           <h1
             id="hero-heading"
-            className="ink mb-1.5 text-[clamp(2.5rem,5vw,4rem)] font-bold leading-[1.04] tracking-[-0.02em]"
+            className={cn(
+              pressFont.className,
+              "mb-1.5 text-[clamp(2.8125rem,5.625vw,4.5rem)] font-normal leading-none tracking-normal",
+            )}
           >
             Books, passed{" "}
             <span className="relative inline-block text-[var(--clay)]">

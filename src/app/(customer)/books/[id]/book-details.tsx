@@ -37,7 +37,7 @@ export function BookHeading({ work }: { work: CatalogWork }) {
   const genres = work.genres ?? [];
   return (
     <div className="book-page-head">
-      <h1 className="ink text-[clamp(2rem,3.4vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.02em]">
+      <h1 className="text-[clamp(2rem,3.4vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.02em]">
         {work.title.displayTitle}
       </h1>
       <Contributors authors={work.authors ?? []} />

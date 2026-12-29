@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { INK } from "../brand";
+import { pressFont } from "./press-font";
 
 /* The hero's drawing, as on the identity canvas (Hero drawing board): a lifelike stack of
  * five worn books, each a box seen a little from above and to the left, so its front (a
@@ -26,7 +27,17 @@ const RIBBON_W = 13;
 const id = (name: string) => `iv-stack-${name}`;
 const url = (name: string) => `url(#${id(name)})`;
 
-const GILT_FONT = { fontFamily: "var(--font-storefront-gilt), Georgia, serif" };
+/** Gilt type: the headline's IM Fell (./press-font.ts). It has no bold, so a thin outline in
+ *  the gilt's own colour gives back a stamped title's weight: a drawing's trick, never for
+ *  interface text. Each text's stroke is its fill. */
+const giltType = (size: number, letterSpacing: number) => ({
+  textAnchor: "middle" as const,
+  fontSize: size,
+  letterSpacing,
+  strokeWidth: Math.round(size * 5) / 100,
+  strokeLinejoin: "round" as const,
+  style: pressFont.style,
+});
 
 type Book = {
   left: number;
@@ -619,14 +630,7 @@ function Spine({ book, index }: { book: Book; index: number }) {
 function SpineGilt({ book }: { book: Book }) {
   const { left: L, right: R, top: T, bottom: B } = book;
   const size = book.titleSize ?? 20;
-  const title = {
-    x: book.titleX ?? (L + R) / 2,
-    textAnchor: "middle" as const,
-    fontWeight: 700,
-    fontSize: size,
-    letterSpacing: 3,
-    style: GILT_FONT,
-  };
+  const title = { x: book.titleX ?? (L + R) / 2, ...giltType(size, 3) };
   const titleY = n((T + B) / 2 + size * 0.36);
   return (
     <>
@@ -636,6 +640,7 @@ function SpineGilt({ book }: { book: Book }) {
             {...title}
             y={n(titleY + 1.2)}
             fill="#000"
+            stroke="#000"
             opacity={book.veryWorn ? 0.22 : 0.35}
           >
             {book.title}
@@ -644,6 +649,7 @@ function SpineGilt({ book }: { book: Book }) {
             {...title}
             y={titleY}
             fill={url(book.veryWorn ? "giltfade" : "gilt")}
+            stroke={url(book.veryWorn ? "giltfade" : "gilt")}
           >
             {book.title}
           </text>
@@ -935,20 +941,14 @@ function SpineText({
   faded?: boolean;
   children: ReactNode;
 }) {
-  const type = {
-    x,
-    textAnchor: "middle" as const,
-    fontWeight: 700,
-    fontSize: size,
-    letterSpacing: spacing,
-    style: GILT_FONT,
-  };
+  const type = { x, ...giltType(size, spacing) };
+  const fill = url(faded ? "giltfade" : "gilt");
   return (
     <>
-      <text {...type} y={n(y + 0.8)} fill="#000" opacity={0.3}>
+      <text {...type} y={n(y + 0.8)} fill="#000" stroke="#000" opacity={0.3}>
         {children}
       </text>
-      <text {...type} y={y} fill={url(faded ? "giltfade" : "gilt")}>
+      <text {...type} y={y} fill={fill} stroke={fill}>
         {children}
       </text>
     </>

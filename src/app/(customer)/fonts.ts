@@ -1,7 +1,6 @@
 import {
   Bricolage_Grotesque,
   IBM_Plex_Mono,
-  Libre_Baskerville,
   Patrick_Hand,
   Plus_Jakarta_Sans,
 } from "next/font/google";
@@ -34,23 +33,10 @@ const patrickHand = Patrick_Hand({
   variable: "--font-storefront-pencil",
 });
 
-/** Gilt titles on the books in the home page's hero drawing, and nowhere else: fixed English
- *  words, so latin only. Not preloaded, so only a page showing the drawing downloads it. */
-const baskerville = Libre_Baskerville({
-  subsets: ["latin"],
-  weight: "700",
-  variable: "--font-storefront-gilt",
-  preload: false,
-});
-
 /** The storefront's type, as classes: on the page and on anything drawn in a portal
- *  (with `storefront-layer`). */
-export const storefrontFonts = [
-  jakarta,
-  bricolage,
-  plexMono,
-  patrickHand,
-  baskerville,
-]
+ *  (with `storefront-layer`). The home page's serif, for its headline and the gilt on the
+ *  hero drawing's books, is not here but in ./_home/press-font.ts, so no other page
+ *  downloads it. */
+export const storefrontFonts = [jakarta, bricolage, plexMono, patrickHand]
   .map((font) => font.variable)
   .join(" ");

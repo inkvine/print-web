@@ -169,7 +169,7 @@ export function Browse({
   return (
     <div>
       <div ref={top} className="scroll-mt-24">
-        <h1 className="ink text-[clamp(2rem,3.4vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.02em]">
+        <h1 className="text-[clamp(2rem,3.4vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.02em]">
           {heading}
         </h1>
         <p

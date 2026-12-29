@@ -141,11 +141,6 @@
   color: var(--pencil);
 }
 
-/* Ink on paper: the page's headline bleeds a little (the filter is in ./brand.tsx). */
-.ink {
-  filter: url(#iv-ink);
-}
-
 /* Stamps: a pre-loved copy's grade and the facts of buying, in ufie, as rubber stamps are
    (the hero drawing's "Second life" is drawn the same way). Set --tilt to turn one. */
 .stamp {
