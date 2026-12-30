@@ -76,24 +76,25 @@ export function Actions({ session }: ActionsProps) {
             <DropdownMenuItem asChild onClick={logout}>
               <div className="flex items-center">
                 <LogOut className="mr-2 h-4 w-4" />
-                Logout
+                Sign out
               </div>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (
         <>
+          {/* On a phone there's room for one: signing in, which links on to creating an account. */}
           <Link
             href="/login"
-            className="hidden min-h-11 items-center hover:underline hover:underline-offset-4 sm:inline-flex"
+            className="worn-btn inline-flex min-h-11 items-center bg-primary px-4 text-primary-foreground transition-opacity hover:opacity-90 sm:bg-transparent sm:px-0 sm:text-foreground sm:hover:underline sm:hover:underline-offset-4 sm:hover:opacity-100"
           >
-            Login
+            Sign in
           </Link>
           <Link
             href="/register"
-            className="worn-btn inline-flex min-h-11 items-center bg-primary px-4 text-primary-foreground transition-opacity hover:opacity-90 sm:px-[18px]"
+            className="worn-btn hidden min-h-11 items-center bg-primary px-[18px] text-primary-foreground transition-opacity hover:opacity-90 sm:inline-flex"
           >
-            Sign Up
+            Create account
           </Link>
         </>
       )}

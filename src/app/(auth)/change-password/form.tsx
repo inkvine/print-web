@@ -8,6 +8,8 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth/context";
+import { formatApiDetail } from "@/lib/api/format-error";
+import { PASSWORD_MIN_LENGTH } from "@/lib/password-rules";
 
 interface ChangePasswordFormProps {
   redirectTo?: string;
@@ -38,21 +40,17 @@ export function ChangePasswordForm({
 
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        toast.error(body.detail ?? "Password change failed");
+        toast.error(formatApiDetail(body.detail, "Couldn't change the password. Try again."));
         return;
       }
 
       await refreshSession();
 
-      toast.success(
-        isFirstLogin
-          ? "Password set successfully!"
-          : "Password changed successfully!"
-      );
+      toast.success(isFirstLogin ? "Password set" : "Password changed");
       router.push(redirectTo);
     } catch (error) {
       console.error("Password change error:", error);
-      toast.error("Password change failed");
+      toast.error("Couldn't change the password. Try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -60,45 +58,46 @@ export function ChangePasswordForm({
 
   return (
     <form onSubmit={handleSubmit(handleChange)}>
-      <div className="grid gap-6">
-        <div className="grid gap-3">
-          <Label htmlFor="currentPassword">Current Password</Label>
+      <div className="grid gap-5">
+        <div className="grid gap-2">
+          <Label htmlFor="currentPassword">Current password</Label>
           <Input
             id="currentPassword"
             type="password"
-            placeholder="Current password"
-            {...register("currentPassword", { required: "Current password is required" })}
+            autoComplete="current-password"
+            {...register("currentPassword", { required: "Enter your current password" })}
           />
           {errors.currentPassword && (
-            <p className="text-sm text-red-500">{errors.currentPassword.message as string}</p>
+            <p className="text-sm text-destructive">{errors.currentPassword.message as string}</p>
           )}
         </div>
-        <div className="grid gap-3">
-          <Label htmlFor="newPassword">New Password</Label>
+        <div className="grid gap-2">
+          <Label htmlFor="newPassword">New password</Label>
           <Input
             id="newPassword"
             type="password"
-            placeholder="New password"
-            {...register("newPassword", { 
-              required: "New password is required",
+            autoComplete="new-password"
+            aria-describedby="new-password-hint"
+            {...register("newPassword", {
+              required: "Choose a new password",
               minLength: {
-                value: 8,
-                message: "Password must be at least 8 characters"
-              }
+                value: PASSWORD_MIN_LENGTH,
+                message: `Use at least ${PASSWORD_MIN_LENGTH} characters`,
+              },
             })}
           />
-          {errors.newPassword && (
-            <p className="text-sm text-red-500">{errors.newPassword.message as string}</p>
+          {errors.newPassword ? (
+            <p id="new-password-hint" className="text-sm text-destructive">
+              {errors.newPassword.message as string}
+            </p>
+          ) : (
+            <p id="new-password-hint" className="text-[13px] text-muted-foreground">
+              At least {PASSWORD_MIN_LENGTH} characters.
+            </p>
           )}
         </div>
         <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting
-            ? isFirstLogin
-              ? "Setting Password..."
-              : "Changing Password..."
-            : isFirstLogin
-              ? "Set Password"
-              : "Change Password"}
+          {isSubmitting ? "Saving…" : isFirstLogin ? "Set password" : "Change password"}
         </Button>
       </div>
     </form>

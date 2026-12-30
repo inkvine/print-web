@@ -1,100 +1,75 @@
-"use client"
+"use client";
 
-import { Suspense, useEffect, useState } from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Suspense } from "react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { ReaderCard } from "../reader-card";
 import { ResetPasswordForm } from "./form";
-import { validatePasswordResetToken } from "@/lib/api/password";
-import { useSearchParams } from "next/navigation";
+import { useResetLink } from "./use-reset-link";
 
-function ResetPasswordContent() {
-  const searchParams = useSearchParams();
-  const [isValidating, setIsValidating] = useState(true);
-  const [isValid, setIsValid] = useState(false);
-  const [token, setToken] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+const REFUSED = {
+  expired: {
+    title: "This link has expired",
+    body: "Links to choose a new password work for an hour. Send yourself a new one.",
+  },
+  used: {
+    title: "This link has been used",
+    body: "Each link works once. If you didn't choose a new password with it, send yourself a new one.",
+  },
+  broken: {
+    title: "This link doesn't work",
+    body: "It may be cut short or mistyped. Open it straight from the email, or send yourself a new one.",
+  },
+} as const;
 
-  useEffect(() => {
-    const tokenParam = searchParams.get("token");
-    if (!tokenParam) {
-      setError("No reset token provided");
-      setIsValidating(false);
-      return;
-    }
+function ResetPassword() {
+  const link = useResetLink();
 
-    setToken(tokenParam);
-
-    validatePasswordResetToken(tokenParam)
-      .then((response) => {
-        if (response.valid) {
-          setIsValid(true);
-        } else {
-          setError(response.message || "Invalid or expired reset token");
-        }
-        setIsValidating(false);
-      })
-      .catch((err) => {
-        setError("Failed to validate reset token");
-        setIsValidating(false);
-        console.error("Validation error:", err);
-      });
-  }, [searchParams]);
-
-  if (isValidating) {
+  if (link.state === "checking") {
     return (
-      <Card className="w-full max-w-sm">
-        <CardHeader className="text-center">
-          <CardTitle className="text-xl">Validating Token</CardTitle>
-          <CardDescription>Please wait...</CardDescription>
-        </CardHeader>
-      </Card>
+      <ReaderCard title="Checking your link…" tilt={-0.6}>
+        <p className="text-muted-foreground">This takes a moment.</p>
+      </ReaderCard>
     );
   }
 
-  if (!isValid || !token) {
+  if (link.state !== "ready") {
+    const refused = REFUSED[link.state];
     return (
-      <Card className="w-full max-w-sm">
-        <CardHeader className="text-center">
-          <CardTitle className="text-xl">Invalid Reset Token</CardTitle>
-          <CardDescription>{error || "This reset token is invalid or has expired"}</CardDescription>
-        </CardHeader>
-      </Card>
+      <ReaderCard
+        title={refused.title}
+        tilt={0.7}
+        footer={<Link href="/login">Back to sign in</Link>}
+      >
+        <p className="leading-normal">{refused.body}</p>
+        <Button
+          asChild
+          className="worn-btn min-h-12 w-full text-base font-bold"
+        >
+          <Link href="/forgot-password">Send a new link</Link>
+        </Button>
+      </ReaderCard>
     );
   }
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader className="text-center">
-        <CardTitle className="text-xl">Reset Password</CardTitle>
-        <CardDescription>
-          Enter your new password below
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ResetPasswordForm token={token} />
-      </CardContent>
-    </Card>
+    <ReaderCard title="Choose a new password" tilt={-0.6}>
+      <ResetPasswordForm token={link.token} />
+    </ReaderCard>
   );
 }
 
+/** From the email's link: check it, then a new password, typed twice. */
 export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <Card className="w-full max-w-sm">
-          <CardHeader className="text-center">
-            <CardTitle className="text-xl">Validating Token</CardTitle>
-            <CardDescription>Please wait...</CardDescription>
-          </CardHeader>
-        </Card>
+        <ReaderCard title="Checking your link…" tilt={-0.6}>
+          <p className="text-muted-foreground">This takes a moment.</p>
+        </ReaderCard>
       }
     >
-      <ResetPasswordContent />
+      <ResetPassword />
     </Suspense>
   );
 }

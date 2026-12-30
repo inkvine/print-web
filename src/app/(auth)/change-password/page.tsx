@@ -1,24 +1,18 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ReaderCard } from "../reader-card";
 import { ChangePasswordForm } from "./form";
+
+export const metadata: Metadata = { title: "Change your password" };
 
 export default function ChangePasswordPage() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader className="text-center">
-        <CardTitle className="text-xl">Change Password</CardTitle>
-        <CardDescription>
-          Enter your current password and choose a new one
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ChangePasswordForm />
-      </CardContent>
-    </Card>
+    <ReaderCard
+      title="Change your password"
+      tilt={-0.7}
+      footer={<Link href="/account">Back to your account</Link>}
+    >
+      <ChangePasswordForm />
+    </ReaderCard>
   );
 }

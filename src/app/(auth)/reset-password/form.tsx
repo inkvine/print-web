@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { LOGIN_PATH } from "@/lib/sections";
+import { PASSWORD_MIN_LENGTH } from "@/lib/password-rules";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { completePasswordReset } from "@/lib/api/password";
@@ -29,7 +30,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
 
   const handleReset = async (data: ResetPasswordFormValues) => {
     if (data.password !== data.confirmPassword) {
-      toast.error("Passwords do not match");
+      toast.error("The two passwords don't match");
       return;
     }
 
@@ -44,10 +45,9 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         body: request.body,
       });
 
-      toast.success("Password reset successfully! Please login.");
-      router.push(LOGIN_PATH);
-    } catch (error: unknown) {
-      console.error("Password reset error:", error);
+      toast.success("New password saved");
+      router.push(`${LOGIN_PATH}?reason=password_reset`);
+    } catch {
       // Error toast is handled by apiFetch
     } finally {
       setIsSubmitting(false);
@@ -56,43 +56,49 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
 
   return (
     <form onSubmit={handleSubmit(handleReset)}>
-      <div className="grid gap-6">
-        <div className="grid gap-3">
-          <Label htmlFor="password">New Password</Label>
+      <div className="grid gap-5">
+        <div className="grid gap-2">
+          <Label htmlFor="password">New password</Label>
           <Input
             id="password"
             type="password"
-            placeholder="Enter your new password"
-            {...register("password", { 
-              required: "Password is required",
+            autoComplete="new-password"
+            aria-describedby="password-hint"
+            {...register("password", {
+              required: "Choose a new password",
               minLength: {
-                value: 8,
-                message: "Password must be at least 8 characters"
-              }
+                value: PASSWORD_MIN_LENGTH,
+                message: `Use at least ${PASSWORD_MIN_LENGTH} characters`,
+              },
             })}
           />
-          {errors.password && (
-            <p className="text-sm text-red-500">{errors.password.message as string}</p>
+          {errors.password ? (
+            <p id="password-hint" className="text-sm text-destructive">
+              {errors.password.message as string}
+            </p>
+          ) : (
+            <p id="password-hint" className="text-[13px] text-muted-foreground">
+              At least {PASSWORD_MIN_LENGTH} characters.
+            </p>
           )}
         </div>
-        <div className="grid gap-3">
-          <Label htmlFor="confirmPassword">Confirm Password</Label>
+        <div className="grid gap-2">
+          <Label htmlFor="confirmPassword">Type it again</Label>
           <Input
             id="confirmPassword"
             type="password"
-            placeholder="Confirm your new password"
+            autoComplete="new-password"
             {...register("confirmPassword", {
-              required: "Please confirm your password",
-              validate: (value) =>
-                value === password || "Passwords do not match",
+              required: "Type the new password again",
+              validate: (value) => value === password || "The two don't match",
             })}
           />
           {errors.confirmPassword && (
-            <p className="text-sm text-red-500">{errors.confirmPassword.message as string}</p>
+            <p className="text-sm text-destructive">{errors.confirmPassword.message as string}</p>
           )}
         </div>
         <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? "Resetting Password..." : "Reset Password"}
+          {isSubmitting ? "Saving…" : "Save the new password"}
         </Button>
       </div>
     </form>

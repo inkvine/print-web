@@ -14,7 +14,9 @@ type ForgotPasswordFormValues = {
   email: string;
 };
 
-export function ForgotPasswordForm() {
+/** Asks for a link to choose a new password. With `onSent`, the page says what happens next;
+ *  without, a toast does. */
+export function ForgotPasswordForm({ onSent }: { onSent?: (email: string) => void } = {}) {
   const { handleSubmit, register, formState: { errors } } = useForm<ForgotPasswordFormValues>();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -27,9 +29,13 @@ export function ForgotPasswordForm() {
         body: request.body,
       });
 
-      toast.success(res.message || "If an account with that email exists, a password reset link has been sent.");
-    } catch (error: unknown) {
-      console.error("Password reset request error:", error);
+      if (onSent) onSent(data.email);
+      else {
+        toast.success(
+          res.message || "If an account with that email exists, a password reset link has been sent.",
+        );
+      }
+    } catch {
       // Error toast is handled by apiFetch
     } finally {
       setIsSubmitting(false);
@@ -38,27 +44,28 @@ export function ForgotPasswordForm() {
 
   return (
     <form onSubmit={handleSubmit(handleRequestReset)}>
-      <div className="grid gap-6">
-        <div className="grid gap-3">
+      <div className="grid gap-5">
+        <div className="grid gap-2">
           <Label htmlFor="email">Email</Label>
           <Input
             id="email"
             type="email"
+            autoComplete="email"
             placeholder="you@example.com"
             {...register("email", { 
-              required: "Email is required",
+              required: "Enter your email",
               pattern: {
                 value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                message: "Invalid email address"
+                message: "That doesn't look like an email address"
               }
             })}
           />
           {errors.email && (
-            <p className="text-sm text-red-500">{errors.email.message as string}</p>
+            <p className="text-sm text-destructive">{errors.email.message as string}</p>
           )}
         </div>
         <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? "Sending..." : "Send Reset Link"}
+          {isSubmitting ? "Sending…" : "Send the link"}
         </Button>
       </div>
     </form>

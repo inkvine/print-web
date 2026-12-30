@@ -9,28 +9,10 @@ import { toast } from "sonner";
 import { useAuth } from "@/lib/auth/context";
 import { apiErrorToast, apiFetch } from "@/lib/api";
 import type { Session } from "@/lib/auth/token";
+import { safeRedirect } from "@/lib/auth/safe-redirect";
 import { HOME_PATH, type Section } from "@/lib/sections";
 
 type StoreOption = { id: string; name: string; logo?: string | null };
-
-/**
- * Only paths on this host, which is this section, so a crafted link can't send
- * people elsewhere after login. The browser parses it, so tricks like
- * "//evil.com" or "/\evil.com" resolve to their real host and are rejected.
- */
-function safeRedirect(redirect: string | null | undefined) {
-  if (!redirect || !redirect.startsWith("/")) return null;
-  // Any fixed base works (this also runs on the server, where there's no window):
-  // if the parsed URL still has the base's origin, `redirect` was a path on this site.
-  const base = "http://same-site.invalid";
-  try {
-    const url = new URL(redirect, base);
-    if (url.origin !== base) return null;
-    return url.pathname + url.search + url.hash;
-  } catch {
-    return null;
-  }
-}
 
 function destination(section: Section, session: Session | null, returnTo: string | null) {
   if (section === "admin" && session?.passwordChangeRequired) return "/change-password";
@@ -58,7 +40,7 @@ export function LoginForm({
   const returnTo = safeRedirect(redirect);
   const sessionExpired = reason === "session_expired";
   const { session, isLoading, refreshSession } = useAuth();
-  const { handleSubmit, register } = useForm();
+  const { handleSubmit, register, formState } = useForm();
   const [stores, setStores] = useState<StoreOption[] | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
 
@@ -91,7 +73,7 @@ export function LoginForm({
     }
 
     const nextSession = await refreshSession();
-    toast.success("Login successful!");
+    toast.success("Signed in");
     window.location.assign(destination(section, nextSession, returnTo));
   };
 
@@ -128,39 +110,41 @@ export function LoginForm({
 
   return (
     <form onSubmit={handleSubmit(handleLogin)}>
-      <div className="grid gap-6">
-        <div className="grid gap-6">
-          <div className="grid gap-3">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              {...register("email")}
-              name="email"
-              type="email"
-              placeholder="m@example.com"
-              required
-            />
-          </div>
-          <div className="grid gap-3">
-            <div className="flex items-center">
-              <Label htmlFor="password">Password</Label>
-              <a
-                href={forgotPasswordHref}
-                className="ml-auto text-sm underline-offset-4 hover:underline"
-              >
-                Forgot your password?
-              </a>
-            </div>
-            <Input
-              {...register("password")}
-              name="password"
-              type="password"
-              required
-            />
-          </div>
-          <Button type="submit" className="w-full">
-            Login
-          </Button>
+      <div className="grid gap-5">
+        <div className="grid gap-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            {...register("email")}
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            required
+          />
         </div>
+        <div className="grid gap-2">
+          <div className="flex items-baseline">
+            <Label htmlFor="password">Password</Label>
+            <a
+              href={forgotPasswordHref}
+              className="ml-auto text-[13px] font-bold underline decoration-[1.5px] underline-offset-4"
+            >
+              Forgot your password?
+            </a>
+          </div>
+          <Input
+            {...register("password")}
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+          />
+        </div>
+        <Button type="submit" className="w-full" disabled={formState.isSubmitting}>
+          {formState.isSubmitting ? "Signing in…" : "Sign in"}
+        </Button>
       </div>
     </form>
   );

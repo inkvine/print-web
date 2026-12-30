@@ -1,31 +1,29 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { RegisterForm } from "./form";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { BRAND } from "@/lib/business";
+import { safeRedirect } from "@/lib/auth/safe-redirect";
+import { RegisterForm } from "./form";
 
-export default function AuthLayout() {
+export const metadata: Metadata = { title: "Create an account" };
+
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirect?: string }>;
+}) {
+  const { redirect } = await searchParams;
+  const returnTo = safeRedirect(redirect);
+  const signIn = returnTo
+    ? `/login?redirect=${encodeURIComponent(returnTo)}`
+    : "/login";
+
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader className="text-center">
-        <CardTitle className="text-xl">Sign up</CardTitle>
-        <CardDescription>Sign up on {BRAND}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <RegisterForm />
-      </CardContent>
-      <CardFooter className="text-center text-sm">
-        Already have an account?{" "}
-        <Link href="/login" className="underline underline-offset-4">
-          Login
-        </Link>
-      </CardFooter>
-    </Card>
+    <RegisterForm
+      returnTo={returnTo}
+      footer={
+        <p>
+          Already have an account? <Link href={signIn}>Sign in</Link>
+        </p>
+      }
+    />
   );
 }
