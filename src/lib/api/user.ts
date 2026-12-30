@@ -2,7 +2,6 @@ import { generateUrl } from ".";
 
 export type User = {
   id: string;
-  roleId?: string | null;
   firstName: string;
   lastName: string;
   middleName?: string | null;
