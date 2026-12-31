@@ -8,7 +8,7 @@ These terms apply when you use {{brand}} at {{domain}} and when you buy books fr
 
 ## 2. What {{brand}} is
 
-{{brand}} is a marketplace. Independent stores list new and second-hand books, and you buy from them.
+{{brand}} is a marketplace. Independent stores list new and used books, and you buy from them.
 
 - **The store is the seller.** When you buy a book, your contract of sale is with the store that sells it, shown as "Sold by" on the book page, in your cart, at checkout and on your order. The store is responsible for the book matching its description and for delivering it.
 - **We run the marketplace.** We check each store's identity before it can take payments, take your payment, keep the store's share until your books have arrived, and handle cancellations, refunds and reported problems as our policies describe.

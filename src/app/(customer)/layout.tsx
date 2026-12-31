@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   // Relative image and canonical URLs in pages resolve against the customer host.
   metadataBase: new URL(sectionUrl("customer", "/")),
   title: { absolute: BRAND, template: `%s · ${BRAND}` },
-  description: "New and second-hand books from independent stores across Nigeria.",
+  description: "New and used books from independent stores across Nigeria.",
 };
 
 export default function Layout({ children }: { children: ReactNode }) {

@@ -1,6 +1,6 @@
 // About Inkvine. Markdown; {{tokens}} come from src/lib/business.ts.
 const about = `
-{{brand}} is an online marketplace for new and second-hand books in Nigeria. Independent bookstores and booksellers list their books, and readers buy from them in one place, comparing price, condition and delivery across stores.
+{{brand}} is an online marketplace for new and used books in Nigeria. Independent bookstores and booksellers list their books, and readers buy from them in one place, comparing price, condition and delivery across stores.
 
 ## Who we are
 

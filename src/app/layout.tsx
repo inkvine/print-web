@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: BRAND,
-  description: "New and second-hand books from independent stores across Nigeria.",
+  description: "New and used books from independent stores across Nigeria.",
   // Staging is for testing: none of it belongs in search results.
   ...(IS_STAGING ? { robots: { index: false, follow: false } } : {}),
 };

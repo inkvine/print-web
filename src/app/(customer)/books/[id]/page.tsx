@@ -45,7 +45,7 @@ function byline(work: CatalogWork): string | null {
 function describe(work: CatalogWork): string {
   return (
     bookExcerpt(work.description, 160) ??
-    `Buy ${work.title.displayTitle} new or second-hand from independent bookstores in Nigeria.`
+    `Buy ${work.title.displayTitle} new or used from independent bookstores in Nigeria.`
   );
 }
 

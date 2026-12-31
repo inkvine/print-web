@@ -35,7 +35,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     ? shelf?.facets?.genres.find((facet) => facet.id === params.genre)
     : undefined;
   const title = params.q ? `Search: ${params.q}` : genre ? `${genre.name} books` : "Books";
-  const description = `${genre ? `${genre.name} books` : "Books"} for sale from independent sellers across Nigeria, new and second-hand.`;
+  const description = `${genre ? `${genre.name} books` : "Books"} for sale from independent sellers across Nigeria, new and pre-loved.`;
   // One page per genre; the other filters and the order are views of it.
   const canonical = genre ? `/books?genre=${genre.id}` : "/books";
   return {
@@ -44,7 +44,6 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     alternates: { canonical },
     // A search is a view of the catalog, not a page of its own.
     ...(params.q ? { robots: { index: false, follow: true } } : {}),
-    openGraph: { title, description, url: canonical },
   };
 }
 
