@@ -75,6 +75,19 @@
   flex: 1 0 auto;
 }
 
+/* A page that ends on a band down to the footer (home's "Have books to sell?") fills the
+   height a short page leaves, so it can push the band down with mt-auto. */
+.storefront > main:has(> .page-fill) {
+  display: flex;
+  flex-direction: column;
+}
+
+.page-fill {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
 /* Pages once set their own ground; the storefront's, with its grain, now shows through. */
 .storefront-paper {
   background: transparent;

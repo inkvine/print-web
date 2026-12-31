@@ -45,7 +45,7 @@ function SeeAll({ href }: { href: string }) {
 
 function SellBand() {
   return (
-    <section aria-labelledby="sell-heading">
+    <section aria-labelledby="sell-heading" className="mt-auto">
       <div className="sell-band">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-10 gap-y-5 px-4 pb-12 pt-[52px] sm:px-6">
           <div className="space-y-1.5">
@@ -96,49 +96,51 @@ export default async function HomePage() {
   const storeList = stores?.data ?? [];
 
   return (
-    <div className="relative">
-      <HomeHero />
-      <KeyFacts />
+    <div className="page-fill relative">
+      <div>
+        <HomeHero />
+        <KeyFacts />
 
-      {newest.length > 0 ? (
-        <Shelf id="just-listed" title="Just listed" action={<SeeAll href="/books" />} books={newest} />
-      ) : null}
+        {newest.length > 0 ? (
+          <Shelf id="just-listed" title="Just listed" action={<SeeAll href="/books" />} books={newest} />
+        ) : null}
 
-      {genres.length >= MIN_GENRE_TILES ? <GenreTiles genres={genres} /> : null}
+        {genres.length >= MIN_GENRE_TILES ? <GenreTiles genres={genres} /> : null}
 
-      {shelves.map((shelf) => (
-        <Shelf
-          key={shelf.key}
-          id={shelf.key}
-          title={shelf.title}
-          note={shelf.note}
-          action={<SeeAll href={shelf.href} />}
-          books={shelf.books}
-        />
-      ))}
+        {shelves.map((shelf) => (
+          <Shelf
+            key={shelf.key}
+            id={shelf.key}
+            title={shelf.title}
+            note={shelf.note}
+            action={<SeeAll href={shelf.href} />}
+            books={shelf.books}
+          />
+        ))}
 
-      {/* The break only sits between two sections on the same paper. Without stores the sell
-          band follows the shelves, and its torn edge is the break. */}
-      {storeList.length >= MIN_STORES && (
-        <>
-          <SectionBreak />
-          <section id="stores" aria-labelledby="stores-heading" className="relative">
-            <span aria-hidden className="stain right-[6%] top-6 h-14 w-[70px]" />
-            <div className="mx-auto max-w-6xl px-4 pb-[52px] pt-10 sm:px-6">
-              <h2 id="stores-heading" className="font-display text-2xl font-bold md:text-[28px]">
-                Stores on {BRAND}
-              </h2>
-              <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {storeList.map((store) => (
-                  <li key={store.id}>
-                    <StoreCard store={store} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        </>
-      )}
+        {/* The break only sits between two sections on the same paper. Without stores the sell
+            band follows the shelves, and its torn edge is the break. */}
+        {storeList.length >= MIN_STORES && (
+          <>
+            <SectionBreak />
+            <section id="stores" aria-labelledby="stores-heading" className="relative">
+              <span aria-hidden className="stain right-[6%] top-6 h-14 w-[70px]" />
+              <div className="mx-auto max-w-6xl px-4 pb-[52px] pt-10 sm:px-6">
+                <h2 id="stores-heading" className="font-display text-2xl font-bold md:text-[28px]">
+                  Stores on {BRAND}
+                </h2>
+                <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  {storeList.map((store) => (
+                    <li key={store.id}>
+                      <StoreCard store={store} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          </>
+        )}
+      </div>
 
       <SellBand />
     </div>

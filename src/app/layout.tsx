@@ -5,7 +5,9 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { ConfirmDialogProvider } from "@/components/confirm-dialog-provider";
 import QueryProvider from "../providers/QueryProvider";
 import { Toaster } from "@/components/ui/sonner";
+import { StagingBanner } from "@/components/staging-banner";
 import { BRAND } from "@/lib/business";
+import { IS_STAGING } from "@/lib/stage";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,6 +22,8 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: BRAND,
   description: "New and second-hand books from independent stores across Nigeria.",
+  // Staging is for testing: none of it belongs in search results.
+  ...(IS_STAGING ? { robots: { index: false, follow: false } } : {}),
 };
 
 
@@ -42,6 +46,7 @@ export default function RootLayout({
             </ConfirmDialogProvider>
           </ThemeProvider>
         </QueryProvider>
+        <StagingBanner />
       </body>
     </html>
   );

@@ -87,6 +87,7 @@ NEXT_PUBLIC_ADMIN_URL=http://admin.localhost:3000
 | `NEXT_PUBLIC_API_BASE_URL` | FastAPI base URL |
 | `JWT_SECRET` | HMAC secret for middleware JWT verification — must match the API |
 | `NEXT_PUBLIC_CUSTOMER_URL`, `NEXT_PUBLIC_SELLER_URL`, `NEXT_PUBLIC_ADMIN_URL` | Each section's origin. The host a request arrives on decides its section; any other host gets a 404. Payment returns go to the customer URL. |
+| `NEXT_PUBLIC_STAGE` | `staging` on the staging deployment only: every page says it runs on test data and test payments, and robots.txt and every page keep search engines out. Leave it unset elsewhere. |
 
 The API's `CUSTOMER_APP_BASE_URL`, `SELLER_APP_BASE_URL` and `ADMIN_APP_BASE_URL` should match, so emailed links open the right host.
 
@@ -121,6 +122,22 @@ npm run dev
 npm run build
 npm start
 ```
+
+### Staging
+
+Staging is the `staging` git branch, built by the same Amplify app as `main`. A push to `staging` deploys it. It runs against the staging API, on its own hosts, with the branch's own environment variables:
+
+| Variable | Staging value |
+| --- | --- |
+| `NEXT_PUBLIC_STAGE` | `staging` |
+| `NEXT_PUBLIC_API_BASE_URL` | The staging API's URL (`ApiUrl` of `PrintApi-staging`), no trailing slash |
+| `JWT_SECRET` | The staging API's `JWT_SECRET` |
+| `NEXT_PUBLIC_CUSTOMER_URL` | `https://staging.inkvinebooks.com` |
+| `NEXT_PUBLIC_SELLER_URL` | `https://seller-staging.inkvinebooks.com` |
+| `NEXT_PUBLIC_ADMIN_URL` | `https://admin-staging.inkvinebooks.com` |
+| `NEXT_PUBLIC_ASSETS_CDN_URL` | The staging CDN (`CdnUrl` of `PrintAssets-staging`) |
+
+Set every one on the branch: a variable set only at the app level reaches staging with production's value. `NEXT_PUBLIC_` values are fixed when the app is built, so redeploy the branch after changing one. The session cookies are host-only (`__Host-`), so staging and production never share a sign-in. See `docs/STAGING.md` in the API repo for the data, the test payments and the webhook forwarder.
 
 ## Auth model
 
