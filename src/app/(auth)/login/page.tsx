@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BRAND } from "@/lib/business";
 import { sectionUrl } from "@/lib/sections";
 import { ReaderCard } from "../reader-card";
+import { SignedOutNotice, TypedNote } from "../sign-in-notes";
 import { safeRedirect } from "@/lib/auth/safe-redirect";
 import { LoginForm } from "./form";
 
@@ -16,27 +17,12 @@ function Note({
   reason?: string;
   returnTo: string | null;
 }) {
-  if (reason === "session_expired") {
-    return (
-      <p className="notice px-3 py-2.5 text-sm leading-snug">
-        <strong>You were signed out</strong> after a while away. Sign in again
-        to carry on.
-      </p>
-    );
-  }
+  if (reason === "session_expired") return <SignedOutNotice />;
   if (reason === "password_reset") {
-    return (
-      <p className="font-typed text-[13px] tracking-[0.04em]">
-        Your new password is saved. Sign in with it.
-      </p>
-    );
+    return <TypedNote>Your new password is saved. Sign in with it.</TypedNote>;
   }
   if (returnTo?.startsWith("/checkout")) {
-    return (
-      <p className="font-typed text-[13px] tracking-[0.04em]">
-        Your cart is kept. Sign in to check out.
-      </p>
-    );
+    return <TypedNote>Your cart is kept. Sign in to check out.</TypedNote>;
   }
   return null;
 }

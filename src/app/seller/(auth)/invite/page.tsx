@@ -1,19 +1,11 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch, apiErrorToast } from "@/lib/api";
@@ -30,6 +22,22 @@ import { readUserProfileCookie } from "@/lib/auth/profile-cookie";
 import { switchStore } from "@/lib/auth/seller-session";
 import { HOME_PATH } from "@/lib/sections";
 import type { BaseResponse } from "@/lib/model";
+import { PASSWORD_MIN_LENGTH } from "@/lib/password-rules";
+import { BRAND } from "@/lib/business";
+import { VineSheet } from "@/app/(auth)/vine-sheet";
+
+/** A button that isn't a form's submit, dressed as the submit buttons are. */
+const TAG_BUTTON = "worn-btn min-h-12 w-full text-base font-bold";
+const TAG_LINE_BUTTON = `${TAG_BUTTON} border-[1.5px] border-current bg-transparent shadow-none`;
+
+/** The invitation, addressed above the title like a parcel: to whom, from whom, as what. */
+function addressed(invite: StoreInviteLookup): [string, string][] {
+  return [
+    ["TO", invite.email],
+    ["FROM", `${invite.invitedByName}, ${invite.storeName}`],
+    ["AS", invite.roleName],
+  ];
+}
 
 /**
  * Where an emailed store invitation lands, in the seller section. People already
@@ -59,50 +67,69 @@ function InviteContent() {
 
   if (!token || (lookup.isFetched && !lookup.data)) {
     return (
-      <Message title="This invitation can't be used">
-        The link is invalid, has expired, or was already used. Ask the store to send you a new
-        one.
-      </Message>
+      <VineSheet title={"This invitation can't be used"}>
+        <p className="leading-normal">
+          The link is wrong, has expired, or was already used. Ask the store to send you a new
+          one.
+        </p>
+      </VineSheet>
     );
   }
   if (declined) {
-    return <Message title="Invitation declined">You won&apos;t be added to the store.</Message>;
+    return (
+      <VineSheet title="Invitation declined">
+        <p className="leading-normal">You won&apos;t be added to the store.</p>
+      </VineSheet>
+    );
   }
   if (lookup.isLoading || isLoading || !lookup.data) {
-    return <Message title="Checking your invitation…" />;
+    return (
+      <VineSheet title="Checking your invitation…">
+        <p className="text-muted-foreground">This takes a moment.</p>
+      </VineSheet>
+    );
   }
 
   const invite = lookup.data;
+  const decline = (
+    <p className="text-sm">
+      Not expecting this? <Decline token={token} onDeclined={() => setDeclined(true)} />
+    </p>
+  );
+
+  if (session) return <SignedIn invite={invite} token={token} footer={decline} />;
+
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader className="text-center">
-        <CardTitle className="text-xl">Join {invite.storeName}</CardTitle>
-        <CardDescription>
-          {invite.invitedByName} invited <strong>{invite.email}</strong> to join as{" "}
-          {invite.roleName}.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        {session ? (
-          <SignedIn invite={invite} token={token} />
-        ) : invite.hasAccount ? (
-          <Button asChild className="w-full">
-            <Link href={`/login?invite=${encodeURIComponent(token)}`}>
-              Sign in as {invite.email} to accept
-            </Link>
+    <VineSheet
+      title={`Join ${invite.storeName}`}
+      lines={addressed(invite)}
+      footer={decline}
+    >
+      {invite.hasAccount ? (
+        <>
+          <p className="-mt-1.5 leading-normal">
+            You already have an {BRAND} account. Sign in with it to join.
+          </p>
+          <Button asChild className={TAG_BUTTON}>
+            <Link href={`/login?invite=${encodeURIComponent(token)}`}>Sign in to join</Link>
           </Button>
-        ) : (
-          <Register invite={invite} token={token} />
-        )}
-      </CardContent>
-      <CardFooter className="justify-center">
-        <Decline token={token} onDeclined={() => setDeclined(true)} />
-      </CardFooter>
-    </Card>
+        </>
+      ) : (
+        <Register invite={invite} token={token} />
+      )}
+    </VineSheet>
   );
 }
 
-function SignedIn({ invite, token }: { invite: StoreInviteLookup; token: string }) {
+function SignedIn({
+  invite,
+  token,
+  footer,
+}: {
+  invite: StoreInviteLookup;
+  token: string;
+  footer: ReactNode;
+}) {
   const signedInAs = readUserProfileCookie()?.email;
   const wrongAccount =
     signedInAs !== undefined && signedInAs.toLowerCase() !== invite.email.toLowerCase();
@@ -127,21 +154,30 @@ function SignedIn({ invite, token }: { invite: StoreInviteLookup; token: string 
 
   if (wrongAccount) {
     return (
-      <div className="space-y-3 text-center text-sm">
-        <p>
-          You&apos;re signed in as {signedInAs}. Sign out, then sign in as {invite.email} or
-          create that account to accept.
+      <VineSheet title={`Join ${invite.storeName}`} lines={addressed(invite)}>
+        <p className="notice px-3 py-2.5 text-sm leading-snug">
+          You&apos;re signed in as <strong className="break-all">{signedInAs}</strong>. This
+          invitation is for <strong className="break-all">{invite.email}</strong>.
         </p>
-        <Button variant="outline" className="w-full" onClick={signOut}>
+        <p className="leading-normal">
+          Sign out, then sign in as {invite.email}, or create that account, to join.
+        </p>
+        <Button variant="outline" className={TAG_LINE_BUTTON} onClick={signOut}>
           Sign out
         </Button>
-      </div>
+      </VineSheet>
     );
   }
   return (
-    <Button className="w-full" disabled={accept.isPending} onClick={() => accept.mutate()}>
-      {accept.isPending ? "Joining…" : `Join ${invite.storeName}`}
-    </Button>
+    <VineSheet
+      title={`Join ${invite.storeName}`}
+      lines={addressed(invite)}
+      footer={footer}
+    >
+      <Button className={TAG_BUTTON} disabled={accept.isPending} onClick={() => accept.mutate()}>
+        {accept.isPending ? "Joining…" : `Join ${invite.storeName}`}
+      </Button>
+    </VineSheet>
   );
 }
 
@@ -180,26 +216,31 @@ function Register({ invite, token }: { invite: StoreInviteLookup; token: string 
         register.mutate();
       }}
     >
-      <p className="text-muted-foreground text-sm">
-        Create your account for {invite.email} to join.
+      <p className="-mt-1.5 leading-normal">
+        Create your {BRAND} account to join. You&apos;ll sign in to the store with it.
       </p>
-      <div className="grid gap-2">
-        <Label htmlFor="firstName">First name</Label>
-        <Input
-          id="firstName"
-          required
-          value={firstName}
-          onChange={(event) => setFirstName(event.target.value)}
-        />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="lastName">Last name</Label>
-        <Input
-          id="lastName"
-          required
-          value={lastName}
-          onChange={(event) => setLastName(event.target.value)}
-        />
+      {/* One name to a line: the vine runs under each field in turn. */}
+      <div className="grid gap-4">
+        <div className="grid gap-2">
+          <Label htmlFor="firstName">First name</Label>
+          <Input
+            id="firstName"
+            required
+            autoComplete="given-name"
+            value={firstName}
+            onChange={(event) => setFirstName(event.target.value)}
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="lastName">Last name</Label>
+          <Input
+            id="lastName"
+            required
+            autoComplete="family-name"
+            value={lastName}
+            onChange={(event) => setLastName(event.target.value)}
+          />
+        </div>
       </div>
       <div className="grid gap-2">
         <Label htmlFor="password">Password</Label>
@@ -207,15 +248,18 @@ function Register({ invite, token }: { invite: StoreInviteLookup; token: string 
           id="password"
           type="password"
           required
-          minLength={8}
+          minLength={PASSWORD_MIN_LENGTH}
           autoComplete="new-password"
+          aria-describedby="password-hint"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
-        <p className="text-muted-foreground text-xs">At least 8 characters.</p>
+        <p id="password-hint" className="text-[13px] text-muted-foreground">
+          At least {PASSWORD_MIN_LENGTH} characters.
+        </p>
       </div>
       <Button type="submit" className="w-full" disabled={register.isPending}>
-        {register.isPending ? "Creating account…" : "Create account and join"}
+        {register.isPending ? "Creating your account…" : "Create account and join"}
       </Button>
     </form>
   );
@@ -233,23 +277,12 @@ function Decline({ token, onDeclined }: { token: string; onDeclined: () => void 
   return (
     <button
       type="button"
-      className="text-muted-foreground text-sm underline underline-offset-4"
+      className="font-bold underline decoration-[1.5px] underline-offset-4"
       disabled={decline.isPending}
       onClick={() => decline.mutate()}
     >
-      Decline invitation
+      {decline.isPending ? "Declining…" : "Decline the invitation"}
     </button>
-  );
-}
-
-function Message({ title, children }: { title: string; children?: React.ReactNode }) {
-  return (
-    <Card className="w-full max-w-sm">
-      <CardHeader className="text-center">
-        <CardTitle className="text-xl">{title}</CardTitle>
-        {children ? <CardDescription>{children}</CardDescription> : null}
-      </CardHeader>
-    </Card>
   );
 }
 

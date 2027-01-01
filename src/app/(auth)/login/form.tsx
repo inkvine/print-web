@@ -29,6 +29,7 @@ export function LoginForm({
   redirect = null,
   inviteToken = null,
   forgotPasswordHref,
+  onChoosingStore,
 }: {
   section: Section;
   reason?: string | null;
@@ -36,6 +37,9 @@ export function LoginForm({
   /** Seller sign-in from an invite link: joins that store, then opens it. */
   inviteToken?: string | null;
   forgotPasswordHref: string;
+  /** Seller sign-in: whether they're picking one of several stores, so the page can say so
+   *  in its title. */
+  onChoosingStore?: (choosing: boolean) => void;
 }) {
   const returnTo = safeRedirect(redirect);
   const sessionExpired = reason === "session_expired";
@@ -69,6 +73,7 @@ export function LoginForm({
 
     if (result?.stores?.length) {
       setStores(result.stores);
+      onChoosingStore?.(true);
       return;
     }
 
@@ -86,22 +91,31 @@ export function LoginForm({
       apiErrorToast(error, "Couldn't open the store");
       setOpening(null);
       setStores(null);
+      onChoosingStore?.(false);
     }
   };
 
   if (stores) {
     return (
       <div className="grid gap-3">
-        <p className="text-muted-foreground text-sm">Which store do you want to work in?</p>
+        <p className="-mt-1.5 leading-normal">
+          You work in more than one. Pick the one to open; you can switch later
+          under Accounts.
+        </p>
         {stores.map((store) => (
           <Button
             key={store.id}
             variant="outline"
-            className="justify-start"
+            className="worn-btn min-h-[52px] w-full justify-between border-[1.5px] border-current bg-transparent px-4 text-[15px] font-bold shadow-none"
             disabled={opening !== null}
             onClick={() => void openStore(store)}
           >
-            {store.name}
+            <span className="truncate">
+              {opening === store.id ? `Opening ${store.name}…` : store.name}
+            </span>
+            <span aria-hidden className="text-xl leading-none">
+              &rsaquo;
+            </span>
           </Button>
         ))}
       </div>

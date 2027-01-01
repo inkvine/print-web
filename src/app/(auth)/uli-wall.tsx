@@ -2,12 +2,14 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ApiStatusBanner } from "@/components/api-status-banner";
 import { BRAND } from "@/lib/business";
+import { cn } from "@/lib/utils";
 import { INK, InkvineMark, Wordmark } from "../(customer)/brand";
 
 /* Big freehand uli motifs in pale lines, as uli was painted on compound walls: a coil, a star
    with dotted tips, a moon, a vine with leaves, rows of dots (one ochre) and bands of
    triangles. Drawn twice, for a wide screen and a phone; decoration only, faded to half so the
-   wall stays in the background behind the card. */
+   wall stays in the background behind the card. The lines take the drawing's `color`: pale on
+   the readers' ink wall, ink on the staff pages' paper (the same wall, seen from behind). */
 
 const PALE = INK.sage;
 
@@ -27,7 +29,7 @@ function Coil({
       transform={`translate(${x} ${y}) scale(${scale})`}
       d="M0 0 C0 -4 6 -4 6 1 C6 8 -6 8 -6 0 C-6 -10 12 -12 13 1 C14 13 -10 15 -12 1 C-14 -16 18 -18 20 2"
       fill="none"
-      stroke={PALE}
+      stroke="currentColor"
       strokeOpacity={opacity}
       strokeWidth={3 / scale}
       strokeLinecap="round"
@@ -67,7 +69,7 @@ function Star({
           )
           .join(" ")}
         fill="none"
-        stroke={PALE}
+        stroke="currentColor"
         strokeOpacity={0.16}
         strokeWidth={width}
         strokeLinecap="round"
@@ -78,7 +80,7 @@ function Star({
           cx={x + r * 1.18 * c}
           cy={y + r * 1.18 * s}
           r={r * 0.07}
-          fill={PALE}
+          fill="currentColor"
           fillOpacity={0.2}
         />
       ))}
@@ -91,7 +93,7 @@ function Moon({ x, y, r }: { x: number; y: number; r: number }) {
     <path
       d={`M${x + r * 0.5} ${y - r} C${x - r} ${y - r * 0.9} ${x - r} ${y + r * 0.9} ${x + r * 0.5} ${y + r} C${x - r * 0.15} ${y + r * 0.5} ${x - r * 0.15} ${y - r * 0.5} ${x + r * 0.5} ${y - r} Z`}
       fill="none"
-      stroke={PALE}
+      stroke="currentColor"
       strokeOpacity={0.13}
       strokeWidth={3}
       strokeLinejoin="round"
@@ -115,7 +117,7 @@ function Leaf({
       transform={`translate(${x} ${y}) rotate(${rotate}) scale(${scale})`}
       d="M0 0 C-7 -1 -12 -6 -14 -13 C-7 -12 -2 -7 0 0 Z"
       fill="none"
-      stroke={PALE}
+      stroke="currentColor"
       strokeOpacity={0.16}
       strokeWidth={2.4 / scale}
       strokeLinejoin="round"
@@ -145,7 +147,7 @@ function Triangles({
     <path
       d={d}
       fill="none"
-      stroke={PALE}
+      stroke="currentColor"
       strokeOpacity={opacity}
       strokeWidth={2.4}
       strokeLinejoin="round"
@@ -171,7 +173,7 @@ function Dots({
           cx={cx}
           cy={cy}
           r={r}
-          fill={index === ochre ? INK.ochre : PALE}
+          fill={index === ochre ? INK.ochre : "currentColor"}
           fillOpacity={index === ochre ? 0.75 : 0.22}
         />
       ))}
@@ -179,18 +181,24 @@ function Dots({
   );
 }
 
-function WideWall() {
+type WallProps = { color?: string; className?: string };
+
+export function WideWall({ color = PALE, className }: WallProps) {
   return (
     <svg
       aria-hidden
       viewBox="0 0 1440 900"
       preserveAspectRatio="xMidYMid slice"
-      className="pointer-events-none absolute inset-0 hidden size-full opacity-50 sm:block"
+      className={cn(
+        "pointer-events-none absolute inset-0 hidden size-full opacity-50 sm:block",
+        className,
+      )}
+      style={{ color }}
     >
       <path
         d="M-30 690 C150 600 330 760 520 660 S880 520 1060 610 S1330 760 1480 600"
         fill="none"
-        stroke={PALE}
+        stroke="currentColor"
         strokeOpacity={0.14}
         strokeWidth={3}
         strokeLinecap="round"
@@ -198,7 +206,7 @@ function WideWall() {
       <path
         d="M-30 150 C120 210 240 120 380 170"
         fill="none"
-        stroke={PALE}
+        stroke="currentColor"
         strokeOpacity={0.1}
         strokeWidth={2.4}
         strokeLinecap="round"
@@ -234,18 +242,22 @@ function WideWall() {
   );
 }
 
-function PhoneWall() {
+export function PhoneWall({ color = PALE, className }: WallProps) {
   return (
     <svg
       aria-hidden
       viewBox="0 0 390 300"
       preserveAspectRatio="xMidYMid slice"
-      className="pointer-events-none absolute inset-x-0 top-0 h-[300px] w-full opacity-50 sm:hidden"
+      className={cn(
+        "pointer-events-none absolute inset-x-0 top-0 h-[300px] w-full opacity-50 sm:hidden",
+        className,
+      )}
+      style={{ color }}
     >
       <path
         d="M-20 240 C80 190 160 280 250 220 S360 170 410 210"
         fill="none"
-        stroke={PALE}
+        stroke="currentColor"
         strokeOpacity={0.14}
         strokeWidth={2.4}
         strokeLinecap="round"

@@ -1,54 +1,71 @@
-"use client"
+"use client";
 
+import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { acceptPlatformInvite } from "@/app/admin/lib/api/platform";
-import { FieldValues, useForm } from "react-hook-form";
 import { apiFetch } from "@/lib/api";
-import { toast } from "sonner";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import Link from "next/link";
+import { PASSWORD_MIN_LENGTH } from "@/lib/password-rules";
+import { StaffPass } from "@/app/(auth)/staff-pass";
 
-interface AcceptInviteFormProps {
-  token: string;
-  email: string | null;
+type AcceptInviteValues = {
+  firstName: string;
+  lastName: string;
+  middleName: string;
+  password: string;
+  confirmPassword: string;
+};
+
+function FieldError({ id, message }: { id?: string; message?: string }) {
+  return message ? (
+    <p id={id} className="text-sm text-destructive">
+      {message}
+    </p>
+  ) : null;
 }
 
-export function AcceptInviteForm({ token, email }: AcceptInviteFormProps) {
+/** Setting up a staff account from an invitation. The email is fixed on the pass, and the
+ *  name is typed onto it as they enter it. */
+export function AcceptInviteForm({ token, email }: { token: string; email: string | null }) {
   const router = useRouter();
-  const { handleSubmit, register, watch, formState: { errors } } = useForm();
+  const {
+    handleSubmit,
+    register,
+    watch,
+    formState: { errors },
+  } = useForm<AcceptInviteValues>();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const password = watch("password");
+  const name = [watch("firstName"), watch("lastName")]
+    .map((part) => part?.trim())
+    .filter(Boolean)
+    .join(" ");
+  const lines: [string, string][] = [["NAME", name.toUpperCase()]];
+  if (email) lines.push(["EMAIL", email]);
 
-  const handleAccept = async (data: FieldValues) => {
+  const accept = async (data: AcceptInviteValues) => {
     if (data.password !== data.confirmPassword) {
-      toast.error("Passwords do not match");
+      toast.error("The two passwords don't match");
       return;
     }
-
     setIsSubmitting(true);
     try {
-      const payload = {
-        token: token,
-        password: data.password as string,
-        firstName: data.firstName as string,
-        lastName: data.lastName as string,
-        middleName: data.middleName as string | undefined,
-      };
-
-      const request = acceptPlatformInvite(payload);
-      await apiFetch(request.endpoint, {
-        method: request.method,
-        body: request.body,
+      const request = acceptPlatformInvite({
+        token,
+        password: data.password,
+        firstName: data.firstName.trim(),
+        lastName: data.lastName.trim(),
+        middleName: data.middleName.trim() || undefined,
       });
-
-      toast.success("Account created successfully! Please login.");
-      router.push("/login");
-    } catch (error: unknown) {
-      console.error("Accept invite error:", error);
+      await apiFetch(request.endpoint, { method: request.method, body: request.body });
+      router.push("/login?reason=invite_accepted");
+    } catch {
       // Error toast is handled by apiFetch
     } finally {
       setIsSubmitting(false);
@@ -56,101 +73,90 @@ export function AcceptInviteForm({ token, email }: AcceptInviteFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit(handleAccept)}>
-      <div className="grid gap-6">
-        {email && (
-          <div className="grid gap-3">
-            <Label htmlFor="email">Email</Label>
+    <StaffPass
+      title="Accept the invitation"
+      lines={lines}
+      footer={
+        <p>
+          Not joining?{" "}
+          <Link href={`/invite/reject?token=${encodeURIComponent(token)}`}>
+            Decline the invitation
+          </Link>
+        </p>
+      }
+    >
+      <p className="-mt-1 leading-normal">Set up your staff account.</p>
+      <form onSubmit={handleSubmit(accept)} className="grid gap-5">
+        <div className="grid gap-5 sm:grid-cols-2 sm:gap-3">
+          <div className="grid content-start gap-2">
+            <Label htmlFor="firstName">First name</Label>
             <Input
-              id="email"
-              type="email"
-              value={email}
-              readOnly
-              aria-readonly="true"
-              className="bg-muted"
+              id="firstName"
+              autoComplete="given-name"
+              {...register("firstName", {
+                required: "Enter your first name",
+                validate: (value) => value.trim() !== "" || "Enter your first name",
+              })}
             />
+            <FieldError message={errors.firstName?.message} />
           </div>
-        )}
-        <div className="grid gap-3">
-          <Label htmlFor="firstName">First Name</Label>
-          <Input
-            id="firstName"
-            type="text"
-            placeholder="John"
-            {...register("firstName", { required: "First name is required" })}
-          />
-          {errors.firstName && (
-            <p className="text-sm text-red-500">{errors.firstName.message as string}</p>
-          )}
+          <div className="grid content-start gap-2">
+            <Label htmlFor="lastName">Last name</Label>
+            <Input
+              id="lastName"
+              autoComplete="family-name"
+              {...register("lastName", {
+                required: "Enter your last name",
+                validate: (value) => value.trim() !== "" || "Enter your last name",
+              })}
+            />
+            <FieldError message={errors.lastName?.message} />
+          </div>
         </div>
-        <div className="grid gap-3">
-          <Label htmlFor="lastName">Last Name</Label>
-          <Input
-            id="lastName"
-            type="text"
-            placeholder="Doe"
-            {...register("lastName", { required: "Last name is required" })}
-          />
-          {errors.lastName && (
-            <p className="text-sm text-red-500">{errors.lastName.message as string}</p>
-          )}
+        <div className="grid gap-2">
+          <Label htmlFor="middleName">Middle name (optional)</Label>
+          <Input id="middleName" autoComplete="additional-name" {...register("middleName")} />
         </div>
-        <div className="grid gap-3">
-          <Label htmlFor="middleName">Middle Name (Optional)</Label>
-          <Input
-            id="middleName"
-            type="text"
-            placeholder="Michael"
-            {...register("middleName")}
-          />
-        </div>
-        <div className="grid gap-3">
+        <div className="grid gap-2">
           <Label htmlFor="password">Password</Label>
           <Input
             id="password"
             type="password"
-            placeholder="Enter your password"
-            {...register("password", { 
-              required: "Password is required",
+            autoComplete="new-password"
+            aria-describedby="password-hint"
+            {...register("password", {
+              required: "Choose a password",
               minLength: {
-                value: 8,
-                message: "Password must be at least 8 characters"
-              }
+                value: PASSWORD_MIN_LENGTH,
+                message: `Use at least ${PASSWORD_MIN_LENGTH} characters`,
+              },
             })}
           />
-          {errors.password && (
-            <p className="text-sm text-red-500">{errors.password.message as string}</p>
+          {errors.password ? (
+            <FieldError id="password-hint" message={errors.password.message} />
+          ) : (
+            <p id="password-hint" className="text-[13px] text-muted-foreground">
+              At least {PASSWORD_MIN_LENGTH} characters.
+            </p>
           )}
         </div>
-        <div className="grid gap-3">
-          <Label htmlFor="confirmPassword">Confirm Password</Label>
+        <div className="grid gap-2">
+          <Label htmlFor="confirmPassword">Type it again</Label>
           <Input
             id="confirmPassword"
             type="password"
-            placeholder="Confirm your password"
+            autoComplete="new-password"
             {...register("confirmPassword", {
-              required: "Please confirm your password",
-              validate: (value) =>
-                value === password || "Passwords do not match",
+              required: "Type the password again",
+              validate: (value) => value === password || "The two passwords don't match",
             })}
           />
-          {errors.confirmPassword && (
-            <p className="text-sm text-red-500">{errors.confirmPassword.message as string}</p>
-          )}
+          <FieldError message={errors.confirmPassword?.message} />
         </div>
         <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? "Creating Account..." : "Accept Invitation"}
+          {isSubmitting ? "Creating your account…" : "Create my account"}
         </Button>
-        <p className="text-center text-sm text-muted-foreground">
-          Not interested?{" "}
-          <Link
-            href={`/invite/reject?token=${encodeURIComponent(token)}`}
-            className="underline underline-offset-4 hover:text-primary"
-          >
-            Decline invitation
-          </Link>
-        </p>
-      </div>
-    </form>
+      </form>
+    </StaffPass>
   );
 }

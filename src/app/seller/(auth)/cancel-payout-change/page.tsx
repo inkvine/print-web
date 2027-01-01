@@ -5,19 +5,17 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { ApiError, apiFetch } from "@/lib/api";
 import {
   cancelUnrecognizedPayoutAccount,
   type CancelledPayoutAccount,
 } from "@/lib/api/payout-account";
 import type { BaseResponse } from "@/lib/model";
+import { VineSheet } from "@/app/(auth)/vine-sheet";
+
+const TAG_BUTTON = "worn-btn min-h-12 w-full text-base font-bold";
+/** The error red, ringed in paper so its edge shows on the deep sage. */
+const DANGER_BUTTON = `${TAG_BUTTON} bg-[#8f2a3a] text-[var(--sheet)] shadow-[0_0_0_2px_var(--ground)] hover:bg-[#7d2433]`;
 
 /**
  * Where the link in the "payout account added" email lands. No session needed: the
@@ -44,74 +42,65 @@ function CancelPayoutChangeContent() {
 
   if (!token) {
     return (
-      <Message title="This link can't be used">
-        It&apos;s incomplete. Open it again from the email.
-      </Message>
+      <VineSheet title={"This link can't be used"}>
+        <p className="leading-normal">It&apos;s incomplete. Open it again from the email.</p>
+      </VineSheet>
     );
   }
 
   if (cancel.isSuccess) {
     const account = cancel.data;
     return (
-      <Card className="w-full max-w-sm">
-        <CardHeader className="text-center">
-          <CardTitle className="text-xl">Account cancelled</CardTitle>
-          <CardDescription>
-            The account ending {account.accountNumberLast4} in the name {account.accountName}
-            {account.storeName ? `, for ${account.storeName},` : ""} won&apos;t be paid into.
-            We&apos;ve signed you out everywhere.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3 text-center text-sm">
-          <p>Someone else may know your password. Reset it now.</p>
-          <Button asChild className="w-full">
-            <Link href="/forgot-password">Reset your password</Link>
-          </Button>
-        </CardContent>
-      </Card>
+      <VineSheet title="Account cancelled">
+        <p className="leading-normal">
+          The account ending {account.accountNumberLast4} in the name {account.accountName}
+          {account.storeName ? `, for ${account.storeName},` : ""} won&apos;t be paid into.
+          We&apos;ve signed you out everywhere.
+        </p>
+        <p className="leading-normal">Someone else may know your password. Choose a new one now.</p>
+        <Button asChild className={TAG_BUTTON}>
+          <Link href="/forgot-password">Choose a new password</Link>
+        </Button>
+      </VineSheet>
     );
   }
 
   if (cancel.isError) {
     return (
-      <Message title="This link can't be used">
-        It may be wrong, or the account is already in use, or was replaced, rejected or
-        stopped. Reset your password, then sign in to check your payout accounts.
-      </Message>
+      <VineSheet title={"This link can't be used"}>
+        <p className="leading-normal">
+          It may be wrong, or the account is already in use, or was replaced, rejected or
+          stopped. Choose a new password, then sign in to check your payout accounts.
+        </p>
+        <Button asChild className={TAG_BUTTON}>
+          <Link href="/forgot-password">Choose a new password</Link>
+        </Button>
+      </VineSheet>
     );
   }
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader className="text-center">
-        <CardTitle className="text-xl">Didn&apos;t add this payout account?</CardTitle>
-        <CardDescription>
-          Cancel it and it&apos;s never paid into; your payouts keep going where they go
-          now. We&apos;ll also sign you out everywhere, so you can reset your password.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Button
-          className="w-full"
-          variant="destructive"
-          disabled={cancel.isPending}
-          onClick={() => cancel.mutate()}
-        >
-          {cancel.isPending ? "Cancelling…" : "Cancel this account"}
-        </Button>
-      </CardContent>
-    </Card>
-  );
-}
-
-function Message({ title, children }: { title: string; children?: React.ReactNode }) {
-  return (
-    <Card className="w-full max-w-sm">
-      <CardHeader className="text-center">
-        <CardTitle className="text-xl">{title}</CardTitle>
-        {children ? <CardDescription>{children}</CardDescription> : null}
-      </CardHeader>
-    </Card>
+    <VineSheet
+      title={"Didn't add this payout account?"}
+      footer={
+        <p className="text-sm text-muted-foreground">Did add it? Nothing to do. Close this page.</p>
+      }
+    >
+      <p className="leading-normal">
+        Cancel it and it&apos;s never paid into. Your payouts keep going where they go now.
+      </p>
+      <p className="leading-normal">
+        We&apos;ll also sign you out everywhere, so you can choose a new password.
+      </p>
+      <Button
+        variant="destructive"
+        className={DANGER_BUTTON}
+        disabled={cancel.isPending}
+        onClick={() => cancel.mutate()}
+      >
+        {cancel.isPending ? "Cancelling…" : "Cancel this account"}
+      </Button>
+    </VineSheet>
   );
 }
 

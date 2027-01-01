@@ -48,8 +48,7 @@ export function ChangePasswordForm({
 
       toast.success(isFirstLogin ? "Password set" : "Password changed");
       router.push(redirectTo);
-    } catch (error) {
-      console.error("Password change error:", error);
+    } catch {
       toast.error("Couldn't change the password. Try again.");
     } finally {
       setIsSubmitting(false);
@@ -60,12 +59,18 @@ export function ChangePasswordForm({
     <form onSubmit={handleSubmit(handleChange)}>
       <div className="grid gap-5">
         <div className="grid gap-2">
-          <Label htmlFor="currentPassword">Current password</Label>
+          <Label htmlFor="currentPassword">
+            {isFirstLogin ? "The password you were given" : "Current password"}
+          </Label>
           <Input
             id="currentPassword"
             type="password"
             autoComplete="current-password"
-            {...register("currentPassword", { required: "Enter your current password" })}
+            {...register("currentPassword", {
+              required: isFirstLogin
+                ? "Enter the password you were given"
+                : "Enter your current password",
+            })}
           />
           {errors.currentPassword && (
             <p className="text-sm text-destructive">{errors.currentPassword.message as string}</p>
@@ -97,7 +102,7 @@ export function ChangePasswordForm({
           )}
         </div>
         <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? "Saving…" : isFirstLogin ? "Set password" : "Change password"}
+          {isSubmitting ? "Saving…" : isFirstLogin ? "Save and continue" : "Change password"}
         </Button>
       </div>
     </form>

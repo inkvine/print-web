@@ -2,17 +2,23 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import type { SignInFrame } from "../frame";
 import { ReaderCard } from "../reader-card";
 import { ForgotPasswordForm } from "./form";
 
 /** One field, then what happens next: the same words whether or not there's an account for
- *  the email, so nobody can use the page to test which emails have one. */
-export function ForgotPasswordFlow() {
+ *  the email, so nobody can use the page to test which emails have one. Drawn on the
+ *  section's own card: the reader's card unless `Frame` says otherwise. */
+export function ForgotPasswordFlow({
+  Frame = ReaderCard,
+}: {
+  Frame?: SignInFrame;
+}) {
   const [sentTo, setSentTo] = useState<string | null>(null);
 
   if (sentTo) {
     return (
-      <ReaderCard
+      <Frame
         title="Check your email"
         stamp="Sent"
         tilt={1}
@@ -34,12 +40,12 @@ export function ForgotPasswordFlow() {
           </button>
           .
         </p>
-      </ReaderCard>
+      </Frame>
     );
   }
 
   return (
-    <ReaderCard
+    <Frame
       title="Forgot your password?"
       tilt={-0.8}
       footer={
@@ -52,6 +58,6 @@ export function ForgotPasswordFlow() {
         Enter your email and we&apos;ll send a link to choose a new one.
       </p>
       <ForgotPasswordForm onSent={setSentTo} />
-    </ReaderCard>
+    </Frame>
   );
 }

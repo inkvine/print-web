@@ -651,8 +651,9 @@
 }
 
 /* The card's own type: labels typed in capitals, fields cut by hand. The forms are shared
-   with the store and staff sign-in, so they're dressed here rather than in their markup. */
-.reader-card [data-slot="label"] {
+   by the reader's card, the staff pass and the store's vine (.vine-sheet, below), so they're
+   dressed here rather than in their markup. */
+:is(.reader-card, .staff-pass) [data-slot="label"] {
   font-family: var(--font-storefront-typed), ui-monospace, monospace;
   font-size: 0.72rem;
   font-weight: 600;
@@ -661,7 +662,7 @@
   color: var(--muted-foreground);
 }
 
-.reader-card [data-slot="input"] {
+:is(.reader-card, .staff-pass) [data-slot="input"] {
   height: 2.75rem;
   border: 1.5px solid var(--field-edge);
   border-radius: 9px 6px 10px 5px;
@@ -670,12 +671,12 @@
   box-shadow: none;
 }
 
-.reader-card [data-slot="input"]:focus-visible {
+:is(.reader-card, .staff-pass) [data-slot="input"]:focus-visible {
   border-color: var(--ink);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 18%, transparent);
 }
 
-.reader-card button[type="submit"] {
+:is(.reader-card, .staff-pass) button[type="submit"] {
   min-height: 3rem;
   border-radius: 9px 7px 10px 6px;
   font-size: 1rem;
@@ -713,3 +714,150 @@
   border-radius: 0 0 32px 32px;
   background: var(--ink);
 }
+
+/* Store sign-in (src/app/seller/(auth)): the mark's vine drawn big on deep sage (akwụkwọ
+   ndụ, growth). There's no card: the title and fields sit on the page and the vine, drawn by
+   src/app/(auth)/vine-sheet.tsx, runs under each of them; the fields have no boxes, the line
+   is their edge. On this ground the words are paper and the buttons paper with ink type. */
+
+.storefront.vine-wall {
+  --vine-ground: #3a5443; /* paper on it 7.1:1 */
+  --paper-soft: #c4c9bf; /* quieter words on it, 4.9:1 */
+  --foreground: var(--ground);
+  --muted-foreground: var(--paper-soft);
+  --primary: var(--ground);
+  --primary-foreground: var(--ink);
+  --destructive: #f0c2b8; /* the error red's words, lightened to read on the sage (5.2:1) */
+  --ring: var(--ground);
+  position: relative;
+  overflow: hidden;
+  color: var(--ground);
+  background:
+    radial-gradient(110% 80% at 15% 0, rgba(242, 236, 224, 0.06), transparent 60%),
+    var(--grain),
+    var(--vine-ground);
+}
+
+.vine-wall :focus-visible {
+  outline-color: var(--ground);
+}
+
+.vine-wall a:not([data-slot="button"]) {
+  color: var(--ground);
+}
+
+/* A warning keeps its ochre paper and ink words. */
+.vine-wall .notice,
+.vine-wall .notice a {
+  color: var(--ink);
+}
+
+.vine-sheet [data-slot="label"] {
+  font-family: var(--font-storefront-typed), ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--paper-soft);
+}
+
+/* A field is the words on the vine's line. Its own faint edge shows only until the vine is
+   drawn ([data-drawn]); from then the vine is its edge, and a focused field's stretch of the
+   vine is drawn thicker (vine-sheet.tsx), so focus follows the line exactly. */
+.vine-sheet [data-slot="input"] {
+  height: 2.75rem;
+  padding: 0 12px 2px;
+  border: 0;
+  border-bottom: 1px solid rgba(242, 236, 224, 0.3);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ground);
+  font-size: 18px;
+  box-shadow: none;
+}
+
+.vine-sheet[data-drawn] [data-slot="input"] {
+  border-bottom-color: transparent;
+}
+
+.vine-sheet [data-slot="input"]::placeholder {
+  color: var(--paper-soft);
+}
+
+/* Focused: a light wash that fades towards the line, so it has no bottom edge of its own. */
+.vine-sheet [data-slot="input"]:focus-visible {
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(to bottom, rgba(242, 236, 224, 0.1), rgba(242, 236, 224, 0.03));
+  box-shadow: none;
+  outline: none;
+}
+
+.vine-sheet:not([data-drawn]) [data-slot="input"]:focus-visible {
+  border-bottom: 3px solid var(--ground);
+}
+
+.vine-sheet input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ground);
+  caret-color: var(--ground);
+  box-shadow: 0 0 0 1000px var(--vine-ground) inset;
+}
+
+.vine-sheet button[type="submit"] {
+  min-height: 3rem;
+  border-radius: 9px 7px 10px 6px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* On a wide screen the submit button sits at the start of the line, as long as its words. */
+@media (min-width: 640px) {
+  .vine-sheet button[type="submit"] {
+    width: auto;
+    justify-self: start;
+    padding: 0 2.75rem;
+  }
+}
+
+/* Staff sign-in (src/app/admin/(auth)): staff come in through the back, so it's the readers'
+   uli wall seen from behind, faint ink on paper, and the form a staff pass on a lanyard. */
+
+.storefront.back-office {
+  position: relative;
+  overflow: hidden;
+  color: var(--ink);
+}
+
+.staff-pass-shadow {
+  filter: drop-shadow(0 2px 0 rgba(47, 50, 71, 0.08)) drop-shadow(0 22px 40px rgba(47, 50, 71, 0.18));
+}
+
+.staff-pass {
+  position: relative;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--grain), var(--sheet);
+  border-radius: 16px 18px 15px 17px;
+}
+
+/* The slot the lanyard's clip goes through. */
+.staff-pass-slot {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 64px;
+  height: 13px;
+  margin-left: -32px;
+  border-radius: 7px;
+  background: var(--ground);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* The strap, woven with a zigzag of uli triangles, running up off the page. */
+.staff-lanyard {
+  width: 30px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='28'%3E%3Cpath d='M9 0 L21 14 L9 28' fill='none' stroke='%23f2ece0' stroke-opacity='.55' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E")
+      0 0 / 30px 28px repeat-y,
+    var(--ink);
+}
+

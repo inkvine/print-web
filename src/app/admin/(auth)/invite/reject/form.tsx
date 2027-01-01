@@ -1,32 +1,28 @@
-"use client"
+"use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { rejectPlatformInvite } from "@/app/admin/lib/api/platform";
 import { apiFetch } from "@/lib/api";
-import { toast } from "sonner";
-import { useState } from "react";
 
-interface RejectInviteFormProps {
+/** Declining loses nothing, so the button is ink, not red. */
+export function RejectInviteForm({
+  token,
+  onRejected,
+}: {
   token: string;
   onRejected: () => void;
-}
-
-export function RejectInviteForm({ token, onRejected }: RejectInviteFormProps) {
+}) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleReject = async () => {
+  const reject = async () => {
     setIsSubmitting(true);
     try {
       const request = rejectPlatformInvite({ token });
-      await apiFetch(request.endpoint, {
-        method: request.method,
-        body: request.body,
-      });
-
-      toast.success("Invitation declined.");
+      await apiFetch(request.endpoint, { method: request.method, body: request.body });
       onRejected();
-    } catch (error: unknown) {
-      console.error("Reject invite error:", error);
+    } catch {
+      // Error toast is handled by apiFetch
     } finally {
       setIsSubmitting(false);
     }
@@ -35,12 +31,11 @@ export function RejectInviteForm({ token, onRejected }: RejectInviteFormProps) {
   return (
     <Button
       type="button"
-      variant="destructive"
-      className="w-full"
+      className="worn-btn min-h-12 w-full text-base font-bold"
       disabled={isSubmitting}
-      onClick={handleReject}
+      onClick={reject}
     >
-      {isSubmitting ? "Declining..." : "Decline Invitation"}
+      {isSubmitting ? "Declining…" : "Decline the invitation"}
     </Button>
   );
 }
